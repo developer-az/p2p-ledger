@@ -1,5 +1,18 @@
 # Engineering Handoff (latest)
 
+## Session: health check + ws advisory (2026-12-06)
+
+Owner asked to "fix" the project. Checked state: main CI green; keep-warm on 2026-12-06 got
+`UP` from https://p2p-ledger.onrender.com/actuator/health and `ok` from
+https://ledger.anthony-zhou.com/api/health. Real problems found:
+- New high advisory GHSA-37g9-w4hg-h9qr in ws <=8.22.2 failed `npm audit` on Dependabot PRs
+  #76 and #77 (and would fail main's next scheduled security run). PR #78 pins ws 8.23.1 in
+  both lockfiles (contracts also via `overrides`, since ethers pins an exact ws). npm ci,
+  assistant typecheck + 1040 tests, contracts 12 tests pass locally.
+- GitHub throttles the keep-warm `*/10` cron to roughly every 6-8 h, so Render free sleeps
+  between runs and the first visitor waits for a cold start. An external pinger fixes it.
+- Open Dependabot PRs #74 (green), #76, #77 should go in after #78.
+
 ## Session: PR merges — look polish + Dependabot (2026-11-22)
 
 Owner asked to merge PR #69 if good, plus the open Dependabot dependency upgrades. All nine

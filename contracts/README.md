@@ -20,7 +20,7 @@ npm run test:integration
 
 Tests cover authorization, immutable commitments, replay, pause, role revocation, invalid construction, refused native-currency transfers and delayed admin succession. The integration test deploys to an isolated Hardhat chain, starts disposable PostgreSQL and the real Java jar, pays a request, verifies the receipt, restarts Java, and retries without paying or anchoring twice. Local accounts are test fixtures, never production wallets.
 
-Solidity 0.8.38, optimizer 200 runs, Shanghai target and dependencies are pinned. `npm run build` writes ABI, bytecode, compiler settings and Java selector metadata under `artifacts/`. Hardhat runs the local EVM; the pinned local `solc` compiles without downloading another compiler. Transitive `tmp` and `zod` overrides select patched versions; keep them until upstream updates.
+Solidity 0.8.39, optimizer 200 runs, Shanghai target and dependencies are pinned. `npm run build` writes ABI, bytecode, compiler settings and Java selector metadata under `artifacts/`. Hardhat runs the local EVM; the pinned local `solc` compiles without downloading another compiler. Transitive `tmp`, `zod` and `ws` overrides select patched versions; keep them until upstream updates.
 
 ## Roles and deployment
 

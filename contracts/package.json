@@ -5,7 +5,7 @@
   "engines": {
     "node": ">=24"
   },
-  "overrides": { "tmp": "0.2.7", "zod": "4.6.6" },
+  "overrides": { "tmp": "0.2.7", "zod": "4.6.6", "ws": "8.23.1" },
   "scripts": {
     "build": "node scripts/compile.mjs",
     "test": "node --test --test-concurrency=1 test/*.test.mjs",
@@ -19,7 +19,7 @@
     "ethers": "6.17.0"
   },
   "devDependencies": {
-    "hardhat": "3.22.0",
-    "solc": "0.8.38"
+    "hardhat": "3.23.0",
+    "solc": "0.8.39"
   }
 }

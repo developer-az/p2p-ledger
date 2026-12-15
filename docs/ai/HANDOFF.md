@@ -1,5 +1,19 @@
 # Engineering Handoff (latest)
 
+## Session: commit main + dependency PR cleanup (2026-12-15)
+
+Committed the Ink & Chrome redesign and prior working-tree work to `main`, pushed to origin, and resolved the four open dependency PRs (#74, #76, #78, #79) directly on main.
+
+### Dependency updates applied
+- **ws advisory GHSA-37g9-w4hg-h9qr (high):** `assistant/package-lock.json` now resolves `ws` to 8.23.2 (via `npm audit fix`); `contracts/package.json` pins `"ws": "8.23.1"` in `overrides` and the lockfile follows. `npm audit` reports 0 vulnerabilities in both `assistant` and `contracts`.
+- **Assistant minor/patch group (PR #79):** applied the bumps in `assistant/package.json` (`@anthropic-ai/sdk ^1.17.0`, `@google/genai ^3.7.0`, `@hono/node-server ^2.1.11`, `hono ^4.13.23`, `jose ^6.3.0`, `@types/node ^26.6.11`, `@types/react ^19.3.3`, `@vitejs/plugin-react ^6.3.1`, `concurrently ^10.1.0`, `vite ^8.4.1`, `vitest ^5.1.2`) and refreshed the lockfile.
+- **Contracts minor/patch group (PR #76):** bumped `hardhat` 3.23.0 and `solc` 0.8.39. The PR's `verify` failure was a real incompatibility: `LedgerAttestation.sol` pinned `pragma solidity 0.8.38;`. Updated the pragma, the Slither `solc-select` step in `.github/workflows/contracts-ci.yml` and the README to 0.8.39. `npm run build` + `npm test` pass (12 tests).
+- **Maven group (PR #74):** Spring Boot 4.2.0, AWS SDK 2.59.7, Maven wrapper 3.10.2 (15/15 checks green) merged via PR.
+
+### Verification
+- `assistant`: `npx tsc --noEmit` exit 0; full vitest `--maxWorkers=2` 131 passed / 1 skipped, 1370 passed / 14 skipped; `npm run build` exit 0; `npm run check:bundle` PASS (largest 217.8/300 kB, total 911.8/980 kB); `npm audit` 0 vulnerabilities.
+- `contracts`: `npm run build` compiles with Solidity 0.8.39; `npm test` 12 passed; `npm audit` 0 vulnerabilities.
+
 ## Session: Round 5 - polish and consistency pass (2026-12-15)
 
 Reviewed the unreviewed app views in the browser, removed dead CSS, aligned one line of copy, fixed the Settings tab strip at 390px, gave the Overview date sticker room, and checked the habit hold state. No commit, push or deploy. No security, auth or money-math code touched.

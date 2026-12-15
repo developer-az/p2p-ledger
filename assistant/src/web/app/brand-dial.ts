@@ -1,5 +1,5 @@
 /**
- * Settle's emblem: an engine-turned (guilloché) watch dial. Static. DIAL_SMALL
+ * P2P Ledger emblem: an engine-turned (guilloché) watch dial. Static. DIAL_SMALL
  * is the simplified cut for 24px and below.
  */
 export interface DialSpec {

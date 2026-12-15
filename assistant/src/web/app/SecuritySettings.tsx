@@ -19,6 +19,7 @@ import {
 /** Plain words for each security event type the server records. */
 const AUDIT_LABELS: Record<string, string> = {
   login: 'Signed in',
+  new_device_login: 'New device signed in',
   login_failed: 'Failed sign-in attempt',
   logout: 'Signed out',
   mfa_challenge: 'Two-factor challenge sent',
@@ -182,7 +183,7 @@ export function TwoFactorRow({ real }: { real: boolean }) {
   }
 
   function downloadCodes() {
-    const body = `Settle recovery codes\n\n${recoveryCodes.join('\n')}\n\nEach code works once. Keep this file somewhere safe.\n`;
+    const body = `P2P Ledger recovery codes\n\n${recoveryCodes.join('\n')}\n\nEach code works once. Keep this file somewhere safe.\n`;
     saveBlob(new Blob([body], { type: 'text/plain;charset=utf-8' }), 'settle-recovery-codes.txt');
     setMessage('Recovery codes downloaded.');
   }
@@ -861,7 +862,7 @@ export function DataPrivacyPanel({ real, onSignOut }: { real: boolean; onSignOut
           <span className="set-row-desc">Remove the account and its profile for good.</span>
         </div>
         <p className="set-copy">
-          This removes your sign-in, profile, logs and history in Settle. The ledger's append-only
+          This removes your sign-in, profile, logs and history in P2P Ledger. The ledger's append-only
           financial entries are kept.
         </p>
         <div className="set-inline-form">

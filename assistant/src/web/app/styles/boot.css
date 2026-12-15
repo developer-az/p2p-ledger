@@ -1,21 +1,98 @@
-/* Splash and wallet wait share one glass material so the handoff reads as one wait. */
+/* Boot screens: the full-screen preloader and the signed-in wallet wait.
+   Ink & Bullion: an obsidian room, a gold-rimmed glass card, the InkBlob
+   mascot reacting to the real steps. Nothing here shows a percentage; the rings,
+   the orbit arc and the hairline are ambient. Keep the page ground in step with
+   the static #boot-veil in index.html so the handoff is a continuation. */
+
+/* ---------- Stage ---------- */
 
 /* Taller-than-viewport cards must scroll and align to the top, not clip. */
 .app-preloader {
+  overflow-x: hidden;
   overflow-y: auto;
   align-items: safe center;
+  background:
+    radial-gradient(70% 55% at 85% -8%, color-mix(in srgb, var(--brand-gold) 24%, transparent) 0%, transparent 70%),
+    radial-gradient(60% 50% at 0% 108%, color-mix(in srgb, var(--accent) 10%, transparent) 0%, transparent 72%),
+    var(--bg);
+  transition:
+    opacity 380ms var(--ease-expo, ease) 140ms,
+    visibility 0s linear 520ms;
 }
 
+.app-preloader.is-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.app-preloader .loader-aura {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: min(640px, 100vmin);
+  height: min(640px, 100vmin);
+  margin: auto;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--brand-gold) 18%, transparent) 0%,
+    color-mix(in srgb, var(--brand-gold) 5%, transparent) 42%,
+    transparent 68%
+  );
+  pointer-events: none;
+  animation: loader-aura-breathe 6s var(--ease-in-out, ease-in-out) infinite;
+}
+
+@keyframes loader-aura-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+.app-preloader .loader-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: var(--grain-img);
+  background-size: 160px 160px;
+  mix-blend-mode: soft-light;
+  opacity: var(--grain-opacity, 0.05);
+  pointer-events: none;
+}
+
+/* ---------- Card ---------- */
+
 .app-preloader .loader-card {
+  --loader-gap: var(--s4);
+  position: relative;
+  z-index: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "stage" "head" "steps";
   justify-items: center;
-  gap: var(--s4);
-  width: min(420px, calc(100vw - 32px));
-  padding: var(--s8) var(--s6) var(--s6);
-  border-radius: var(--r4);
+  gap: var(--loader-gap);
+  width: min(440px, 100%);
+  padding: var(--s6) var(--s6) var(--s6);
+  border-radius: var(--r5);
+  background-color: color-mix(in srgb, var(--surface) 64%, transparent);
+  box-shadow: var(--glass-shadow), var(--elev-3);
   color: var(--ink);
   font-family: var(--font);
   text-align: center;
+}
+
+.app-preloader .loader-head {
+  grid-area: head;
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.app-preloader .loader-steps {
+  grid-area: steps;
+  width: 100%;
+  min-width: 0;
 }
 
 /* The card owns the width; the factual step list fills it without overflow. */
@@ -24,56 +101,162 @@
   max-width: none;
 }
 
-.app-preloader .loader-aura {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: min(560px, 90vw);
-  height: min(560px, 90vw);
-  margin: auto;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--accent) 14%, transparent) 0%,
-    transparent 68%
-  );
-  pointer-events: none;
-  animation: loader-aura-breathe 5s ease-in-out infinite;
-}
+/* ---------- Emblem stage: dial, rings, orbit, mascot ---------- */
 
-@keyframes loader-aura-breathe {
-  0%, 100% { opacity: 0.5; transform: scale(0.96); }
-  50% { opacity: 1; transform: scale(1.04); }
-}
-
-.app-preloader .loader-emblem {
+.app-preloader .loader-stage {
+  grid-area: stage;
   position: relative;
   display: grid;
   place-items: center;
-  width: 88px;
-  height: 88px;
-  color: var(--ink);
+  width: 176px;
+  height: 164px;
+  color: var(--brand-gold);
 }
 
-.app-preloader .loader-emblem .loader-ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  animation: loader-ring-turn 6s linear infinite;
+.app-preloader .loader-stage > * {
+  grid-area: 1 / 1;
 }
 
-@keyframes loader-ring-turn {
+/* The engine-turned dial is the plate the blob rises out of. */
+.app-preloader .loader-dial {
+  width: 156px;
+  height: 156px;
+  opacity: 0.32;
+  animation:
+    loader-dial-in 900ms var(--ease-expo, ease) both,
+    loader-dial-turn 64s linear 900ms infinite;
+}
+
+@keyframes loader-dial-in {
+  from { opacity: 0; transform: scale(0.8) rotate(-24deg); }
+  to { opacity: 0.32; transform: scale(1) rotate(0); }
+}
+
+@keyframes loader-dial-turn {
   to { transform: rotate(360deg); }
 }
+
+/* Liquid rings: ripples leaving the blob. */
+.app-preloader .loader-rings {
+  position: relative;
+  display: block;
+  width: 100px;
+  height: 100px;
+}
+
+.app-preloader .loader-rings i {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--brand-gold) 55%, transparent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: loader-ripple 3.6s var(--ease-out-strong, ease-out) infinite;
+}
+
+.app-preloader .loader-rings i:nth-child(2) { animation-delay: 1.2s; }
+.app-preloader .loader-rings i:nth-child(3) { animation-delay: 2.4s; }
+
+@keyframes loader-ripple {
+  0% { opacity: 0; transform: scale(0.7); }
+  14% { opacity: 0.55; }
+  100% { opacity: 0; transform: scale(1.75); }
+}
+
+/* Orbit: a short gold arc circling the blob, and a faint full track. */
+.app-preloader .loader-orbit {
+  width: 164px;
+  height: 164px;
+  overflow: visible;
+  animation: loader-orbit-turn 5.2s linear infinite;
+}
+
+.app-preloader .loader-orbit circle {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.app-preloader .loader-orbit-trail {
+  stroke: color-mix(in srgb, var(--brand-gold) 22%, transparent);
+  stroke-width: 0.6;
+}
+
+.app-preloader .loader-orbit-arc {
+  stroke: var(--gold-hi, var(--brand-gold));
+  stroke-width: 1.6;
+  stroke-dasharray: 11 89;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--brand-gold) 70%, transparent));
+}
+
+@keyframes loader-orbit-turn {
+  to { transform: rotate(360deg); }
+}
+
+/* The mascot wakes: it rises, the eyes open on their own schedule. */
+.app-preloader .loader-blob {
+  position: relative;
+  z-index: 1;
+  margin-top: 6px;
+  animation: loader-wake 820ms var(--ease-expo, ease) 120ms both;
+}
+
+@keyframes loader-wake {
+  from { opacity: 0; transform: translateY(14px) scale(0.86); filter: blur(5px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+/* Leaving: the dial stops, the rings burst once, the blob hops up. */
+.app-preloader.is-out .loader-stage {
+  transform: translateY(-10px) scale(1.06);
+  transition: transform 520ms var(--ease-expo, ease);
+}
+
+.app-preloader.is-out .loader-card {
+  transform: translateY(-8px) scale(0.99);
+  transition: transform 520ms var(--ease-expo, ease);
+}
+
+.app-preloader.is-out .loader-rings i {
+  animation: loader-burst 520ms var(--ease-out-strong, ease-out) both;
+}
+
+@keyframes loader-burst {
+  from { opacity: 0.6; transform: scale(0.8); }
+  to { opacity: 0; transform: scale(2.4); }
+}
+
+/* ---------- Copy ---------- */
 
 .app-preloader .loader-title {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: var(--t-xl);
+  font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2rem);
   font-weight: 400;
-  line-height: 1.15;
+  line-height: var(--lh-heading, 1.15);
+  letter-spacing: var(--track-heading, -0.02em);
+  text-wrap: balance;
+}
+
+/* A gold sheen passes across the headline. Falls back to plain ink. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .app-preloader .loader-title {
+    background: linear-gradient(
+        100deg,
+        var(--ink) 38%,
+        var(--brand-gold) 50%,
+        var(--ink) 62%
+      )
+      100% 0 / 260% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: loader-sheen 4.2s var(--ease-in-out, ease-in-out) 900ms infinite;
+  }
+}
+
+@keyframes loader-sheen {
+  0% { background-position: 100% 0; }
+  55%, 100% { background-position: 0 0; }
 }
 
 .app-preloader .loader-subline {
@@ -91,14 +274,130 @@
   overflow-wrap: anywhere;
 }
 
+/* An indeterminate hairline: a gold glint sliding on a quiet rule. */
+.app-preloader .loader-line {
+  position: relative;
+  display: block;
+  width: 132px;
+  height: 2px;
+  margin-top: var(--s1);
+  overflow: hidden;
+  border-radius: var(--r-pill, 999px);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.app-preloader .loader-line::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--gold-hi, var(--brand-gold)), transparent);
+  animation: loader-glint 2.2s var(--ease-in-out, ease-in-out) infinite;
+}
+
+@keyframes loader-glint {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(290%); }
+}
+
+/* ---------- Steps (shared by the preloader and the wallet wait) ---------- */
+
+.app-preloader .boot-steps,
+.app .boot-card .boot-steps {
+  border-top-color: var(--rim-line-soft, var(--line));
+}
+
+.app-preloader .boot-step,
+.app .boot-card .boot-step {
+  position: relative;
+  padding-inline: var(--s2);
+  overflow: hidden;
+  border-bottom-color: color-mix(in srgb, var(--ink) 9%, transparent);
+  border-radius: var(--r2);
+  animation: boot-step-in 460ms var(--ease-expo, ease) both;
+}
+
+.app-preloader .boot-step:nth-child(1) { animation-delay: 420ms; }
+.app-preloader .boot-step:nth-child(2) { animation-delay: 490ms; }
+.app-preloader .boot-step:nth-child(3) { animation-delay: 560ms; }
+.app-preloader .boot-step:nth-child(4) { animation-delay: 630ms; }
+.app-preloader .boot-step:nth-child(5) { animation-delay: 700ms; }
+.app .boot-card .boot-step:nth-child(1) { animation-delay: 160ms; }
+.app .boot-card .boot-step:nth-child(2) { animation-delay: 220ms; }
+.app .boot-card .boot-step:nth-child(3) { animation-delay: 280ms; }
+.app .boot-card .boot-step:nth-child(4) { animation-delay: 340ms; }
+.app .boot-card .boot-step:nth-child(5) { animation-delay: 400ms; }
+
+@keyframes boot-step-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The running row is lit: a gold edge, a warm wash and a slow glint. */
+.app-preloader .boot-step.is-running,
+.app .boot-card .boot-step.is-running {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--brand-gold) 13%, transparent), transparent 86%);
+  box-shadow: inset 2px 0 0 var(--brand-gold);
+}
+
+.app-preloader .boot-step.is-running::after,
+.app .boot-card .boot-step.is-running::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    color-mix(in srgb, var(--gold-hi, var(--brand-gold)) 16%, transparent),
+    transparent
+  );
+  pointer-events: none;
+  animation: loader-glint 2.8s var(--ease-in-out, ease-in-out) infinite;
+}
+
+.app-preloader .boot-step.is-done .boot-step-label,
+.app .boot-card .boot-step.is-done .boot-step-label {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.app-preloader .boot-step-spinner,
+.app .boot-card .boot-step-spinner {
+  border-color: color-mix(in srgb, var(--brand-gold) 24%, transparent);
+  border-top-color: var(--brand-gold);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--brand-gold) 38%, transparent);
+}
+
+.app-preloader .boot-step-icon,
+.app .boot-card .boot-step-icon {
+  color: var(--signal, var(--pos));
+}
+
+.app-preloader .boot-step-icon.is-failed,
+.app .boot-card .boot-step-icon.is-failed {
+  color: var(--neg);
+}
+
+.app-preloader .boot-step-time,
+.app .boot-card .boot-step-time {
+  color: var(--faint);
+  font-size: var(--t-xs);
+}
+
+/* ---------- Signed-in wallet wait: the same card, in the page ---------- */
+
 .app .boot-card {
   position: relative;
   isolation: isolate;
-  padding: var(--s8) var(--s6) var(--s6);
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s6);
   border: 1px solid var(--glass-border);
-  border-radius: var(--r4);
+  border-radius: var(--r5);
   background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--glass-shadow), var(--elev-2);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
 }
@@ -111,9 +410,89 @@
   border-radius: inherit;
   background: radial-gradient(
     circle at 50% 0%,
-    color-mix(in srgb, var(--accent) 12%, transparent),
+    color-mix(in srgb, var(--brand-gold) 16%, transparent),
     transparent 70%
   );
   pointer-events: none;
-  animation: loader-aura-breathe 6s ease-in-out infinite;
+  animation: loader-aura-breathe 6s var(--ease-in-out, ease-in-out) infinite;
+}
+
+.app .boot-card .boot-card-mascot {
+  display: grid;
+  place-items: center;
+  min-height: 108px;
+}
+
+.app .boot-card .boot-card-mascot .ink-blob {
+  animation: loader-wake 760ms var(--ease-expo, ease) both;
+}
+
+/* ---------- Short and narrow screens ---------- */
+
+/* Landscape phones and small windows (640 x 360): the mascot sits beside the
+   copy so the whole card stays on one screen. */
+@media (max-height: 560px) and (min-width: 560px) {
+  .app-preloader .loader-card {
+    grid-template-columns: 148px minmax(0, 1fr);
+    grid-template-areas: "stage head" "stage steps";
+    align-items: center;
+    justify-items: start;
+    width: min(620px, 100%);
+    padding: var(--s5) var(--s6);
+    column-gap: var(--s6);
+    row-gap: var(--s2);
+    text-align: left;
+  }
+
+  .app-preloader .loader-head { justify-items: start; gap: var(--s1); }
+  .app-preloader .loader-title { font-size: 1.5rem; }
+  .app-preloader .loader-stage { width: 148px; height: 140px; }
+  .app-preloader .loader-dial { width: 132px; height: 132px; }
+  .app-preloader .loader-orbit { width: 140px; height: 140px; }
+  .app-preloader .loader-blob { width: 112px; height: auto; }
+  .app-preloader .boot-step { padding-block: var(--s2); }
+  .app-preloader .boot-step-hint { display: none; }
+}
+
+@media (max-width: 420px) {
+  .app-preloader { padding: var(--s3); }
+
+  .app-preloader .loader-card {
+    padding: var(--s5) var(--s4) var(--s4);
+    --loader-gap: var(--s3);
+  }
+
+  .app-preloader .loader-stage { width: 150px; height: 140px; }
+  .app-preloader .loader-dial { width: 132px; height: 132px; }
+  .app-preloader .loader-orbit { width: 140px; height: 140px; }
+  .app-preloader .loader-blob { width: 112px; height: auto; }
+}
+
+/* ---------- Reduced motion: one complete, still frame ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .app-preloader .loader-aura,
+  .app-preloader .loader-orbit,
+  .app-preloader .loader-line::after,
+  .app .boot-card::before,
+  .app-preloader .boot-step.is-running::after,
+  .app .boot-card .boot-step.is-running::after {
+    animation: none;
+  }
+
+  .app-preloader .loader-rings,
+  .app-preloader .loader-line::after,
+  .app-preloader .boot-step.is-running::after,
+  .app .boot-card .boot-step.is-running::after {
+    display: none;
+  }
+
+  .app-preloader .loader-dial { opacity: 0.32; animation: none; }
+  .app-preloader .loader-blob,
+  .app .boot-card .boot-card-mascot .ink-blob { animation: none; }
+  .app-preloader .boot-step,
+  .app .boot-card .boot-step { animation: none; }
+
+  .app-preloader.is-out .loader-stage,
+  .app-preloader.is-out .loader-card { transform: none; }
 }

@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/server/app.js';
+import type { AuthStore } from '../src/server/auth.js';
+import { JavaWorkflows } from '../src/server/java-workflows.js';
 import { LedgerError, type LedgerAuditor, type LedgerWriter } from '../src/server/ledger.js';
 import { CompositeLedger, PracticeLedger } from '../src/server/practice-ledger.js';
 import { ScriptedProvider } from '../src/server/providers/scripted.js';
@@ -199,6 +201,72 @@ describe('GET /api/wake', () => {
     const res = await withProbe().request('/api/wake');
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ awake: false, configured: false });
+  });
+});
+
+describe('GET /api/bootstrap ledger probe', () => {
+  const persistentAuth = { persistent: true, findByEmail: async () => null } as unknown as AuthStore;
+  const ledgerApp = (isLiveLedgerUp?: () => Promise<boolean>) => createApp({
+    ledger: new CompositeLedger(Object.assign(new FixtureLedger(), writer), practice, async () => false),
+    practice,
+    spendLogs,
+    provider: () => new ScriptedProvider([{ answer: 'Hello!' }]),
+    now: () => NOW,
+    auth: persistentAuth,
+    javaWorkflows: new JavaWorkflows('http://ledger.test', 'test-key'),
+    isLiveLedgerUp,
+  });
+
+  it('returns while a cold ledger is still hanging', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    const hung = vi.spyOn(globalThis, 'fetch').mockImplementation((_url, init) => new Promise((_resolve, reject) => {
+      const signal = init?.signal;
+      const abort = () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
+      if (!signal) return;
+      if (signal.aborted) abort();
+      else signal.addEventListener('abort', abort, { once: true });
+    }));
+    try {
+      const started = Date.now();
+      const res = await ledgerApp(() => new Promise(() => {})).request('/api/bootstrap');
+      expect(Date.now() - started).toBeLessThan(1_300);
+      expect(res.status).toBe(200);
+      const body = await res.json() as { live: boolean; identity: { signupAvailable: boolean; unavailableReason?: string } };
+      expect(body.live).toBe(false);
+      expect(body.identity.signupAvailable).toBe(false);
+      expect(body.identity.unavailableReason).toContain('unavailable');
+    } finally {
+      hung.mockRestore();
+      vi.unstubAllEnvs();
+    }
+  }, 3_000);
+
+  it('marks signup available when ping and capabilities both answer', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    let calls = 0;
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+      calls += 1;
+      const path = String(url);
+      if (path.endsWith('/v1/ping')) return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      if (path.endsWith('/v1/capabilities')) return new Response(JSON.stringify({ workflows: 2 }), { status: 200 });
+      return new Response('missing', { status: 404 });
+    });
+    try {
+      const app = ledgerApp(async () => false);
+      const first = await app.request('/api/bootstrap');
+      const body = await first.json() as { live: boolean; identity: { signupAvailable: boolean; unavailableReason?: string } };
+      expect(body.live).toBe(true);
+      expect(body.identity.signupAvailable).toBe(true);
+      expect(body.identity.unavailableReason).toBeUndefined();
+      const afterFirst = calls;
+      expect(afterFirst).toBe(2);
+      const second = await app.request('/api/bootstrap');
+      expect((await second.json() as { identity: { signupAvailable: boolean } }).identity.signupAvailable).toBe(true);
+      expect(calls).toBe(afterFirst);
+    } finally {
+      fetchMock.mockRestore();
+      vi.unstubAllEnvs();
+    }
   });
 });
 

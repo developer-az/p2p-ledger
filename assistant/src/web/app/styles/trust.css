@@ -1,0 +1,130 @@
+/* Security Shield on the trust surface. Tokens only, scoped to .app. */
+
+.app .trust-shield {
+  display: grid;
+  gap: var(--s4);
+}
+
+.app .trust-shield h2,
+.app .trust-shield h3,
+.app .trust-shield p {
+  margin: 0;
+}
+
+.app .trust-shield-copy,
+.app .trust-shield-rule {
+  max-width: 68ch;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  line-height: 1.5;
+}
+
+.app .trust-facts {
+  display: grid;
+  margin: 0;
+}
+
+.app .trust-facts > div {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 11rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--s1) var(--s4);
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--line);
+}
+
+.app .trust-facts > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.app .trust-facts dt {
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  font-weight: 400;
+}
+
+.app .trust-facts dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--t-base);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.app .trust-on {
+  color: var(--pos-ink);
+}
+
+.app .trust-missing {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.app .trust-events-block {
+  display: grid;
+  gap: var(--s2);
+}
+
+.app .trust-shield h3 {
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.app .trust-events {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app .trust-events li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s1) var(--s4);
+  padding: var(--s2) 0;
+  border-top: 1px solid var(--line);
+}
+
+.app .trust-event-label {
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: 500;
+}
+
+.app .trust-event-when {
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.app .trust-shield-loading {
+  display: grid;
+  gap: var(--s2);
+}
+
+.app .trust-shield-alert {
+  display: grid;
+  gap: var(--s1);
+}
+
+.app .trust-signout {
+  display: grid;
+  gap: var(--s2);
+  max-width: 40rem;
+}
+
+.app .trust-shield .error-text {
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .app .trust-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s1);
+  }
+}

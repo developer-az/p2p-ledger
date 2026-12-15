@@ -4,8 +4,16 @@ import './styles/insights.css';
 import { categoryMeta } from './categories.js';
 import { money } from './format.js';
 import { moneyPlan, moneyStory, monthsToClear, monthIncomeSummary } from './money-plan.js';
-import { CategoryMoversChart, DailyTrendChart, MonthPaceChart } from './pattern-charts.js';
+import { asOfLabel } from './charts/Charts.js';
+import {
+  CategoryMoversChart,
+  CategoryShareStrip,
+  DailyTrendChart,
+  MonthPaceChart,
+  SpendDistributionChart,
+} from './pattern-charts.js';
 import { buildActions, habitPeak, patternsState } from './pattern-insights.js';
+import { IntelligenceNotes } from './IntelligenceNotes.js';
 import { Icon, ProgressRing, Skeleton } from './ui.js';
 import type { WalletData } from './data.js';
 
@@ -50,7 +58,8 @@ export function InsightsTab({
     <div className="patterns">
       <header className="insight-head">
         <div>
-          <h1 className="v-title">Insights</h1>
+          <p className="ph-kicker">Patterns · last 30 days</p>
+          <h1 className="v-title"><em className="ph-accent">Insights</em></h1>
           <p className="v-sub">Built only from what you log, with no bank feed.</p>
         </div>
         <button type="button" className="btn btn-sm" onClick={onAsk}><Icon name="chat" size={16} /> Ask about this</button>
@@ -88,6 +97,13 @@ export function InsightsTab({
         </section>
       ) : (
         <>
+          <IntelligenceNotes
+            accountId={data.view.id}
+            refreshKey={`${data.view.spendEntries?.length ?? 0}:${data.view.moneyProfile?.updatedAt ?? ''}`}
+            currency={data.view.currency}
+            variant="detail"
+          />
+
           <section className="ins-row" aria-labelledby="focus-title">
             <div className="ins-label">
               <p className="ins-kicker">This week</p>
@@ -137,7 +153,12 @@ export function InsightsTab({
               </div>
               <p className="hint month-note">{income.note}</p>
               {patterns ? (
-                <MonthPaceChart days={patterns.days} month={patterns.month} previous30Minor={patterns.totals.spendPrev30dMinor} />
+                <MonthPaceChart
+                  days={patterns.days}
+                  month={patterns.month}
+                  previous30Minor={patterns.totals.spendPrev30dMinor}
+                  asOf={asOfLabel(patterns.generatedAt)}
+                />
               ) : null}
               <div className="month-line">
                 <span className="muted">Day {patterns?.month.dayOfMonth} of {patterns?.month.daysInMonth}</span>
@@ -196,9 +217,21 @@ export function InsightsTab({
               <h2 className="ins-title" id="trend-title">Daily spending</h2>
             </div>
             <div className="ins-body">
-              {patterns ? <DailyTrendChart days={patterns.days} /> : null}
+              {patterns ? <DailyTrendChart days={patterns.days} asOf={asOfLabel(patterns.generatedAt)} /> : null}
             </div>
           </section>
+
+          {patterns && patterns.days.filter((d) => d.spendMinor > 0).length >= 5 ? (
+            <section className="ins-row" aria-labelledby="dist-title">
+              <div className="ins-label">
+                <p className="ins-kicker">Eight weeks</p>
+                <h2 className="ins-title" id="dist-title">How big a day runs</h2>
+              </div>
+              <div className="ins-body">
+                <SpendDistributionChart days={patterns.days} asOf={asOfLabel(patterns.generatedAt)} />
+              </div>
+            </section>
+          ) : null}
 
           <section className="ins-row" aria-labelledby="cat-title">
             <div className="ins-label">
@@ -206,7 +239,7 @@ export function InsightsTab({
               <h2 className="ins-title" id="cat-title">Where it went</h2>
             </div>
             <div className="ins-body">
-              <h3 className="ins-sub">What changed</h3>
+              <CategoryShareStrip categories={patterns?.categories ?? []} />
               <CategoryMoversChart categories={patterns?.categories ?? []} />
               <ul className="cat-list">
                 {(patterns?.categories ?? []).slice(0, 6).map((c) => (

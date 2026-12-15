@@ -4,8 +4,12 @@
  */
 export const OPENROUTER_MODELS_PAGE = 'https://openrouter.ai/models';
 
-/** Cheap, tool-capable default on OpenRouter as of 2026-03. */
-export const DEFAULT_OPENROUTER_MODEL = 'google/gemini-2.5-flash-lite';
+/**
+ * Free router. Paid slugs such as gpt-4o-mini and google/gemini-2.5-flash-lite
+ * return 402 on a $0 OpenRouter account, so they are not defaults.
+ * Override with OPENROUTER_MODEL.
+ */
+export const DEFAULT_OPENROUTER_MODEL = 'openrouter/free';
 
 const OPENROUTER_MODEL_ALIASES: Record<string, string> = {
   'google/gemini-2.0-flash-001': DEFAULT_OPENROUTER_MODEL,
@@ -20,14 +24,14 @@ export function normalizeOpenRouterModel(model: string): string {
 }
 
 /**
- * Tried in order when the configured slug 404s (retired model, no endpoint under our data policy).
+ * Tried after the configured slug when it 404s, 402s, or rejects tools.
+ * `:free` slugs only — a paid fallback 402s on a $0 account.
  * Override with OPENROUTER_FALLBACK_MODELS (comma-separated slugs).
  */
 export const OPENROUTER_FALLBACK_MODELS: readonly string[] = [
-  'google/gemini-2.5-flash-lite',
-  'google/gemini-2.5-flash',
-  'openai/gpt-4o-mini',
-  'meta-llama/llama-3.3-70b-instruct',
+  'meta-llama/llama-3.3-70b-instruct:free',
+  'qwen/qwen-2.5-72b-instruct:free',
+  'google/gemma-3-27b-it:free',
 ];
 
 /** Walking more than the configured slug plus two fallbacks only multiplies quota use. */

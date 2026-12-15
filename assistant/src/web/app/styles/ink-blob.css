@@ -1,0 +1,55 @@
+/* InkBlob mascot. Colours come from tokens with fallbacks, so the blob also
+   renders outside `.app` (the boot veil, an error boundary).
+   Reuse: <InkBlob mood size gaze label />. Override the palette per surface by
+   setting --ink-blob-* on a parent. */
+
+.ink-blob {
+  display: inline-block;
+  flex: none;
+  overflow: visible;
+  vertical-align: middle;
+  /* The mascot never takes pointer events; its parent owns the interaction. */
+  pointer-events: none;
+}
+
+.ink-blob__body { stop-color: var(--ink-blob-body, #0b0c0f); }
+.ink-blob__body-hi { stop-color: var(--ink-blob-body-hi, #262830); }
+.ink-blob__rim-hi { stop-color: var(--gold-hi, #f1f4f8); }
+.ink-blob__rim-mid { stop-color: var(--brand-gold, #b8bfca); }
+.ink-blob__rim-lo { stop-color: var(--gold-lo, #6c7480); }
+.ink-blob__floor { stop-color: var(--ink-blob-floor, rgb(184 191 202 / 34%)); }
+
+.ink-blob__eye { fill: var(--ink-blob-eye, #fbf8f0); }
+.ink-blob__eye-shade { fill: rgb(40 44 52 / 16%); }
+.ink-blob__pupil { fill: var(--ink-blob-pupil, #0b0c0f); }
+.ink-blob__shine { fill: #fff; }
+
+.ink-blob__spec { fill: var(--specular, rgb(240 244 250 / 34%)); }
+.ink-blob__streak { stroke: var(--specular-soft, rgb(240 244 250 / 14%)); }
+
+/* Alert: the warn colour comes up under the rim as an inner glow. */
+.ink-blob__hot { stroke: var(--ink-blob-hot, #f0b84a); }
+
+/* A lone blob that is too small for the goo filter still keeps its rim. */
+.ink-blob--flat .ink-blob__streak { display: none; }
+
+/* A slow float for blobs that sit still on a page. Opt in with .ink-blob--float. */
+@media (prefers-reduced-motion: no-preference) {
+  .ink-blob--float {
+    animation: ink-blob-float 6.5s var(--ease-in-out, ease-in-out) infinite;
+  }
+}
+
+@keyframes ink-blob-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Zero-size host for a goo filter used from CSS. */
+.ink-goo-host {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}

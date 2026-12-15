@@ -1,7 +1,7 @@
 /* Self-hosted typefaces (all OFL). Files live in public/fonts; nothing is fetched
    at runtime, so a build or a first visit never waits on a font CDN.
 
-   Instrument Serif 400 normal + italic  -> display (headings, section numerals, figures)
+   Archivo Black 400 / Pirata One 400    -> display + blackletter accent (--font-display, --font-goth)
    IBM Plex Sans 400 / 500 / 600         -> text (--font)
    IBM Plex Mono 400 / 500               -> mono (--mono)
 
@@ -9,7 +9,6 @@
    stack. They borrow local Georgia and Arial and override the vertical metrics
    to the ones measured in the woff2 files, so a swap keeps the line box in
    place:
-     Instrument Serif  hhea 99% / -31%, gap 0, x-height 51.0% of em
      IBM Plex Sans     hhea 102.5% / -27.5%, gap 0, x-height 51.6% of em
      Georgia           hhea 91.7% / -21.9%, gap 0, x-height 48.1% of em
      Arial             hhea 90.5% / -21.2%, gap 3.3%, x-height 51.9% of em
@@ -17,26 +16,6 @@
    (51.0 / 48.1 and 51.6 / 51.9), which is what keeps the text looking the same
    size across the swap. Display blocks set an explicit line-height, so the
    override also holds the block height steady. */
-
-@font-face {
-  font-family: "Instrument Serif";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
-    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Instrument Serif";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
-    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
 
 @font-face {
   font-family: "IBM Plex Sans";
@@ -88,18 +67,54 @@
     U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Fallback faces: used only while the woff2 is loading or if it never arrives. */
+/* Ink & Chrome display pair (Round 4). Archivo Black is the heavy streetwear
+   grotesk for headings, big figures and sticker tags; Pirata One is a blackletter
+   accent, used on one word at a time (logo lockup, a heading accent, tags). Both
+   are OFL, latin subset, one weight each. Licence text: public/fonts/LICENSES.txt.
+   Archivo Black  hhea ~88% / -21% (UPM 1000)   Pirata One  hhea ~91% / -29% (UPM 1000) */
 
 @font-face {
-  font-family: "Instrument Serif Fallback";
+  font-family: "Archivo Black";
   font-style: normal;
   font-weight: 400;
-  src: local("Georgia"), local("Georgia Pro");
-  size-adjust: 106%;
-  ascent-override: 99%;
-  descent-override: 31%;
+  font-display: swap;
+  src: url("/fonts/archivo-black-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Pirata One";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/pirata-one-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Archivo Black Fallback";
+  font-style: normal;
+  font-weight: 400;
+  src: local("Arial Black"), local("Impact"), local("Helvetica Neue Bold"), local("Arial Bold");
+  size-adjust: 96%;
+  ascent-override: 92%;
+  descent-override: 22%;
   line-gap-override: 0%;
 }
+
+@font-face {
+  font-family: "Pirata One Fallback";
+  font-style: normal;
+  font-weight: 400;
+  src: local("Old English Text MT"), local("Georgia");
+  size-adjust: 104%;
+  ascent-override: 91%;
+  descent-override: 29%;
+  line-gap-override: 0%;
+}
+/* Fallback faces: used only while the woff2 is loading or if it never arrives. */
 
 @font-face {
   font-family: "IBM Plex Sans Fallback";

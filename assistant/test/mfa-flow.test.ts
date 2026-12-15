@@ -87,7 +87,10 @@ function jsonHeaders(cookie?: string, extra: Record<string, string> = {}): Recor
     'x-forwarded-for': `198.51.100.${10 + (ipCounter++ % 200)}`,
     ...extra,
   };
-  if (cookie) headers.cookie = cookie;
+  if (cookie) {
+    headers.cookie = cookie;
+    headers.origin = 'http://localhost';
+  }
   return headers;
 }
 

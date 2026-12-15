@@ -18,12 +18,32 @@
 .signin .signin-home {
   display: inline-flex;
   align-items: center;
-  gap: var(--s2);
+  gap: 10px;
   color: var(--ink);
   font-size: var(--t-md);
   font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
+}
+.signin .brand-lockup {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.34em;
+  white-space: nowrap;
+}
+.signin .brand-lockup-kicker {
+  font-family: var(--font);
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+.signin .brand-lockup-name {
+  font-family: var(--font-display);
+  font-size: 1.35em;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
 
 .signin .signin-home:hover span {
@@ -220,13 +240,8 @@
 .signin-aside {
   padding: var(--s6);
   border-left: 1px solid var(--line);
-  border-radius: var(--r4, 16px);
+  border-radius: var(--r4, calc(16px * var(--shape-k)));
   background: var(--glass-bg);
-}
-
-.signin .signin-aside-mark {
-  display: block;
-  margin-bottom: var(--s4);
 }
 
 .signin .signin-aside-label {
@@ -306,3 +321,93 @@
 .app .signin .signin-submit:disabled { color: var(--muted); }
 .app .signin-main h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(36px, 5vw, 48px); letter-spacing: -0.01em; line-height: 1.05; }
 .app .signin-aside { border-top: 2px solid var(--brand-gold); }
+
+/* ---------- Ink & Bullion finish: obsidian aside with the quiet backdrop, gold CTA, depth wells ---------- */
+
+.app .signin { position: relative; isolation: isolate; }
+.app .signin::before {
+  content: "";
+  position: absolute;
+  inset: -10% 0 auto 0;
+  height: 520px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(50% 60% at 30% 20%, color-mix(in srgb, var(--brand-gold) 13%, transparent), transparent 70%);
+}
+
+.app .signin-eyebrow { margin: 0 0 var(--s3); }
+.app .signin-main h1 { letter-spacing: -0.035em; font-size: var(--t-h1); }
+
+.app .signin-field input {
+  background: var(--depth-0);
+  border-color: var(--line-strong);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 14%);
+}
+.app .signin-field input:focus {
+  background: var(--depth-0);
+  border-color: var(--brand-gold);
+  outline: none;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 14%), 0 0 0 3px color-mix(in srgb, var(--brand-gold) 24%, transparent);
+}
+
+/* Primary: poured gold, dark ink label. */
+.app .signin .signin-submit {
+  border: 1px solid color-mix(in srgb, var(--gold-hi) 60%, transparent);
+  border-radius: var(--r3);
+  background: linear-gradient(180deg, var(--gold-hi) 0%, var(--brand-gold) 56%, color-mix(in srgb, var(--gold-lo) 72%, var(--brand-gold)) 100%);
+  color: var(--on-metal);
+  min-height: 48px;
+  box-shadow: inset 0 1px 0 rgb(var(--warm-rgb) / 0.7), 0 10px 26px -12px color-mix(in srgb, var(--brand-gold) 60%, transparent);
+}
+.app .signin .signin-submit:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--gold-hi) 80%, transparent);
+  background: linear-gradient(180deg, var(--gold-hi) 0%, var(--brand-gold) 56%, color-mix(in srgb, var(--gold-lo) 72%, var(--brand-gold)) 100%);
+  filter: brightness(1.05);
+}
+.app .signin .signin-submit:disabled {
+  border-color: var(--line);
+  background: var(--surface-3);
+  color: var(--muted);
+  box-shadow: none;
+}
+
+.app .signin-aside {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--glass-border);
+  border-top: 1px solid var(--rim-line);
+  border-left: 1px solid var(--glass-border);
+  border-radius: var(--r5);
+  background: #08090b;
+  color: var(--ink);
+  box-shadow: var(--elev-3, var(--glass-shadow));
+}
+.app .signin-aside-body {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s8);
+  background: linear-gradient(90deg, rgb(8 9 11 / 0.78), rgb(8 9 11 / 0.3));
+}
+.app .signin-aside-blob { filter: drop-shadow(0 16px 20px rgb(0 0 0 / 0.5)); }
+.app .signin .signin-aside-label { margin: 0; color: var(--ink-2); }
+.app .signin-aside-list { color: var(--ink-2); }
+.app .signin-aside-list li { padding-block: var(--s3); border-color: color-mix(in srgb, var(--brand-gold) 22%, transparent); }
+.app .signin-aside-list li::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: var(--s3);
+  vertical-align: middle;
+  background: var(--brand-gold);
+  transform: rotate(45deg);
+}
+
+@media (max-width: 768px) {
+  .app .signin-aside { border-left: 1px solid var(--glass-border); }
+  .app .signin-aside-body { padding: var(--s6); }
+}

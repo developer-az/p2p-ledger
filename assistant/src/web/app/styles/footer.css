@@ -126,3 +126,70 @@
 @media (max-width: 900px) {
   .app .site-footer-compact { padding-bottom: calc(var(--s16) + var(--s12)); }
 }
+
+/* ---------- Ink & Bullion finish (full footer) ---------- */
+
+.app .site-footer-full {
+  position: relative;
+  overflow: clip;
+  border-top: 0;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--depth-0) 55%, transparent));
+}
+.app .site-footer-full::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rim-line) 30%, var(--rim-line) 70%, transparent);
+}
+.app .site-footer-inner { position: relative; z-index: 1; padding-top: var(--s12); gap: var(--s8); }
+.app .site-footer-logo { font-family: var(--font-display); font-size: 1.35rem; font-weight: 400; letter-spacing: -0.02em; }
+.app .site-footer-heading {
+  font-family: var(--mono);
+  letter-spacing: var(--track-eyebrow);
+  color: color-mix(in srgb, var(--brand-gold) 55%, var(--muted));
+}
+.app .site-footer-links a { position: relative; transition: color 160ms ease; }
+.app .site-footer-links a:hover { color: var(--ink); text-decoration: none; }
+.app .site-footer-links a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--rim-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.app .site-footer-status { font-family: var(--mono); font-size: var(--t-xs); letter-spacing: 0.08em; text-transform: uppercase; }
+.app .site-footer-dot { border-radius: 50%; border-color: var(--line-strong); }
+.app .site-footer-status.is-live .site-footer-dot {
+  border-color: var(--signal);
+  background: var(--signal);
+  box-shadow: 0 0 0 3px var(--signal-soft), 0 0 10px var(--signal);
+}
+.app .site-footer-fine p { font-family: var(--mono); font-size: var(--t-xs); letter-spacing: 0.04em; }
+
+/* A very large, very quiet wordmark closes the page. */
+.app .site-footer-mega {
+  margin: var(--s2) 0 calc(var(--s4) * -1);
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 2rem + 13vw, 12.5rem);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand-gold) 32%, transparent) 0%, transparent 78%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app .site-footer-links a::before { transition: transform 320ms var(--ease-expo); }
+  .app .site-footer-links a:hover::before { transform: scaleX(1); }
+}

@@ -192,7 +192,8 @@ export function ImportsView({ me, data, onChanged }: {
   return (
     <div className="v-view imports-view">
       <header className="v-head">
-        <h1 className="v-title">Imports</h1>
+        <p className="ph-kicker">Statements · CSV &amp; OFX</p>
+        <h1 className="v-title"><em className="ph-accent">Imports</em></h1>
         <p className="v-sub">Upload a statement, map its columns, and review every row before it reaches Transactions.</p>
       </header>
 

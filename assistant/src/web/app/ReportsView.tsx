@@ -50,7 +50,8 @@ export function ReportsView({ accountId }: { accountId: string }) {
     <div className="v-view risk-page">
       <header className="risk-head">
         <div className="v-head">
-          <h1 className="v-title">Reports</h1>
+          <p className="ph-kicker">Monthly close</p>
+          <h1 className="v-title"><em className="ph-accent">Reports</em></h1>
           <p className="v-sub">A monthly close from your logged income and spending.</p>
         </div>
         <div className="risk-month-nav">

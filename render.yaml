@@ -9,6 +9,11 @@ services:
     plan: free
     region: virginia          # same region as the Supabase database and the SQS queue (us-east-1)
     healthCheckPath: /actuator/health
+    # Free instances sleep after about 15 idle minutes. Hit GET /v1/ping every
+    # 10 minutes from an external check to keep the container warm: that route
+    # does not open a database connection. /actuator/health can wait on the pool
+    # during warmup, so it is a poor keep-warm target. A Starter instance avoids
+    # sleep entirely if an external pinger is not available.
     autoDeploy: false         # CI triggers deploys through the deploy hook after tests pass
     envVars:
       - key: LEDGER_API_KEY  # same random 32+ character value on Java, the BFF and deployment verification

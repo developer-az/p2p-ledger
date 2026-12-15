@@ -7,7 +7,7 @@ import { BrandMark } from './BrandMark.js';
 import type { Session } from './session.js';
 
 /**
- * The two footers Settle shows.
+ * The two footers P2P Ledger shows.
  *
  * `full` sits under the landing page and the legal pages: the mark, the link
  * groups and the fine print, in the same paper-and-hairline language as the
@@ -67,7 +67,7 @@ export function SiteFooter({ boot, session, variant }: {
     return (
       <footer className="site-footer site-footer-compact">
         <span className="site-footer-note">{note}</span>
-        <nav className="site-footer-compact-nav" aria-label="Settle">
+        <nav className="site-footer-compact-nav" aria-label="P2P Ledger">
           {accountAccess ? <a href="/account-access">Account access</a> : null}
           <a href="/ops">Console</a>
           <a href="/privacy">Privacy</a>
@@ -84,11 +84,11 @@ export function SiteFooter({ boot, session, variant }: {
       <div className="site-footer-inner">
         <div className="site-footer-row">
           <div className="site-footer-brand">
-            <a className="site-footer-logo" href="/" aria-label="Settle home">
+            <a className="site-footer-logo" href="/" aria-label="P2P Ledger home">
               <BrandMark size={16} />
-              <span>Settle</span>
+              <span>P2P Ledger</span>
             </a>
-            <p className="site-footer-pitch">Transaction intelligence you run yourself.</p>
+            <p className="site-footer-pitch">Your private ledger. Nothing hidden.</p>
             {boot ? (
               <p className={`site-footer-status${boot.live ? ' is-live' : ''}`}>
                 <span className="site-footer-dot" aria-hidden="true" />
@@ -125,9 +125,10 @@ export function SiteFooter({ boot, session, variant }: {
           />
         </div>
         <div className="site-footer-fine">
-          <p>{'©'} 2026 Settle. All rights reserved.</p>
-          <p>Settle is not a bank. Balances are records you enter.</p>
+          <p>{'©'} 2026 P2P Ledger. All rights reserved.</p>
+          <p>P2P Ledger is not a bank. Balances are records you enter.</p>
         </div>
+        <p className="site-footer-mega" aria-hidden="true">P2P Ledger</p>
       </div>
     </footer>
   );

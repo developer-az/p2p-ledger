@@ -7,6 +7,9 @@ spring:
     password: ${DATABASE_PASSWORD:ledger}
     hikari:
       maximum-pool-size: ${DB_POOL_SIZE:10}
+      # One idle connection on wake. The default matches the max pool and opens
+      # a burst of Supabase sessions before the process can serve traffic.
+      minimum-idle: 1
       # Fail fast under overload instead of parking requests for the 30s default.
       connection-timeout: 3000
   kafka:

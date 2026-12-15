@@ -142,50 +142,75 @@ type ViewTransitionDocument = Document & {
 
 
 let syncNavigation = false;
+let navigationQueued = false;
+let pendingNavigation: { route: Route; opts: { replace?: boolean; search?: string } } | null = null;
 
-/** Pushes (or replaces) history and notifies route listeners. */
-export function navigate(route: Route, opts: { replace?: boolean; search?: string } = {}): void {
-  if (typeof window === 'undefined') return;
+/**
+ * Commits the route inside a view-transition update callback. Rendering is
+ * paused there, so a later animation frame would hit the browser's
+ * DOM-update timeout. Callers outside that callback use a normal update.
+ */
+function publishRoute(): void {
+  syncNavigation = true;
+  try {
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  } finally {
+    syncNavigation = false;
+  }
+}
+
+function commitNavigation(route: Route, opts: { replace?: boolean; search?: string }): void {
   const href = routeHref(route, opts.search ?? '');
   if (href === currentHref()) return;
   if (opts.replace) window.history.replaceState(null, '', href);
   else window.history.pushState(null, '', href);
 
-  // Route listeners commit synchronously (flushSync in useRoute), so the new
-  // view is in the DOM when the update callback returns. Rendering is paused
-  // inside a view-transition callback, so waiting for animation frames there
-  // would stall until the browser's DOM-update timeout.
-  const update = () => {
-    syncNavigation = true;
-    try {
-      window.dispatchEvent(new PopStateEvent('popstate'));
-    } finally {
-      syncNavigation = false;
-    }
-  };
   const reduced = typeof window.matchMedia === 'function'
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = (document as ViewTransitionDocument).startViewTransition;
 
   // Route changes cross-fade through the native View Transitions API when the
   // browser has it (styles/shell.css sets the 160ms fade). Reduced motion and
-  // browsers without support get the plain, instant state update.
+  // browsers without support get the plain state update.
   if (reduced || typeof start !== 'function') {
-    update();
+    publishRoute();
     return;
   }
   // A route change during a running transition aborts the old one; the
   // resulting rejections are expected, so swallow both.
   let transition: ViewTransitionLike | undefined;
   try {
-    transition = start.call(document, update);
+    transition = start.call(document, publishRoute);
   } catch {
-    update();
+    publishRoute();
     return;
   }
   transition?.finished?.catch(() => undefined);
   (transition as { ready?: Promise<void> } | undefined)?.ready?.catch(() => undefined);
   transition?.updateCallbackDone?.catch(() => undefined);
+}
+
+/**
+ * Pushes (or replaces) history and notifies route listeners.
+ *
+ * The work is deferred to a microtask. React 19 still has the commit flag
+ * set while passive effects run, and flushSync from there logs "flushSync
+ * was called from inside a lifecycle method". The tour, the OAuth toast,
+ * and a Settings hot reload all navigate from effects. The microtask runs
+ * after that commit, so a view transition can still flushSync inside its
+ * own update callback.
+ */
+export function navigate(route: Route, opts: { replace?: boolean; search?: string } = {}): void {
+  if (typeof window === 'undefined') return;
+  pendingNavigation = { route, opts };
+  if (navigationQueued) return;
+  navigationQueued = true;
+  queueMicrotask(() => {
+    navigationQueued = false;
+    const pending = pendingNavigation;
+    pendingNavigation = null;
+    if (pending) commitNavigation(pending.route, pending.opts);
+  });
 }
 
 /** Reads the current route and re-reads it on back/forward navigation. */

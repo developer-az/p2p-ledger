@@ -1,4 +1,4 @@
-import { isProviderUnavailable } from './retry.js';
+import { isCoolingDown, isProviderUnavailable, modelScope, noteFailure } from './retry.js';
 import { deadlineError, type AgentRequest, type AgentResult, type LlmProvider } from './types.js';
 
 async function withinDeadline(provider: LlmProvider, request: AgentRequest): Promise<AgentResult> {
@@ -19,8 +19,8 @@ async function withinDeadline(provider: LlmProvider, request: AgentRequest): Pro
 }
 
 /**
- * Tries primary; on outage (429/5xx) or an unusable model (404, retired slug, guardrail),
- * runs secondary (e.g. Gemini → OpenRouter).
+ * Tries primary, then secondary. 401/402/403, tool-schema 400s, 404s, 429s, 5xx,
+ * and network timeouts fail over. A cooled provider is skipped with no call.
  */
 export class FallbackChainProvider implements LlmProvider {
   readonly name;
@@ -42,17 +42,32 @@ export class FallbackChainProvider implements LlmProvider {
   }
 
   async run(request: AgentRequest): Promise<AgentResult> {
+    const primaryScope = modelScope(this.primary.name, this.primary.model);
+    const secondaryScope = modelScope(this.secondary.name, this.secondary.model);
     const primaryRequest = request.deadlineAt === undefined ? request : {
       ...request,
       deadlineAt: Date.now() + Math.floor(Math.max(0, request.deadlineAt - Date.now()) * 0.45),
     };
+    if (!isCoolingDown(primaryScope)) {
+      try {
+        this.lastUsed = 'primary';
+        return await withinDeadline(this.primary, primaryRequest);
+      } catch (error) {
+        noteFailure(primaryScope, error);
+        if (!isProviderUnavailable(error)) throw error;
+      }
+    }
+    if (isCoolingDown(secondaryScope)) {
+      const cooling = new Error('Assistant providers are cooling down') as Error & { status?: number };
+      cooling.status = 503;
+      throw cooling;
+    }
+    this.lastUsed = 'secondary';
     try {
-      this.lastUsed = 'primary';
-      return await withinDeadline(this.primary, primaryRequest);
-    } catch (error) {
-      if (!isProviderUnavailable(error)) throw error;
-      this.lastUsed = 'secondary';
       return await withinDeadline(this.secondary, request);
+    } catch (error) {
+      noteFailure(secondaryScope, error);
+      throw error;
     }
   }
 }

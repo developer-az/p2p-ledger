@@ -8,7 +8,6 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { avatarHue, initials } from './format.js';
 import { areaPath, linePath, niceMax } from './chart-geometry.js';
 import { shouldDismissSheet } from './sheet-dismiss.js';
 
@@ -85,20 +84,6 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   );
 }
 
-/* ---------- People ---------- */
-
-export function Avatar({ owner, small = false }: { owner: string; small?: boolean }) {
-  return (
-    <span
-      className={`avatar${small ? ' avatar-sm' : ''}`}
-      style={{ background: `hsl(${avatarHue(owner)} 48% 38%)` }}
-      aria-hidden="true"
-    >
-      {initials(owner)}
-    </span>
-  );
-}
-
 /* ---------- Toasts ---------- */
 
 interface ToastAction {
@@ -154,6 +139,7 @@ export function Sheet({
   title,
   subtitle,
   size = 'default',
+  className,
   onClose,
   children,
 }: {
@@ -161,6 +147,8 @@ export function Sheet({
   title: string;
   subtitle?: string;
   size?: 'default' | 'wide';
+  /** Extra class on the panel, for a sheet that carries its own look (the new-transaction sheet). */
+  className?: string;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -201,7 +189,7 @@ export function Sheet({
       <div className="app-sheet-wrap">
         <div
           ref={panelRef}
-          className={`app-sheet-panel glass${size === 'wide' ? ' app-sheet-panel-wide' : ''}`}
+          className={`app-sheet-panel glass${size === 'wide' ? ' app-sheet-panel-wide' : ''}${className ? ` ${className}` : ''}`}
         >
           <div className="app-sheet-head">
             <div>

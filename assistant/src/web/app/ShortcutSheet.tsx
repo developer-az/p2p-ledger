@@ -1,6 +1,7 @@
-import { useEffect, useId, useMemo, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import './styles/palette.css';
 import { SHORTCUTS, formatKeys, type Shortcut, type ShortcutGroup } from './shortcuts.js';
+import { DRAWER_MEDIA_QUERY } from './nav-drawer.js';
 import { Icon } from './ui.js';
 
 export interface ShortcutSheetProps {
@@ -29,6 +30,18 @@ export function ShortcutSheet({ open, onClose }: ShortcutSheetProps) {
   const restoreRef = useRef<HTMLElement | null>(null);
   const titleId = `shortcut-title-${useId().replace(/:/g, '')}`;
   const isMac = useMemo(isMacPlatform, []);
+  const [narrowNav, setNarrowNav] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(DRAWER_MEDIA_QUERY).matches,
+  );
+
+  // The drawer toggle only applies below 768px; hide its row on desktop.
+  useEffect(() => {
+    const query = window.matchMedia(DRAWER_MEDIA_QUERY);
+    const onChange = () => setNarrowNav(query.matches);
+    query.addEventListener('change', onChange);
+    onChange();
+    return () => query.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -74,19 +87,23 @@ export function ShortcutSheet({ open, onClose }: ShortcutSheetProps) {
           </button>
         </div>
         <div className="shortcut-body">
-          {GROUPS.map((entry) => (
-            <section key={entry.group} className="shortcut-group" aria-label={entry.group}>
-              <p className="shortcut-group-label">{entry.group}</p>
-              <dl className="shortcut-rows">
-                {entry.rows.map((row) => (
-                  <div key={row.id} className="shortcut-row">
-                    <dt>{row.label}</dt>
-                    <dd><kbd>{formatKeys(row.keys, isMac)}</kbd></dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ))}
+          {GROUPS.map((entry) => {
+            const rows = entry.rows.filter((row) => row.id !== 'sidebar' || narrowNav);
+            if (rows.length === 0) return null;
+            return (
+              <section key={entry.group} className="shortcut-group" aria-label={entry.group}>
+                <p className="shortcut-group-label">{entry.group}</p>
+                <dl className="shortcut-rows">
+                  {rows.map((row) => (
+                    <div key={row.id} className="shortcut-row">
+                      <dt>{row.label}</dt>
+                      <dd><kbd>{formatKeys(row.keys, isMac)}</kbd></dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            );
+          })}
         </div>
       </div>
     </dialog>

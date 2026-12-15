@@ -1,32 +1,34 @@
-/* Design system v2 tokens. See docs/DESIGN.md. Colours only come from here. */
+/* Design system v3 tokens: "Ink & Chrome". See docs/DESIGN.md. Colours only come from here.
+
+   Layers, in file order:
+   1. Light base (bone paper, black ink) on .app / .app-preloader / .toasts.
+   2. Dark base, once for the system preference and once for [data-theme="dark"].
+   3. Palettes: [data-palette] = chrome (default, defined in the bases) | acid | blood
+      | bullion. Every palette defines the same keys for light AND dark (a test checks).
+   4. Shape: [data-shape] = sharp | soft (default) | round, as --shape-k and --r-pill.
+   5. Surface: [data-surface] = matte (default) | glass | outline.
+   Legacy names (--brand-gold, --gold-hi, --gold-lo, --rim-gold, --grad-gold ...) are the
+   metal ramp of the active palette; they are not gold unless the palette is Bullion.
+   The pre-paint script (public/theme-init.js) sets all four attributes before first paint. */
 
 .app, .app-preloader, .toasts {
-  --bg: #fafaf9;
-  --surface: #ffffff;
-  --surface-2: #f4f4f2;
-  --surface-3: #ebebe8;
-  --line: #e6e6e2;
-  --line-strong: #d4d4cf;
-  --ink: #17181a;
-  --ink-2: #2c2e33;
-  --muted: #5f636b;
-  --faint: #6b6f77;
-  --accent: #2d4fc4;
-  --accent-hover: #2442a8;
-  --accent-ink: #ffffff;
-  /* Text on a filled colour swatch (avatar hues) that is mid-dark in both themes. */
+  --bg: #f2efe7;
+  --surface: #faf8f2;
+  --surface-2: #ebe7dc;
+  --surface-3: #e0dbce;
+  --line: #d3cebf;
+  --line-strong: #96907f;
+  --ink: #0a0a0b;
+  --ink-2: #26272b;
+  --muted: #54565c;
+  --faint: #62646a;
   --on-solid: #ffffff;
-  --accent-soft: #eef1fb;
-  --pos: #1a7f4b;
-  --pos-soft: #e7f4ec;
-  --neg: #c8372d;
-  --neg-soft: #fbecea;
-  --warn: #a15c07;
-  --warn-soft: #fbf1e0;
-  /* Brand colour, used only by the wax-seal emblem. */
-  --brand-gold: #a8874a;
-  /* Spend categories. Chart hues spaced far enough apart to tell apart at 8px;
-     muted enough to sit on paper. Read from categories.ts by token name. */
+  --pos: #14724a;
+  --pos-soft: #e1efe6;
+  --neg: #c0261c;
+  --neg-soft: #f6e4e0;
+  --warn: #8f5200;
+  --warn-soft: #f5e8cf;
   --cat-dining: #b3541e;
   --cat-groceries: #1f7a55;
   --cat-transport: #1f5f9e;
@@ -35,71 +37,113 @@
   --cat-shopping: #2f7c9e;
   --cat-health: #5b4ca8;
   --cat-other: #5f636b;
-  --shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 1px 1px rgb(0 0 0 / 3%);
-  --shadow-lg: 0 12px 32px -12px rgb(0 0 0 / 18%), 0 2px 6px rgb(0 0 0 / 6%);
-  /* Glass: the smoked-crystal material for static surfaces. See the Glass
-     section of docs/DESIGN.md. Fill and border are mixed from the theme so
-     the material follows it; the sheen is one diagonal highlight. */
+  --shadow: 0 1px 2px rgb(10 10 11 / 6%), 0 1px 1px rgb(10 10 11 / 4%);
+  --shadow-lg: 0 12px 32px -12px rgb(10 10 11 / 22%), 0 2px 6px rgb(10 10 11 / 8%);
+  color-scheme: light;
+  --accent: #1c1e22;
+  --accent-hover: #000000;
+  --accent-ink: #f2efe7;
+  --accent-soft: #e3e0d5;
+  --brand-gold: #7d8592;
+  --gold-hi: #c7ccd4;
+  --gold-lo: #4b525d;
+  --gold-ink: #3b414b;
+  --grad-gold: linear-gradient(102deg, #0a0a0b 0%, #3a404a 46%, #14161a 100%);
+  --metal-hi: #f4f6f9;
+  --metal-mid: #aab2bd;
+  --on-metal: #0a0a0b;
+  --hi-rgb: 199 204 212;
+  --mid-rgb: 125 133 146;
+  --warm-rgb: 255 255 255;
+  /* Glass material: smoked crystal for static surfaces. See the Glass section of
+     docs/DESIGN.md. Fill and border are mixed from the theme so the material follows it. */
   --glass-bg: color-mix(in srgb, var(--surface) 48%, transparent);
-  /* Denser fill for the glass panels that sit on a dialog scrim, where the
-     under-glass is much darker than the page; keeps small text at 4.5:1. */
   --glass-bg-dense: color-mix(in srgb, var(--surface) 88%, transparent);
   --glass-border: color-mix(in srgb, var(--ink) 12%, transparent);
   --glass-blur: 18px;
   --glass-saturate: 160%;
-  /* Cut edge: a bright top bevel, a thin inner border, then one soft drop. */
   --glass-edge: inset 0 1px 0 rgb(255 255 255 / 55%);
   --glass-inner: inset 0 0 0 1px rgb(255 255 255 / 30%);
-  --glass-sheen: linear-gradient(
-    135deg,
-    rgb(255 255 255 / 26%) 0%,
-    transparent 42%,
-    transparent 68%,
-    rgb(255 255 255 / 9%) 100%
-  );
-  /* Tinted controls take a thinner sheen than a panel: the highlight covers
-     most of a 24px chip, and white over a pale fill is light the label has to
-     fight. `-fill` is thinner still, for the near-opaque accent fill that
-     carries white text. */
-  --glass-sheen-tint: linear-gradient(
-    135deg,
-    rgb(255 255 255 / 22%) 0%,
-    transparent 42%,
-    transparent 68%,
-    rgb(255 255 255 / 8%) 100%
-  );
-  --glass-sheen-fill: linear-gradient(
-    135deg,
-    rgb(255 255 255 / 8%) 0%,
-    transparent 46%,
-    transparent 70%,
-    rgb(255 255 255 / 3%) 100%
-  );
+  --glass-sheen: linear-gradient(135deg, rgb(255 255 255 / 26%) 0%, transparent 42%, transparent 68%, rgb(255 255 255 / 9%) 100%);
+  --glass-sheen-tint: linear-gradient(135deg, rgb(255 255 255 / 22%) 0%, transparent 42%, transparent 68%, rgb(255 255 255 / 8%) 100%);
+  --glass-sheen-fill: linear-gradient(135deg, rgb(255 255 255 / 8%) 0%, transparent 46%, transparent 70%, rgb(255 255 255 / 3%) 100%);
   --glass-shadow: var(--glass-edge), var(--glass-inner),
     0 10px 28px -12px color-mix(in srgb, var(--ink) 20%, transparent);
-  --glass-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 70%),
-    var(--glass-inner),
+  --glass-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 70%), var(--glass-inner),
     0 12px 30px -12px color-mix(in srgb, var(--ink) 24%, transparent);
-  /* Tinted glass: a colour token comes through --tint, and --tint-strength is
-     its share of the fill. Neutral smoke is the default. The accent fill runs
-     almost opaque because --accent-ink must clear 4.5:1 over any backdrop. */
+  /* Tinted controls: --tint is the colour, --tint-strength its share of the fill. */
   --tint-neutral: 8%;
   --tint-state: 16%;
   --tint-accent: 92%;
-  /* State text on a tinted chip: darker than the state colour itself, because
-     the pale tint raises the fill's luminance. Dark keeps the state colour. */
+  /* State text on a tinted chip: darker than the state colour itself. */
   --pos-ink: color-mix(in srgb, var(--pos) 70%, var(--ink));
   --neg-ink: color-mix(in srgb, var(--neg) 74%, var(--ink));
   --warn-ink: color-mix(in srgb, var(--warn) 78%, var(--ink));
   /* The backdrop the glass frosts: three static washes painted on --bg. */
-  --wash-gold: color-mix(in srgb, var(--brand-gold) 24%, transparent);
-  --wash-accent: color-mix(in srgb, var(--accent) 16%, transparent);
+  --wash-gold: color-mix(in srgb, var(--brand-gold) 20%, transparent);
+  --wash-accent: color-mix(in srgb, var(--accent) 10%, transparent);
   --wash-neutral: color-mix(in srgb, var(--ink) 5%, transparent);
-  /* What sits under a tinted fill, and the filter that frosts it. Fallbacks
-     swap both for a solid tint and no filter. */
   --glass-under: transparent;
   --glass-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  color-scheme: light;
+
+  /* Depth ramp, deepest to highest: --depth-0 is a well (inputs, chart wells),
+     --depth-1 the page, then three raised layers. */
+  --depth-0: color-mix(in srgb, var(--bg) 70%, #fff);
+  --depth-1: var(--bg);
+  --depth-2: var(--surface);
+  --depth-3: var(--surface-2);
+  --depth-4: var(--surface-3);
+  /* Metal: the palette's three-stop ramp plus the light that hits it. The old
+     "gold" names stay as aliases so every sheet recolours with the palette. */
+  --rim-gold: linear-gradient(
+    145deg,
+    var(--gold-hi) 0%,
+    var(--brand-gold) 36%,
+    var(--gold-lo) 70%,
+    color-mix(in srgb, var(--brand-gold) 35%, transparent) 100%
+  );
+  /* Chrome: a horizon-line sheen for big rims and blobs (never under text). */
+  --chrome-sheen: linear-gradient(
+    180deg,
+    var(--gold-hi) 0%,
+    var(--brand-gold) 46%,
+    var(--gold-lo) 54%,
+    var(--brand-gold) 100%
+  );
+  /* Primary fill: bright end of the metal, always paired with --on-metal. */
+  --metal-fill: linear-gradient(180deg, var(--metal-hi) 0%, var(--metal-mid) 100%);
+  --metal-fill-hover: linear-gradient(180deg, color-mix(in srgb, var(--metal-hi) 82%, #fff) 0%, color-mix(in srgb, var(--metal-mid) 82%, #fff) 100%);
+  --metal-fill-active: linear-gradient(180deg, var(--metal-mid) 0%, color-mix(in srgb, var(--metal-mid) 82%, #000) 100%);
+  --metal-edge: color-mix(in srgb, var(--metal-mid) 55%, #000);
+  --rim-line: color-mix(in srgb, var(--brand-gold) 52%, transparent);
+  --rim-line-soft: color-mix(in srgb, var(--brand-gold) 24%, transparent);
+  --specular: rgb(var(--warm-rgb) / 55%);
+  --specular-soft: rgb(var(--warm-rgb) / 20%);
+  /* Cool signal for live and positive state. Colour only ever means state. */
+  --signal: #0f7a6b;
+  --signal-soft: color-mix(in srgb, var(--signal) 14%, transparent);
+  /* Elevation: five steps. Light uses ink shadows, dark uses black plus a top edge. */
+  --elev-0: none;
+  --elev-1: 0 1px 2px rgb(10 10 11 / 6%), 0 1px 1px rgb(10 10 11 / 4%);
+  --elev-2: 0 4px 12px -4px rgb(10 10 11 / 14%), 0 1px 2px rgb(10 10 11 / 6%);
+  --elev-3: 0 14px 32px -12px rgb(10 10 11 / 24%), 0 2px 6px rgb(10 10 11 / 8%);
+  --elev-4: 0 28px 64px -20px rgb(10 10 11 / 34%), 0 6px 14px -4px rgb(10 10 11 / 10%);
+  --glow-gold: 0 0 0 1px var(--rim-line-soft),
+    0 10px 36px -12px color-mix(in srgb, var(--brand-gold) 38%, transparent);
+  --glow-signal: 0 0 0 1px color-mix(in srgb, var(--signal) 30%, transparent),
+    0 8px 28px -10px color-mix(in srgb, var(--signal) 36%, transparent);
+  --focus-ring: var(--accent);
+  --focus-halo: color-mix(in srgb, var(--accent) 22%, transparent);
+  --grain-opacity: 0.05;
+  /* CSS-only film grain. A data-URI SVG (img-src allows data:), tiled. */
+  --grain-img: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  /* InkBlob mascot: glossy black body, rim in the palette metal. */
+  --ink-blob-body: #0a0a0c;
+  --ink-blob-body-hi: #2a2c34;
+  --ink-blob-eye: #fbf8f0;
+  --ink-blob-pupil: #0b0c0f;
+  --ink-blob-hot: var(--warn);
+  --ink-blob-floor: color-mix(in srgb, var(--ink) 26%, transparent);
 
   /* Spacing: a 4px grid. */
   --s1: 4px;
@@ -113,11 +157,17 @@
   --s12: 48px;
   --s16: 64px;
 
-  /* Radii. */
-  --r1: 4px;
-  --r2: 6px;
-  --r3: 8px;
-  --r4: 16px;
+  /* Shape: every radius is its base value times --shape-k (Sharp 0.2, Soft 1,
+     Round 1.7). --r-pill is the control radius: 2px, 12px, full pill. Dots and
+     avatars use 50% and stay circles in every shape. */
+  --shape-k: 1;
+  --r1: calc(4px * var(--shape-k));
+  --r2: calc(6px * var(--shape-k));
+  --r3: calc(8px * var(--shape-k));
+  --r4: calc(16px * var(--shape-k));
+  --r5: calc(24px * var(--shape-k));
+  --r6: calc(32px * var(--shape-k));
+  --r-pill: 12px;
 
   /* Type scale. */
   --t-xs: 12px;
@@ -127,10 +177,22 @@
   --t-lg: 20px;
   --t-xl: 28px;
   --t-2xl: 40px;
-  /* Self-hosted faces; see styles/fonts.css. Display is for headings, section
-     numerals and the headline figures only, never for body copy. */
+  /* Fluid display scale: Archivo Black is wide, so these run smaller than the old serif. */
+  --t-display: clamp(2.4rem, 1.4rem + 4.2vw, 4.6rem);
+  --t-h1: clamp(1.9rem, 1.35rem + 2.1vw, 3rem);
+  --t-h2: clamp(1.45rem, 1.2rem + 1vw, 2rem);
+  --t-figure: clamp(1.9rem, 1.35rem + 2.3vw, 3.3rem);
+  --lh-display: 0.98;
+  --lh-heading: 1.04;
+  --track-display: -0.025em;
+  --track-heading: -0.018em;
+  --track-eyebrow: 0.16em;
+  /* Self-hosted faces; see styles/fonts.css. Display (Archivo Black) is for
+     headings, section numerals and the headline figures, never body copy. The
+     blackletter (Pirata One) is an accent for one word, a logo lockup or a tag. */
   --font: "IBM Plex Sans", "IBM Plex Sans Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Instrument Serif", "Instrument Serif Fallback", Georgia, "Times New Roman", serif;
+  --font-display: "Archivo Black", "Archivo Black Fallback", Impact, "Arial Black", ui-sans-serif, system-ui, sans-serif;
+  --font-goth: "Pirata One", "Pirata One Fallback", "Old English Text MT", Georgia, serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* Motion. */
@@ -139,36 +201,52 @@
   --ease-soft: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --dur-enter: 280ms;
+  --dur-slow: 520ms;
+  --dur-xslow: 900ms;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Springs as linear(): a gentle overshoot. Browsers without linear() fall
+     back to the default easing, which is fine for a transition. */
+  --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.077 22.6%, 1.121 26.2%, 1.149 30.6%, 1.159 36.2%, 1.112 47.9%, 1.054 57.4%, 1.014 66.3%, 0.99 75.5%, 0.985 85.8%, 1);
+  --spring-snappy: linear(0, 0.0235, 0.087, 0.38 10.6%, 0.667 15.6%, 0.918 21.5%, 1.045 28.1%, 1.083 31.6%, 1.1 35.5%, 1.087 41.6%, 1.04 51.4%, 1.01 60.8%, 0.995 72%, 1);
 
   /* Density: comfortable by default, compact via [data-density]. */
   --row-h: 40px;
   --pad: 16px;
+
+  /* Tonal roles. Role colour = meaning: money is the metal, intelligence/live is
+     the cool signal, spend/alert is rose, paper is the light editorial band. */
+  --rose: #b23e35;
+  --rose-soft: #f9e7e4;
+  --rose-ink: #8d2c24;
+  --ghost-stroke: color-mix(in srgb, var(--brand-gold) 72%, transparent);
+  --role-money: var(--brand-gold);
+  --role-cool: var(--signal);
+  --role-rose: var(--rose);
+  --role-paper: #f2efe7;
+  --tint-ground: var(--surface);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .app, :root:not([data-theme="light"]) .app-preloader,
+  :root:not([data-theme="light"]) .app,
+  :root:not([data-theme="light"]) .app-preloader,
   :root:not([data-theme="light"]) .toasts {
-    --bg: #0f1012;
-    --surface: #16171a;
-    --surface-2: #1c1d21;
-    --surface-3: #24262b;
-    --line: #2a2c31;
-    --line-strong: #3a3d44;
-    --ink: #ececea;
-    --ink-2: #d4d4d1;
-    --muted: #a0a3aa;
-    --faint: #8f939b;
-    --accent: #8aa2ff;
-    --accent-hover: #a3b6ff;
-    --accent-ink: #0f1012;
-    --accent-soft: #1d2440;
+    --bg: #0a0a0b;
+    --surface: #111113;
+    --surface-2: #17181b;
+    --surface-3: #1f2024;
+    --line: #26272b;
+    --line-strong: #3d3f46;
+    --ink: #f0ede6;
+    --ink-2: #d6d3cc;
+    --muted: #a5a7ad;
+    --faint: #92949b;
     --pos: #4cc38a;
-    --pos-soft: #13261c;
+    --pos-soft: #12251b;
     --neg: #ff7a70;
     --neg-soft: #2c1715;
     --warn: #f0b84a;
     --warn-soft: #2a2110;
-    --brand-gold: #c8a96a;
     --cat-dining: #d98150;
     --cat-groceries: #3fae7f;
     --cat-transport: #6fa3e0;
@@ -176,83 +254,94 @@
     --cat-housing: #d9a44a;
     --cat-shopping: #6cb8d8;
     --cat-health: #9b8fe8;
-    --cat-other: #a0a3aa;
+    --cat-other: #a5a7ad;
     --shadow: 0 0 0 1px var(--line);
     --shadow-lg: 0 16px 40px -16px rgb(0 0 0 / 70%), 0 0 0 1px var(--line);
-    /* Glass, dark: a thinner fill and a softer sheen than light. */
+    /* Glass material (the "Glass" surface option; Matte and Outline restyle it below). */
     --glass-bg: color-mix(in srgb, var(--surface) 42%, transparent);
     --glass-bg-dense: color-mix(in srgb, var(--surface) 78%, transparent);
     --glass-border: color-mix(in srgb, #fff 12%, transparent);
-    --glass-blur: 18px;
-    --glass-saturate: 160%;
     --glass-edge: inset 0 1px 0 rgb(255 255 255 / 14%);
     --glass-inner: inset 0 0 0 1px rgb(255 255 255 / 7%);
-    --glass-sheen: linear-gradient(
-      135deg,
-      rgb(255 255 255 / 12%) 0%,
-      transparent 42%,
-      transparent 68%,
-      rgb(255 255 255 / 5%) 100%
-    );
+    --glass-sheen: linear-gradient(135deg, rgb(255 255 255 / 12%) 0%, transparent 42%, transparent 68%, rgb(255 255 255 / 5%) 100%);
     /* Dark: white over a small dark fill is the one thing that eats a label's
        contrast, so the tinted sheen is a hint, not a wash. */
-    --glass-sheen-tint: linear-gradient(
-      135deg,
-      rgb(255 255 255 / 6%) 0%,
-      transparent 42%,
-      transparent 68%,
-      rgb(255 255 255 / 3%) 100%
-    );
-    --glass-sheen-fill: linear-gradient(
-      135deg,
-      rgb(255 255 255 / 6%) 0%,
-      transparent 46%,
-      transparent 70%,
-      rgb(255 255 255 / 3%) 100%
-    );
-    --glass-shadow: var(--glass-edge), var(--glass-inner),
-      0 10px 28px -12px rgb(0 0 0 / 55%);
-    --glass-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 22%),
-      var(--glass-inner),
-      0 12px 30px -12px rgb(0 0 0 / 62%);
-    --tint-neutral: 8%;
+    --glass-sheen-tint: linear-gradient(135deg, rgb(255 255 255 / 6%) 0%, transparent 42%, transparent 68%, rgb(255 255 255 / 3%) 100%);
+    --glass-sheen-fill: linear-gradient(135deg, rgb(255 255 255 / 6%) 0%, transparent 46%, transparent 70%, rgb(255 255 255 / 3%) 100%);
+    --glass-shadow: var(--glass-edge), var(--glass-inner), 0 10px 28px -12px rgb(0 0 0 / 55%);
+    --glass-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 22%), var(--glass-inner), 0 12px 30px -12px rgb(0 0 0 / 62%);
     --tint-state: 14%;
-    --tint-accent: 92%;
     --pos-ink: var(--pos);
     --neg-ink: var(--neg);
     --warn-ink: var(--warn);
-    --wash-gold: color-mix(in srgb, var(--brand-gold) 24%, transparent);
-    --wash-accent: color-mix(in srgb, var(--accent) 16%, transparent);
+    --wash-accent: color-mix(in srgb, var(--accent) 9%, transparent);
     --wash-neutral: color-mix(in srgb, var(--surface-3) 55%, transparent);
-    --glass-under: transparent;
-    --glass-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     color-scheme: dark;
+  
+    /* Ink & Chrome, dark: obsidian wells, bone type, cool metal light. */
+    --depth-0: #050506;
+    --specular: rgb(var(--warm-rgb) / 34%);
+    --specular-soft: rgb(var(--warm-rgb) / 11%);
+    --signal: #62d6c4;
+    --elev-1: inset 0 1px 0 rgb(255 255 255 / 5%), 0 1px 2px rgb(0 0 0 / 40%);
+    --elev-2: inset 0 1px 0 rgb(255 255 255 / 6%), 0 8px 20px -8px rgb(0 0 0 / 60%);
+    --elev-3: inset 0 1px 0 rgb(255 255 255 / 8%), 0 20px 40px -16px rgb(0 0 0 / 72%),
+      0 0 0 1px rgb(255 255 255 / 4%);
+    --elev-4: inset 0 1px 0 rgb(255 255 255 / 10%), 0 36px 72px -24px rgb(0 0 0 / 82%),
+      0 0 0 1px rgb(255 255 255 / 5%);
+    --glow-gold: 0 0 0 1px var(--rim-line-soft),
+      0 12px 48px -12px color-mix(in srgb, var(--brand-gold) 40%, transparent);
+    --focus-ring: var(--gold-hi);
+    --focus-halo: color-mix(in srgb, var(--gold-hi) 20%, transparent);
+    --grain-opacity: 0.07;
+    --ink-blob-body: #050506;
+    --ink-blob-body-hi: #2a2c34;
+    --ink-blob-floor: color-mix(in srgb, var(--brand-gold) 38%, transparent);
+    --wash-gold: color-mix(in srgb, var(--brand-gold) 22%, transparent);
+    --rim-line: color-mix(in srgb, var(--brand-gold) 58%, transparent);
+    --rim-line-soft: color-mix(in srgb, var(--brand-gold) 26%, transparent);
+    --rose: #e8877a;
+    --rose-soft: color-mix(in srgb, #e8877a 16%, transparent);
+    --rose-ink: #ffb3a9;
+    --ghost-stroke: color-mix(in srgb, var(--brand-gold) 62%, transparent);
+    --role-paper: #f2efe7;
+    --accent: #d4d9e1;
+    --accent-hover: #eef1f5;
+    --accent-ink: #0a0a0b;
+    --accent-soft: #1b1d22;
+    --brand-gold: #b8bfca;
+    --gold-hi: #f1f4f8;
+    --gold-lo: #6c7480;
+    --gold-ink: #e4e8ee;
+    --grad-gold: linear-gradient(102deg, #ffffff 0%, #dfe4ec 34%, #aeb6c2 68%, #8d96a3 100%);
+    --metal-hi: #f4f6f9;
+    --metal-mid: #b4bbc6;
+    --on-metal: #0a0a0b;
+    --hi-rgb: 241 244 248;
+    --mid-rgb: 184 191 202;
+    --warm-rgb: 240 244 250;
   }
 }
 
-:root[data-theme="dark"] .app, :root[data-theme="dark"] .app-preloader,
+:root[data-theme="dark"] .app,
+:root[data-theme="dark"] .app-preloader,
 :root[data-theme="dark"] .toasts {
-  --bg: #0f1012;
-  --surface: #16171a;
-  --surface-2: #1c1d21;
-  --surface-3: #24262b;
-  --line: #2a2c31;
-  --line-strong: #3a3d44;
-  --ink: #ececea;
-  --ink-2: #d4d4d1;
-  --muted: #a0a3aa;
-  --faint: #8f939b;
-  --accent: #8aa2ff;
-  --accent-hover: #a3b6ff;
-  --accent-ink: #0f1012;
-  --accent-soft: #1d2440;
+  --bg: #0a0a0b;
+  --surface: #111113;
+  --surface-2: #17181b;
+  --surface-3: #1f2024;
+  --line: #26272b;
+  --line-strong: #3d3f46;
+  --ink: #f0ede6;
+  --ink-2: #d6d3cc;
+  --muted: #a5a7ad;
+  --faint: #92949b;
   --pos: #4cc38a;
-  --pos-soft: #13261c;
+  --pos-soft: #12251b;
   --neg: #ff7a70;
   --neg-soft: #2c1715;
   --warn: #f0b84a;
   --warn-soft: #2a2110;
-  --brand-gold: #c8a96a;
   --cat-dining: #d98150;
   --cat-groceries: #3fae7f;
   --cat-transport: #6fa3e0;
@@ -260,54 +349,333 @@
   --cat-housing: #d9a44a;
   --cat-shopping: #6cb8d8;
   --cat-health: #9b8fe8;
-  --cat-other: #a0a3aa;
+  --cat-other: #a5a7ad;
   --shadow: 0 0 0 1px var(--line);
   --shadow-lg: 0 16px 40px -16px rgb(0 0 0 / 70%), 0 0 0 1px var(--line);
+  /* Glass material (the "Glass" surface option; Matte and Outline restyle it below). */
   --glass-bg: color-mix(in srgb, var(--surface) 42%, transparent);
   --glass-bg-dense: color-mix(in srgb, var(--surface) 78%, transparent);
   --glass-border: color-mix(in srgb, #fff 12%, transparent);
-  --glass-blur: 18px;
-  --glass-saturate: 160%;
   --glass-edge: inset 0 1px 0 rgb(255 255 255 / 14%);
   --glass-inner: inset 0 0 0 1px rgb(255 255 255 / 7%);
-  --glass-sheen: linear-gradient(
-    135deg,
-    rgb(255 255 255 / 12%) 0%,
-    transparent 42%,
-    transparent 68%,
-    rgb(255 255 255 / 5%) 100%
-  );
-  --glass-sheen-tint: linear-gradient(
-    135deg,
-    rgb(255 255 255 / 6%) 0%,
-    transparent 42%,
-    transparent 68%,
-    rgb(255 255 255 / 3%) 100%
-  );
-  --glass-sheen-fill: linear-gradient(
-    135deg,
-    rgb(255 255 255 / 6%) 0%,
-    transparent 46%,
-    transparent 70%,
-    rgb(255 255 255 / 3%) 100%
-  );
-  --glass-shadow: var(--glass-edge), var(--glass-inner),
-    0 10px 28px -12px rgb(0 0 0 / 55%);
-  --glass-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 22%),
-    var(--glass-inner),
-    0 12px 30px -12px rgb(0 0 0 / 62%);
-  --tint-neutral: 8%;
+  --glass-sheen: linear-gradient(135deg, rgb(255 255 255 / 12%) 0%, transparent 42%, transparent 68%, rgb(255 255 255 / 5%) 100%);
+  /* Dark: white over a small dark fill is the one thing that eats a label's
+     contrast, so the tinted sheen is a hint, not a wash. */
+  --glass-sheen-tint: linear-gradient(135deg, rgb(255 255 255 / 6%) 0%, transparent 42%, transparent 68%, rgb(255 255 255 / 3%) 100%);
+  --glass-sheen-fill: linear-gradient(135deg, rgb(255 255 255 / 6%) 0%, transparent 46%, transparent 70%, rgb(255 255 255 / 3%) 100%);
+  --glass-shadow: var(--glass-edge), var(--glass-inner), 0 10px 28px -12px rgb(0 0 0 / 55%);
+  --glass-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 22%), var(--glass-inner), 0 12px 30px -12px rgb(0 0 0 / 62%);
   --tint-state: 14%;
-  --tint-accent: 92%;
   --pos-ink: var(--pos);
   --neg-ink: var(--neg);
   --warn-ink: var(--warn);
-  --wash-gold: color-mix(in srgb, var(--brand-gold) 24%, transparent);
-  --wash-accent: color-mix(in srgb, var(--accent) 16%, transparent);
+  --wash-accent: color-mix(in srgb, var(--accent) 9%, transparent);
   --wash-neutral: color-mix(in srgb, var(--surface-3) 55%, transparent);
-  --glass-under: transparent;
-  --glass-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   color-scheme: dark;
+
+  /* Ink & Chrome, dark: obsidian wells, bone type, cool metal light. */
+  --depth-0: #050506;
+  --specular: rgb(var(--warm-rgb) / 34%);
+  --specular-soft: rgb(var(--warm-rgb) / 11%);
+  --signal: #62d6c4;
+  --elev-1: inset 0 1px 0 rgb(255 255 255 / 5%), 0 1px 2px rgb(0 0 0 / 40%);
+  --elev-2: inset 0 1px 0 rgb(255 255 255 / 6%), 0 8px 20px -8px rgb(0 0 0 / 60%);
+  --elev-3: inset 0 1px 0 rgb(255 255 255 / 8%), 0 20px 40px -16px rgb(0 0 0 / 72%),
+    0 0 0 1px rgb(255 255 255 / 4%);
+  --elev-4: inset 0 1px 0 rgb(255 255 255 / 10%), 0 36px 72px -24px rgb(0 0 0 / 82%),
+    0 0 0 1px rgb(255 255 255 / 5%);
+  --glow-gold: 0 0 0 1px var(--rim-line-soft),
+    0 12px 48px -12px color-mix(in srgb, var(--brand-gold) 40%, transparent);
+  --focus-ring: var(--gold-hi);
+  --focus-halo: color-mix(in srgb, var(--gold-hi) 20%, transparent);
+  --grain-opacity: 0.07;
+  --ink-blob-body: #050506;
+  --ink-blob-body-hi: #2a2c34;
+  --ink-blob-floor: color-mix(in srgb, var(--brand-gold) 38%, transparent);
+  --wash-gold: color-mix(in srgb, var(--brand-gold) 22%, transparent);
+  --rim-line: color-mix(in srgb, var(--brand-gold) 58%, transparent);
+  --rim-line-soft: color-mix(in srgb, var(--brand-gold) 26%, transparent);
+  --rose: #e8877a;
+  --rose-soft: color-mix(in srgb, #e8877a 16%, transparent);
+  --rose-ink: #ffb3a9;
+  --ghost-stroke: color-mix(in srgb, var(--brand-gold) 62%, transparent);
+  --role-paper: #f2efe7;
+  --accent: #d4d9e1;
+  --accent-hover: #eef1f5;
+  --accent-ink: #0a0a0b;
+  --accent-soft: #1b1d22;
+  --brand-gold: #b8bfca;
+  --gold-hi: #f1f4f8;
+  --gold-lo: #6c7480;
+  --gold-ink: #e4e8ee;
+  --grad-gold: linear-gradient(102deg, #ffffff 0%, #dfe4ec 34%, #aeb6c2 68%, #8d96a3 100%);
+  --metal-hi: #f4f6f9;
+  --metal-mid: #b4bbc6;
+  --on-metal: #0a0a0b;
+  --hi-rgb: 241 244 248;
+  --mid-rgb: 184 191 202;
+  --warm-rgb: 240 244 250;
+}
+
+/* ===== Palettes: Acid, Blood, Bullion. Chrome is the base above. ===== */
+
+/* Acid */
+:root[data-palette="acid"] .app,
+:root[data-palette="acid"] .app-preloader,
+:root[data-palette="acid"] .toasts {
+  --accent: #3f5800;
+  --accent-hover: #2c3d00;
+  --accent-ink: #f4ffd0;
+  --accent-soft: #e3ebc4;
+  --brand-gold: #86ad00;
+  --gold-hi: #c8ff3d;
+  --gold-lo: #4c6a00;
+  --gold-ink: #4a6300;
+  --grad-gold: linear-gradient(102deg, #263300 0%, #4a6300 46%, #2b3a00 100%);
+  --metal-hi: #d8ff66;
+  --metal-mid: #b8f01a;
+  --on-metal: #0a0a0b;
+  --hi-rgb: 200 255 61;
+  --mid-rgb: 134 173 0;
+  --warm-rgb: 255 255 235;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-palette="acid"] .app,
+  :root:not([data-theme="light"])[data-palette="acid"] .app-preloader,
+  :root:not([data-theme="light"])[data-palette="acid"] .toasts {
+    --accent: #c8ff3d;
+    --accent-hover: #daff72;
+    --accent-ink: #0a0a0b;
+    --accent-soft: #1d2410;
+    --brand-gold: #c8ff3d;
+    --gold-hi: #e9ff9a;
+    --gold-lo: #6c9400;
+    --gold-ink: #d9ff72;
+    --grad-gold: linear-gradient(102deg, #f4ffc2 0%, #dcff6a 34%, #c8ff3d 68%, #a6d82a 100%);
+    --metal-hi: #e4ff8a;
+    --metal-mid: #bff02a;
+    --on-metal: #0a0a0b;
+    --hi-rgb: 233 255 154;
+    --mid-rgb: 200 255 61;
+    --warm-rgb: 245 255 214;
+  }
+}
+:root[data-theme="dark"][data-palette="acid"] .app,
+:root[data-theme="dark"][data-palette="acid"] .app-preloader,
+:root[data-theme="dark"][data-palette="acid"] .toasts {
+  --accent: #c8ff3d;
+  --accent-hover: #daff72;
+  --accent-ink: #0a0a0b;
+  --accent-soft: #1d2410;
+  --brand-gold: #c8ff3d;
+  --gold-hi: #e9ff9a;
+  --gold-lo: #6c9400;
+  --gold-ink: #d9ff72;
+  --grad-gold: linear-gradient(102deg, #f4ffc2 0%, #dcff6a 34%, #c8ff3d 68%, #a6d82a 100%);
+  --metal-hi: #e4ff8a;
+  --metal-mid: #bff02a;
+  --on-metal: #0a0a0b;
+  --hi-rgb: 233 255 154;
+  --mid-rgb: 200 255 61;
+  --warm-rgb: 245 255 214;
+}
+
+/* Blood */
+:root[data-palette="blood"] .app,
+:root[data-palette="blood"] .app-preloader,
+:root[data-palette="blood"] .toasts {
+  --accent: #b3121d;
+  --accent-hover: #8e0d16;
+  --accent-ink: #ffffff;
+  --accent-soft: #f3dcd8;
+  --brand-gold: #c4252b;
+  --gold-hi: #f06a68;
+  --gold-lo: #6e0f14;
+  --gold-ink: #a50f18;
+  --grad-gold: linear-gradient(102deg, #5e0a10 0%, #a50f18 46%, #7a0c13 100%);
+  --metal-hi: #ff8c86;
+  --metal-mid: #ee4a45;
+  --on-metal: #0a0a0b;
+  --hi-rgb: 240 106 104;
+  --mid-rgb: 196 37 43;
+  --warm-rgb: 255 240 238;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-palette="blood"] .app,
+  :root:not([data-theme="light"])[data-palette="blood"] .app-preloader,
+  :root:not([data-theme="light"])[data-palette="blood"] .toasts {
+    --accent: #ff5a54;
+    --accent-hover: #ff7e78;
+    --accent-ink: #0a0a0b;
+    --accent-soft: #2a1011;
+    --brand-gold: #ff5a54;
+    --gold-hi: #ff9e98;
+    --gold-lo: #9c1c1f;
+    --gold-ink: #ff9a94;
+    --grad-gold: linear-gradient(102deg, #ffd0cc 0%, #ff9a94 34%, #ff6a64 68%, #e8433f 100%);
+    --metal-hi: #ff9089;
+    --metal-mid: #f2514b;
+    --on-metal: #0a0a0b;
+    --hi-rgb: 255 158 152;
+    --mid-rgb: 255 90 84;
+    --warm-rgb: 255 232 230;
+  }
+}
+:root[data-theme="dark"][data-palette="blood"] .app,
+:root[data-theme="dark"][data-palette="blood"] .app-preloader,
+:root[data-theme="dark"][data-palette="blood"] .toasts {
+  --accent: #ff5a54;
+  --accent-hover: #ff7e78;
+  --accent-ink: #0a0a0b;
+  --accent-soft: #2a1011;
+  --brand-gold: #ff5a54;
+  --gold-hi: #ff9e98;
+  --gold-lo: #9c1c1f;
+  --gold-ink: #ff9a94;
+  --grad-gold: linear-gradient(102deg, #ffd0cc 0%, #ff9a94 34%, #ff6a64 68%, #e8433f 100%);
+  --metal-hi: #ff9089;
+  --metal-mid: #f2514b;
+  --on-metal: #0a0a0b;
+  --hi-rgb: 255 158 152;
+  --mid-rgb: 255 90 84;
+  --warm-rgb: 255 232 230;
+}
+
+/* Bullion */
+:root[data-palette="bullion"] .app,
+:root[data-palette="bullion"] .app-preloader,
+:root[data-palette="bullion"] .toasts {
+  --accent: #6f521a;
+  --accent-hover: #57400f;
+  --accent-ink: #fff8e6;
+  --accent-soft: #efe5cc;
+  --brand-gold: #a8874a;
+  --gold-hi: #d9bf86;
+  --gold-lo: #7a6030;
+  --gold-ink: #6f521a;
+  --grad-gold: linear-gradient(102deg, #5c4210 0%, #8a6a2c 46%, #6a4d16 100%);
+  --metal-hi: #f3dfae;
+  --metal-mid: #d4b574;
+  --on-metal: #17110a;
+  --hi-rgb: 217 191 134;
+  --mid-rgb: 168 135 74;
+  --warm-rgb: 255 250 238;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-palette="bullion"] .app,
+  :root:not([data-theme="light"])[data-palette="bullion"] .app-preloader,
+  :root:not([data-theme="light"])[data-palette="bullion"] .toasts {
+    --accent: #d9bf86;
+    --accent-hover: #ecd7a3;
+    --accent-ink: #0a0a0b;
+    --accent-soft: #272015;
+    --brand-gold: #c8a96a;
+    --gold-hi: #f0dcae;
+    --gold-lo: #8a6e38;
+    --gold-ink: #f0dcae;
+    --grad-gold: linear-gradient(102deg, #fff3d6 0%, #f0dcae 34%, #d4b478 68%, #b08f52 100%);
+    --metal-hi: #f4e3b8;
+    --metal-mid: #cfae6c;
+    --on-metal: #17110a;
+    --hi-rgb: 240 220 174;
+    --mid-rgb: 200 169 106;
+    --warm-rgb: 255 244 220;
+  }
+}
+:root[data-theme="dark"][data-palette="bullion"] .app,
+:root[data-theme="dark"][data-palette="bullion"] .app-preloader,
+:root[data-theme="dark"][data-palette="bullion"] .toasts {
+  --accent: #d9bf86;
+  --accent-hover: #ecd7a3;
+  --accent-ink: #0a0a0b;
+  --accent-soft: #272015;
+  --brand-gold: #c8a96a;
+  --gold-hi: #f0dcae;
+  --gold-lo: #8a6e38;
+  --gold-ink: #f0dcae;
+  --grad-gold: linear-gradient(102deg, #fff3d6 0%, #f0dcae 34%, #d4b478 68%, #b08f52 100%);
+  --metal-hi: #f4e3b8;
+  --metal-mid: #cfae6c;
+  --on-metal: #17110a;
+  --hi-rgb: 240 220 174;
+  --mid-rgb: 200 169 106;
+  --warm-rgb: 255 244 220;
+}
+
+/* ===== Shape =====
+   Sharp: industrial 2px corners. Soft (default): the base radii. Round: bigger
+   corners and full pills. The multiplier also drives the hard-coded radii in
+   the sheets (calc(Npx * var(--shape-k))). */
+:root[data-shape="sharp"] .app,
+:root[data-shape="sharp"] .app-preloader,
+:root[data-shape="sharp"] .toasts {
+  --shape-k: 0.2;
+  --r-pill: 2px;
+}
+:root[data-shape="soft"] .app,
+:root[data-shape="soft"] .app-preloader,
+:root[data-shape="soft"] .toasts {
+  --shape-k: 1;
+  --r-pill: 12px;
+}
+:root[data-shape="round"] .app,
+:root[data-shape="round"] .app-preloader,
+:root[data-shape="round"] .toasts {
+  --shape-k: 1.7;
+  --r-pill: 999px;
+}
+
+/* ===== Surface =====
+   Placed after the theme blocks so equal-specificity rules win by order.
+   Glass is the material defined in the bases (translucent, blurred, sheen).
+   Matte (default): solid panels on the surface colour, no blur, no sheen.
+   Outline: panels take the page colour and are drawn by a strong hairline. */
+:root[data-surface="matte"] .app,
+:root[data-surface="matte"] .app-preloader,
+:root[data-surface="matte"] .toasts {
+  --glass-bg: var(--surface);
+  --glass-bg-dense: var(--surface);
+  --glass-border: color-mix(in srgb, var(--ink) 16%, var(--surface));
+  --glass-blur: 0px;
+  --glass-saturate: 100%;
+  --glass-filter: none;
+  --glass-sheen: none;
+  --glass-sheen-tint: none;
+  --glass-sheen-fill: none;
+  --glass-under: var(--surface);
+  --wash-gold: color-mix(in srgb, var(--brand-gold) 9%, transparent);
+  --wash-accent: transparent;
+  --wash-neutral: transparent;
+}
+:root[data-surface="outline"] .app,
+:root[data-surface="outline"] .app-preloader,
+:root[data-surface="outline"] .toasts {
+  --surface: var(--bg);
+  --surface-2: color-mix(in srgb, var(--bg) 93%, var(--ink));
+  --surface-3: color-mix(in srgb, var(--bg) 86%, var(--ink));
+  --line: color-mix(in srgb, var(--ink) 34%, var(--bg));
+  --line-strong: color-mix(in srgb, var(--ink) 72%, var(--bg));
+  --glass-bg: transparent;
+  --glass-bg-dense: var(--bg);
+  --glass-border: color-mix(in srgb, var(--ink) 58%, var(--bg));
+  --glass-blur: 0px;
+  --glass-saturate: 100%;
+  --glass-filter: none;
+  --glass-sheen: none;
+  --glass-sheen-tint: none;
+  --glass-sheen-fill: none;
+  --glass-edge: none;
+  --glass-inner: none;
+  --glass-shadow: none;
+  --glass-shadow-hover: inset 0 0 0 1px var(--ink);
+  --glass-under: var(--bg);
+  --shadow: none;
+  --shadow-lg: none;
+  --elev-1: none;
+  --elev-2: none;
+  --wash-gold: transparent;
+  --wash-accent: transparent;
+  --wash-neutral: transparent;
 }
 
 [data-density="compact"] .app, [data-density="compact"] .app-preloader {
@@ -315,10 +683,10 @@
   --pad: 12px;
 }
 
-html:has(.app), html:has(.app-preloader) { background: #fafaf9; }
+html:has(.app), html:has(.app-preloader) { background: #f2efe7; }
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]):has(.app), html:not([data-theme="light"]):has(.app-preloader) { background: #0f1012; }
+  html:not([data-theme="light"]):has(.app), html:not([data-theme="light"]):has(.app-preloader) { background: #0a0a0b; }
 }
-html[data-theme="dark"]:has(.app), html[data-theme="dark"]:has(.app-preloader) { background: #0f1012; }
+html[data-theme="dark"]:has(.app), html[data-theme="dark"]:has(.app-preloader) { background: #0a0a0b; }
 
 .app .num, .app-preloader .num { font-variant-numeric: tabular-nums; }

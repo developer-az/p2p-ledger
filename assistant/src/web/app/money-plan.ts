@@ -36,7 +36,7 @@ export function moneyPlan(view: AccountView | null | undefined): MoneyPlan {
   const periodIncomeMinor = parseMoney(view?.finance?.periodTotals.income) ?? patterns?.month.incomeMinor ?? 0;
   const periodSpentMinor = parseMoney(view?.finance?.periodTotals.spent) ?? 0;
   return {
-    hasBaseline: cashMinor !== null,
+    hasBaseline: cashMinor !== null && budgetMinor !== null && budgetMinor > 0,
     cashMinor,
     creditMinor,
     netMinor: cashMinor === null ? null : (projectedCashMinor ?? cashMinor) - creditMinor,

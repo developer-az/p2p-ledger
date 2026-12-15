@@ -98,7 +98,83 @@ export function isPolicyBlocked(error: unknown): boolean {
   return POLICY_BLOCKED_PATTERN.test(message);
 }
 
-/** Stop using this provider/model entirely: either it is overloaded or the model no longer resolves. */
+const STATUS_IN_MESSAGE = /"code"\s*:\s*(400|401|402|403|404|429|5\d\d)/;
+const STATUS_PREFIX = /^(?:OpenRouter|Gemini) (400|401|402|403|404|429|5\d\d)\b/;
+
+/** HTTP status from a thrown provider error, including OpenRouter's `OpenRouter 402:` prefix. */
+export function errorStatus(error: unknown): number | undefined {
+  const direct = (error as { status?: number }).status;
+  if (typeof direct === 'number' && direct >= 400 && direct <= 599) return direct;
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  const prefixed = STATUS_PREFIX.exec(message);
+  if (prefixed?.[1]) return Number(prefixed[1]);
+  const coded = STATUS_IN_MESSAGE.exec(message);
+  if (coded?.[1]) return Number(coded[1]);
+  return statusFromMessage(message);
+}
+
+const TOOL_SCHEMA_PATTERN =
+  /support tool use|function calling|does not support tools|tool use|additionalProperties|functionResponse|invalid schema|unsupported keyword|unknown name/i;
+
+/** 400s that mean the model or parser rejected tools / JSON Schema, not a bad user prompt. */
+export function isToolSchemaError(error: unknown): boolean {
+  if (errorStatus(error) !== 400) return false;
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  return TOOL_SCHEMA_PATTERN.test(message);
+}
+
+/**
+ * Fail over to the next provider. Plain 400s (a bad prompt) stay put.
+ * Tool/schema 400s, auth and payment failures, missing models, 429s, 5xx, and
+ * network timeouts all move on.
+ */
 export function isProviderUnavailable(error: unknown): boolean {
+  if (isToolSchemaError(error)) return true;
+  const status = errorStatus(error);
+  if (status === 401 || status === 402 || status === 403) return true;
   return isModelOutage(error) || isModelMissing(error);
+}
+
+/** Short skip after a per-minute 429. Long skip after payment, daily quota, or a policy block. */
+export const COOLDOWN_RPM_MS = 2 * 60_000;
+export const COOLDOWN_QUOTA_MS = 15 * 60_000;
+
+/** Account-wide OpenRouter block. Walking slugs cannot clear it. */
+export const OPENROUTER_POLICY_SCOPE = 'openrouter:policy';
+
+const cooldowns = new Map<string, number>();
+
+export function modelScope(provider: string, model: string): string {
+  return `${provider}:${model}`;
+}
+
+export function cooldownMsFor(error: unknown): number | null {
+  if (isPolicyBlocked(error) || isToolSchemaError(error)) return COOLDOWN_QUOTA_MS;
+  const status = errorStatus(error);
+  if (status === 402 || isLongQuotaWait(error)) return COOLDOWN_QUOTA_MS;
+  if (status === 429) return COOLDOWN_RPM_MS;
+  return null;
+}
+
+/** Remember a dead provider or model so the next request does not call it. */
+export function noteFailure(scope: string, error: unknown, now = Date.now()): void {
+  const wait = cooldownMsFor(error);
+  if (wait === null) return;
+  const until = now + wait;
+  const previous = cooldowns.get(scope);
+  if (previous === undefined || until > previous) cooldowns.set(scope, until);
+}
+
+export function isCoolingDown(scope: string, now = Date.now()): boolean {
+  const until = cooldowns.get(scope);
+  if (until === undefined) return false;
+  if (now >= until) {
+    cooldowns.delete(scope);
+    return false;
+  }
+  return true;
+}
+
+export function resetProviderCooldowns(): void {
+  cooldowns.clear();
 }

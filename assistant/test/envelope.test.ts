@@ -348,14 +348,14 @@ describe('account deletion shreds the data key', () => {
 
     const stepUp = await api.request('/api/auth/step-up', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', cookie },
+      headers: { 'content-type': 'application/json', cookie, origin: 'http://localhost' },
       body: JSON.stringify({ password: PASSWORD }),
     });
     expect(stepUp.status).toBe(200);
 
     const deleted = await api.request('/api/account', {
       method: 'DELETE',
-      headers: { 'content-type': 'application/json', cookie },
+      headers: { 'content-type': 'application/json', cookie, origin: 'http://localhost' },
       body: JSON.stringify({ confirm: 'DELETE' }),
     });
     expect(deleted.status).toBe(200);

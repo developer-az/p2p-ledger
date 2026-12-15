@@ -40,7 +40,9 @@ public class InFlightLimitFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !request.getRequestURI().startsWith("/v1/");
+        String path = request.getRequestURI();
+        // Ping is liveness, like /actuator/health: it must answer while the API is saturated.
+        return !path.startsWith("/v1/") || "/v1/ping".equals(path);
     }
 
     @Override

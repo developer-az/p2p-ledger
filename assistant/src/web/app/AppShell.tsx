@@ -11,9 +11,12 @@ import {
   type RefObject,
 } from 'react';
 import './styles/shell.css';
-import type { AccountRef } from '../api.js';
+import type { AccountRef, AvatarConfig } from '../api.js';
+import { Avatar } from './Avatar.js';
 import { BrandMark } from './BrandMark.js';
-import { displayName, initials } from './format.js';
+import { InkCTA } from './InkCTA.js';
+import { displayName } from './format.js';
+import { MiddleNav, type MiddleNavGroup, type MiddleNavItem } from './MiddleNav.js';
 import { navigate, routeHref, type AppSection, type Route, type SettingsTab } from './router.js';
 import {
   DRAWER_MEDIA_QUERY,
@@ -29,11 +32,14 @@ import { Icon, type IconName } from './ui.js';
 import { themeLabel, type ThemePref } from './theme.js';
 
 /**
- * The signed-in shell: a URL-driven sidebar, a breadcrumb top bar and the
- * content column. Views own their own markup; this file owns navigation,
- * the account menu, the collapse rail and the mobile drawer.
+ * The signed-in shell: one obsidian command bar carrying the rotating
+ * MiddleNav wheel (the primary navigation on desktop and tablet), the search
+ * pill, the living New transaction blob CTA and the account avatar. Under
+ * 768px the wheel steps out and a drawer owns navigation, opened from the
+ * menu button in the bar.
  *
- * Sections marked "Planned · M#" route to the shared `PlannedView`.
+ * Views own their own markup; this file owns navigation, the account menu,
+ * the mobile drawer and the command-bar focus/keyboard wiring.
  */
 
 /** A section and its display data. */
@@ -99,7 +105,26 @@ const GROUPS: { title: string; items: SectionItem[] }[] = [
 
 const SETTINGS_ITEM: SectionItem = { section: 'settings', label: 'Settings', icon: 'settings' };
 
-const RAIL_KEY = 'settle-sidebar';
+/** Every section as a face on the command bar's rotating wheel, in group order. */
+const MIDDLE_NAV_ITEMS: readonly MiddleNavItem[] = [
+  ...GROUPS.flatMap((group) =>
+    group.items.map((entry) => ({
+      section: entry.section,
+      label: entry.label,
+      icon: entry.icon,
+      group: group.title.toLowerCase() as MiddleNavGroup,
+      groupLabel: group.title,
+    })),
+  ),
+  {
+    section: SETTINGS_ITEM.section,
+    label: SETTINGS_ITEM.label,
+    icon: SETTINGS_ITEM.icon,
+    group: 'account',
+    groupLabel: 'Account',
+  },
+];
+
 const ACCOUNT_MENU_ID = 'account-menu';
 
 /** Anything modal on screen owns the keyboard; the shell steps back. */
@@ -125,22 +150,6 @@ export function appRoute(section: AppSection): Route {
   return { kind: 'app', section };
 }
 
-function readCollapsed(): boolean {
-  try {
-    return localStorage.getItem(RAIL_KEY) === 'collapsed';
-  } catch {
-    return false;
-  }
-}
-
-function writeCollapsed(collapsed: boolean): void {
-  try {
-    localStorage.setItem(RAIL_KEY, collapsed ? 'collapsed' : 'expanded');
-  } catch {
-    /* private mode: the rail state lasts for this visit */
-  }
-}
-
 function detectMac(): boolean {
   if (typeof navigator === 'undefined') return false;
   const agent = navigator as Navigator & { userAgentData?: { platform?: string } };
@@ -157,13 +166,14 @@ export interface AppShellProps {
   route: Extract<Route, { kind: 'app' }>;
   /** The person using the app right now. */
   who: string;
-  /** Breadcrumb root: "Sample household" for the demo, else the person's name. */
+  /** Context label: "Sample household" for the demo, else the person's name. */
   householdLabel: string;
   demo: boolean;
   /** Every account the current session may switch to. */
   accounts: AccountRef[];
   accountId: string;
   email?: string;
+  avatarConfig?: AvatarConfig | null;
   statementHref: string;
   themePref: ThemePref;
   syncing?: boolean;
@@ -176,7 +186,7 @@ export interface AppShellProps {
   onEditBalances: () => void;
   onToggleTheme: () => void;
   onOpenGuide?: () => void;
-  /** Hand-off so the command palette runs the same collapse action as `[`. */
+  /** Hand-off so the command palette runs the same drawer toggle as `[`. */
   sidebarToggleRef?: RefObject<(() => void) | null>;
 }
 
@@ -188,6 +198,7 @@ export function AppShell({
   accounts,
   accountId,
   email,
+  avatarConfig,
   statementHref,
   themePref,
   syncing = false,
@@ -202,7 +213,6 @@ export function AppShell({
   onOpenGuide,
   sidebarToggleRef,
 }: AppShellProps) {
-  const [collapsed, setCollapsed] = useState(readCollapsed);
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== 'undefined' && window.matchMedia(DRAWER_MEDIA_QUERY).matches,
   );
@@ -215,7 +225,6 @@ export function AppShell({
   /** Sequence number of the current press; see nav-drawer.ts. */
   const gestureRef = useRef(NO_GESTURE);
 
-  const rail = collapsed && !isMobile;
   const section = route.section;
   const settingsTab = route.section === 'settings' ? route.tab ?? 'profile' : null;
 
@@ -237,10 +246,11 @@ export function AppShell({
     return () => query.removeEventListener('change', onChange);
   }, []);
 
-  // A wider window turns the drawer back into a docked sidebar, and a narrower
-  // one starts closed instead of restoring a stale open drawer.
+  // Crossing 768px swaps the drawer for the wheel; a narrower window always
+  // starts closed instead of restoring a stale open drawer.
   useEffect(() => {
     dispatchDrawer({ type: 'viewport', mobile: isMobile });
+    if (!isMobile) setMenuOpen(false);
   }, [isMobile]);
 
   // Back/forward and palette navigation move the route without a nav tap, so
@@ -277,17 +287,13 @@ export function AppShell({
   }, [closeDrawer, drawer]);
 
   const toggleSidebar = useCallback(() => {
-    if (isMobile) {
-      if (drawerOpen) closeDrawer();
-      else openDrawer();
-      return;
-    }
-    const next = !collapsed;
-    setCollapsed(next);
-    writeCollapsed(next);
-  }, [closeDrawer, collapsed, drawerOpen, isMobile, openDrawer]);
+    // On desktop the wheel is always on screen; only the mobile drawer toggles.
+    if (!isMobile) return;
+    if (drawerOpen) closeDrawer();
+    else openDrawer();
+  }, [closeDrawer, drawerOpen, isMobile, openDrawer]);
 
-  // The palette runs the same action as the `[` key, so the rail stays one
+  // The palette runs the same action as the `[` key; the drawer stays one
   // piece of state, owned here.
   useEffect(() => {
     if (!sidebarToggleRef) return;
@@ -356,6 +362,8 @@ export function AppShell({
         return;
       }
 
+      // No drawer on desktop: `[` is a graceful no-op there and never eats the key.
+      if (id === 'sidebar' && !isMobile) return;
       e.preventDefault();
       switch (id) {
         case 'palette':
@@ -390,7 +398,7 @@ export function AppShell({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [closeAccountMenu, closeDrawer, drawerOpen, matcher, menuOpen, toggleSidebar]);
+  }, [closeAccountMenu, closeDrawer, drawerOpen, isMobile, matcher, menuOpen, toggleSidebar]);
 
   const onNavClick = (target: AppSection) => (e: ReactMouseEvent<HTMLAnchorElement>) => {
     if (!isPlainClick(e)) return;
@@ -419,6 +427,19 @@ export function AppShell({
     ? routeHref(appRoute('settings'))
     : routeHref({ kind: 'app', section: 'settings', tab: settingsTab });
 
+  // The wheel leaves the settings tab alone when it is already on Settings.
+  const ringHref = useCallback(
+    (target: AppSection) => (target === 'settings' ? settingsHref : routeHref(appRoute(target))),
+    [settingsHref],
+  );
+  const ringNavigate = useCallback(
+    (target: AppSection) => {
+      if (target === 'settings' && settingsTab !== null) return;
+      navigate(appRoute(target));
+    },
+    [settingsTab],
+  );
+
   const crumbs = settingsTab === null
     ? [householdLabel, sectionLabel(section)]
     : [householdLabel, sectionLabel('settings'), settingsTabLabel(settingsTab)];
@@ -444,9 +465,133 @@ export function AppShell({
     }
   };
 
+  const goSettingsFromMenu = (e: ReactMouseEvent<HTMLAnchorElement>) => {
+    if (!isPlainClick(e)) return;
+    e.preventDefault();
+    setMenuOpen(false);
+    if (drawerOpen) closeDrawer('navigate');
+    if (settingsTab === null) navigate(appRoute('settings'));
+  };
+
+  /** The account popover: same items in the desktop bar and the mobile drawer. */
+  const accountMenu = menuOpen ? (
+    <div id={ACCOUNT_MENU_ID} className="shell-menu">
+      <div className="shell-menu-id">
+        <span className="shell-menu-name">{who}</span>
+        {email ? <span className="shell-menu-email">{email}</span> : null}
+      </div>
+      {others.length > 0 ? (
+        <>
+          <p className="shell-menu-label">View as</p>
+          {others.map((account) => (
+            <button
+              key={account.id}
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onSwitch(account);
+              }}
+            >
+              <Avatar name={displayName(account.owner)} size={24} decorative className="shell-avatar" />
+              {displayName(account.owner)}
+            </button>
+          ))}
+          <hr />
+        </>
+      ) : null}
+      <button
+        type="button"
+        onClick={() => {
+          setMenuOpen(false);
+          onEditBalances();
+        }}
+      >
+        <Icon name="settings" size={16} />Balances &amp; budget
+      </button>
+      <a href={statementHref}>
+        <Icon name="download" size={16} />Download statement
+      </a>
+      <a href={settingsHref} onClick={goSettingsFromMenu}>
+        <Icon name="sliders" size={16} />Settings
+      </a>
+      {demo && onOpenGuide ? (
+        <button
+          type="button"
+          onClick={() => {
+            setMenuOpen(false);
+            onOpenGuide();
+            // Keep focus somewhere real when the menu item unmounts: the tour
+            // returns focus here when it closes.
+            if (drawerOpen) closeDrawer('navigate');
+            else accountButtonRef.current?.focus({ preventScroll: true });
+          }}
+        >
+          <Icon name="target" size={16} />Guided tour
+        </button>
+      ) : null}
+      <hr />
+      <button
+        type="button"
+        onClick={() => {
+          setMenuOpen(false);
+          onSignOut();
+        }}
+      >
+        <Icon name="logout" size={16} />{demo ? 'Exit sample' : 'Sign out'}
+      </button>
+    </div>
+  ) : null;
+
+  const brandLink = (ref: RefObject<HTMLAnchorElement | null> | undefined, size: number) => (
+    <a
+      ref={ref}
+      className="shell-brand"
+      href={routeHref(appRoute('overview'))}
+      aria-label="P2P Ledger overview"
+      title="P2P Ledger"
+      onClick={(e) => {
+        if (!isPlainClick(e)) return;
+        e.preventDefault();
+        if (drawerOpen) closeDrawer('navigate');
+        navigate(appRoute('overview'));
+      }}
+    >
+      <BrandMark size={size} />
+      <span className="shell-brand-word">P2P Ledger</span>
+    </a>
+  );
+
+  const themeButton = (top: boolean) => (
+    <button
+      type="button"
+      className={`shell-icon-btn shell-theme${top ? ' shell-top-theme' : ''}`}
+      aria-label={themeLabel(themePref)}
+      title={themeLabel(themePref)}
+      onClick={onToggleTheme}
+    >
+      <ThemeGlyph pref={themePref} />
+    </button>
+  );
+
+  const accountButton = (compact: boolean) => (
+    <button
+      ref={accountButtonRef}
+      type="button"
+      className={`shell-account${compact ? ' shell-account-round' : ''}`}
+      aria-expanded={menuOpen}
+      aria-controls={ACCOUNT_MENU_ID}
+      aria-label={`Account menu for ${who}`}
+      title={who}
+      onClick={() => setMenuOpen((open) => !open)}
+    >
+      <Avatar name={who} config={avatarConfig} size={compact ? 26 : 24} decorative className="shell-avatar" />
+      {compact ? null : <span className="shell-account-name">{who}</span>}
+    </button>
+  );
+
   return (
     <div
-      className={`shell${rail ? ' is-rail' : ''}`}
+      className="shell"
       onPointerDownCapture={() => {
         // Every press gets its own number, so the scrim can tell a fresh tap
         // from the tail of the tap that opened the drawer.
@@ -459,176 +604,94 @@ export function AppShell({
         <div className="shell-backdrop" aria-hidden="true" onClick={onScrimPress} />
       ) : null}
 
-      <aside
-        id="app-sidebar"
-        ref={sidebarRef}
-        className={`shell-sidebar glass${drawerOpen ? ' is-open' : ''}`}
-        inert={isMobile && !drawerOpen ? true : undefined}
-        onKeyDown={onDrawerKeyDown}
-      >
-        <div className="shell-side-head">
-          <a
-            ref={firstLinkRef}
-            className="shell-brand"
-            href={routeHref(appRoute('overview'))}
-            aria-label="Settle overview"
-            title="Settle"
-            onClick={onNavClick('overview')}
-          >
-            <BrandMark size={24} />
-            <span className="shell-brand-word">Settle</span>
-          </a>
-          <button
-            type="button"
-            className="shell-icon-btn shell-collapse"
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-expanded={!collapsed}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            onClick={toggleSidebar}
-          >
-            <Icon name="chevron" size={16} />
-          </button>
-        </div>
+      {/* The drawer exists only below 768px. From 768px up the wheel is the nav. */}
+      {isMobile ? (
+        <aside
+          id="app-sidebar"
+          ref={sidebarRef}
+          className={`shell-sidebar glass${drawerOpen ? ' is-open' : ''}`}
+          aria-label="Navigation"
+          inert={!drawerOpen ? true : undefined}
+          onKeyDown={onDrawerKeyDown}
+        >
+          <div className="shell-side-head">{brandLink(firstLinkRef as RefObject<HTMLAnchorElement | null>, 24)}</div>
 
-        <nav className="shell-nav" aria-label="Main">
-          {GROUPS.map((group) => (
-            <div key={group.title} className="shell-group">
-              <p className="shell-group-label">{group.title}</p>
-              {group.items.map((entry) => item(entry, entry.section === section))}
-            </div>
-          ))}
-          <div className="shell-nav-end">
-            <div className="shell-group">
-              <a
-                className="shell-item"
-                href={settingsHref}
-                aria-current={section === 'settings' ? 'page' : undefined}
-                aria-label={SETTINGS_ITEM.label}
-                title={SETTINGS_ITEM.label}
-                onClick={(e) => {
-                  if (!isPlainClick(e)) return;
-                  e.preventDefault();
-                  if (drawerOpen) closeDrawer('navigate');
-                  if (settingsTab === null) navigate(appRoute('settings'));
-                }}
-              >
-                <span className="shell-item-icon" aria-hidden="true"><Icon name={SETTINGS_ITEM.icon} size={18} /></span>
-                <span className="shell-item-label">{SETTINGS_ITEM.label}</span>
-              </a>
-            </div>
-          </div>
-        </nav>
-
-        <div className="shell-side-foot" ref={accountWrapRef}>
-          <button
-            ref={accountButtonRef}
-            type="button"
-            className="shell-account"
-            aria-expanded={menuOpen}
-            aria-controls={ACCOUNT_MENU_ID}
-            aria-label={`Account menu for ${who}`}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <span className="shell-avatar" aria-hidden="true">{initials(who)}</span>
-            <span className="shell-account-name">{who}</span>
-          </button>
-          <button
-            type="button"
-            className="shell-icon-btn shell-theme"
-            aria-label={themeLabel(themePref)}
-            title={themeLabel(themePref)}
-            onClick={onToggleTheme}
-          >
-            <ThemeGlyph pref={themePref} />
-          </button>
-
-          {menuOpen ? (
-            <div id={ACCOUNT_MENU_ID} className="shell-menu">
-              {email ? <p className="shell-menu-email">{email}</p> : null}
-              {others.length > 0 ? (
-                <>
-                  <p className="shell-menu-label">View as</p>
-                  {others.map((account) => (
-                    <button
-                      key={account.id}
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        onSwitch(account);
-                      }}
-                    >
-                      <span className="shell-avatar" aria-hidden="true">{initials(displayName(account.owner))}</span>
-                      {displayName(account.owner)}
-                    </button>
-                  ))}
-                  <hr />
-                </>
-              ) : null}
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onEditBalances();
-                }}
-              >
-                <Icon name="settings" size={16} />Balances &amp; budget
-              </button>
-              <a href={statementHref}>
-                <Icon name="download" size={16} />Download statement
-              </a>
-              {demo && onOpenGuide ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onOpenGuide();
+          <nav className="shell-nav" aria-label="Main">
+            {GROUPS.map((group) => (
+              <div key={group.title} className="shell-group">
+                <p className="shell-group-label">{group.title}</p>
+                {group.items.map((entry) => item(entry, entry.section === section))}
+              </div>
+            ))}
+            <div className="shell-nav-end">
+              <div className="shell-group">
+                <a
+                  className="shell-item"
+                  href={settingsHref}
+                  aria-current={section === 'settings' ? 'page' : undefined}
+                  aria-label={SETTINGS_ITEM.label}
+                  title={SETTINGS_ITEM.label}
+                  onClick={(e) => {
+                    if (!isPlainClick(e)) return;
+                    e.preventDefault();
+                    if (drawerOpen) closeDrawer('navigate');
+                    if (settingsTab === null) navigate(appRoute('settings'));
                   }}
                 >
-                  <Icon name="target" size={16} />Guided tour
-                </button>
-              ) : null}
-              <hr />
-              <button type="button" onClick={onSignOut}>
-                <Icon name="logout" size={16} />{demo ? 'Exit sample' : 'Sign out'}
-              </button>
+                  <span className="shell-item-icon" aria-hidden="true"><Icon name={SETTINGS_ITEM.icon} size={18} /></span>
+                  <span className="shell-item-label">{SETTINGS_ITEM.label}</span>
+                </a>
+              </div>
             </div>
-          ) : null}
-        </div>
-      </aside>
+          </nav>
+
+          <div className="shell-side-foot" ref={accountWrapRef}>
+            {accountButton(false)}
+            {themeButton(false)}
+            {accountMenu}
+          </div>
+        </aside>
+      ) : null}
 
       <div className="shell-col">
         <header className="shell-top glass">
-          <button
-            ref={menuButtonRef}
-            type="button"
-            className="shell-icon-btn shell-menu-btn"
-            aria-label={drawerOpen ? 'Close navigation' : 'Open navigation'}
-            aria-controls="app-sidebar"
-            aria-expanded={drawerOpen}
-            onClick={() => {
-              if (drawerOpen) closeDrawer();
-              else openDrawer();
-            }}
-          >
-            <Icon name="list" size={18} />
-          </button>
+          {isMobile ? (
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className="shell-icon-btn shell-menu-btn"
+              aria-label={drawerOpen ? 'Close navigation' : 'Open navigation'}
+              aria-controls="app-sidebar"
+              aria-expanded={drawerOpen}
+              onClick={() => {
+                if (drawerOpen) closeDrawer();
+                else openDrawer();
+              }}
+            >
+              <Icon name="list" size={18} />
+            </button>
+          ) : null}
 
-          <nav className="shell-breadcrumb" aria-label="Breadcrumb">
-            <ol className="shell-crumbs">
-              {crumbs.map((crumb, index) => (
-                <li
-                  key={crumb}
-                  aria-current={index === crumbs.length - 1 ? 'page' : undefined}
-                >
-                  {crumb}
-                </li>
-              ))}
-            </ol>
-          </nav>
+          {brandLink(undefined, 26)}
 
-          {demo ? <span className="shell-badge">Sample data</span> : null}
+          {isMobile ? <span className="shell-grow" aria-hidden="true" /> : null}
 
-          <span className="shell-grow" />
+          {!isMobile ? (
+            <span
+              className="shell-context"
+              title={crumbs.join(' / ')}
+            >
+              <span className="shell-context-dot" aria-hidden="true" />
+              <span className="shell-context-text">{householdLabel}</span>
+            </span>
+          ) : null}
+
+          <MiddleNav
+            items={MIDDLE_NAV_ITEMS}
+            current={section}
+            hrefFor={ringHref}
+            onNavigate={ringNavigate}
+          />
 
           {syncing ? (
             <span className="shell-sync" role="status" aria-label="Syncing">
@@ -645,15 +708,35 @@ export function AppShell({
             onClick={onOpenPalette}
           >
             <Icon name="search" size={16} />
-            <span className="shell-search-label">Search transactions</span>
+            <span className="shell-search-label">Search</span>
             <kbd>{formatKeys('Mod+K', isMac)}</kbd>
           </button>
 
-          <button type="button" className="shell-new" aria-label="New transaction" onClick={onNew}>
-            <Icon name="plus" size={16} />
-            <span className="shell-new-label">New transaction</span>
-          </button>
+          <InkCTA onNew={onNew} />
+
+          {!isMobile ? (
+            <div className="shell-bar-end">
+              {themeButton(true)}
+              <div className="shell-account-wrap" ref={accountWrapRef}>
+                {accountButton(true)}
+                {accountMenu}
+              </div>
+            </div>
+          ) : null}
         </header>
+
+        <nav className="app-shell-crumbs" aria-label="Breadcrumb">
+          <ol className="sr-only">
+            {crumbs.map((crumb, index) => (
+              <li
+                key={crumb}
+                aria-current={index === crumbs.length - 1 ? 'page' : undefined}
+              >
+                {crumb}
+              </li>
+            ))}
+          </ol>
+        </nav>
 
         <main id="main" className="main shell-main">{children}</main>
       </div>

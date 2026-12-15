@@ -1,112 +1,360 @@
-/* Guided tour rail and its anchor outline. Tokens only; see PLAN.md 7c.2. */
+/* Guided tour: a liquid-ink glob that flows to the element each step explains.
+   The body, arm, droplets, eyes and spotlight ring are one SVG (TourRail.tsx
+   writes their geometry); the copy is plain HTML on top of that ink, so text
+   never sits on a moving highlight. The glob stays glossy black, with a palette-metal rim, in both themes. */
+
+.app :is(.tour-fx, .tour-glob) {
+  --tg-ink: #07080b;
+  --tg-ink-hi: #262830;
+  --tg-text: #f0ede6;
+  --tg-muted: #b3b4b9;
+  --tg-line: rgb(var(--warm-rgb) / 14%);
+  --tg-gold: var(--gold-hi);
+}
 
 .app .tour-target {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
+  outline: none;
+  /* A list taller than the screen scrolls to its top, below the top bar. */
+  scroll-margin-top: 92px;
 }
 
-.app .tour-rail {
+@media (forced-colors: active) {
+  .app .tour-target {
+    outline: 2px solid Highlight;
+    outline-offset: 4px;
+  }
+}
+
+.app .tour-fx-host {
+  display: contents;
+}
+
+/* ---------- The ink ---------- */
+
+.app .tour-fx {
   position: fixed;
+  inset: 0;
+  z-index: 29;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* The eyes sit above the card: its opaque ink would hide them underneath. */
+.app .tour-fx--eyes { z-index: 31; }
+
+.tg-stop-hi { stop-color: var(--gold-hi); }
+.tg-stop-mid { stop-color: var(--brand-gold); }
+.tg-stop-lo { stop-color: var(--gold-lo); }
+.tg-body-hi { stop-color: #0e0f14; }
+.tg-body-lo { stop-color: var(--tg-ink, #07080b); }
+.tg-floor { stop-color: color-mix(in srgb, var(--brand-gold) 46%, transparent); }
+
+.tg-shadow { fill: rgb(4 4 8 / 38%); filter: blur(7px); }
+.tg-glow { opacity: 0.8; }
+
+.tg-flat { fill: var(--tg-ink, #07080b); }
+.tg-spec { fill: rgb(var(--warm-rgb) / 26%); }
+
+.tg-eye-white { fill: #fbf8f0; }
+.tg-eye-shade { fill: rgb(40 44 52 / 18%); }
+.tg-pupil { fill: #0b0c0f; }
+.tg-shine { fill: #fff; }
+.tg-lid { fill: var(--tg-ink, #07080b); }
+
+.tg-ring-line {
+  fill: none;
+  stroke-width: 2;
+}
+
+.tg-ring-halo {
+  fill: none;
+  stroke-width: 10;
+  opacity: 0.2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tg-ring-halo { animation: tg-halo 2.8s var(--ease-in-out, ease-in-out) infinite; }
+}
+
+@keyframes tg-halo {
+  0%, 100% { opacity: 0.12; }
+  50% { opacity: 0.3; }
+}
+
+/* ---------- The copy ---------- */
+
+.app .tour-glob {
+  position: fixed;
+  top: 0;
+  left: 0;
   z-index: 30;
-  top: 72px;
-  right: var(--s6);
   display: grid;
-  gap: var(--s3);
-  width: 320px;
-  padding: var(--s5);
-  border: 1px solid var(--line);
-  border-radius: var(--r3);
-  background: var(--surface);
-  box-shadow: var(--shadow-lg);
-  color: var(--ink);
+  gap: 14px;
+  box-sizing: border-box;
+  width: min(372px, calc(100vw - 28px));
+  max-height: calc(100dvh - 92px);
+  padding: 28px 28px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  color: var(--tg-text);
   font-family: var(--font);
+  /* The copy's own opaque ink: still, so text never sits on the moving gloss.
+     The puddle (SVG, underneath) is bigger than this and flows around it. */
+  background: var(--tg-ink, #07080b);
+  border-radius: calc(32px * var(--shape-k));
+  /* The loop sets the real values; this is the state before the first frame. */
+  opacity: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
 }
 
-.app .tour-close {
+.app .tour-glob::-webkit-scrollbar { display: none; }
+
+.app .tour-sr {
   position: absolute;
-  top: var(--s2);
-  right: var(--s2);
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
   padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--r2);
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.app .tour-close:hover {
-  border-color: var(--line);
-  background: var(--surface-2);
-  color: var(--ink);
-}
-
-.app .tour-live {
-  display: grid;
-  gap: var(--s2);
-  padding-right: var(--s8);
-}
-
-.app .tour-eyebrow {
+.app .tour-head {
   display: flex;
-  align-items: baseline;
-  gap: var(--s2);
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding-right: 40px;
+}
+
+/* The glob's eyes are drawn in the SVG underneath; this keeps the room. */
+.app .tour-eyes {
+  flex: none;
+  width: 78px;
+  height: 56px;
+}
+
+.app .tour-head__col {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app .tour-counter {
   margin: 0;
-}
-
-.app .tour-num {
-  color: var(--accent);
-  font-size: var(--t-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.app .tour-label {
-  color: var(--muted);
+  color: var(--tg-muted);
   font-size: var(--t-xs);
+  letter-spacing: 0.14em;
+}
+
+.app .tour-counter__now {
+  color: var(--tg-gold);
+  font-size: var(--t-sm);
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+}
+
+.app .tour-counter__sep { opacity: 0.6; }
+
+.app .tour-pips {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A droplet per step: the current one stretches into a gold bead. */
+.app .tour-pip {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: width 420ms var(--ease-out-strong, ease-out);
+}
+
+.app .tour-pip::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: var(--r-pill);
+  background: var(--tg-ink-hi);
+  box-shadow: 0 0 0 1.5px rgb(var(--mid-rgb) / 38%);
+  transition: width 420ms var(--ease-out-strong, ease-out), background-color 240ms var(--ease, ease);
+}
+
+.app .tour-pip[data-state="done"]::before {
+  background: var(--gold-lo);
+  box-shadow: 0 0 0 1.5px rgb(var(--mid-rgb) / 55%);
+}
+
+.app .tour-pip[data-state="now"] { width: 34px; }
+
+.app .tour-pip[data-state="now"]::before {
+  width: 26px;
+  background: linear-gradient(180deg, var(--gold-hi), var(--brand-gold) 60%, var(--gold-lo));
+  box-shadow: 0 0 0 1.5px rgb(var(--hi-rgb) / 40%), 0 0 12px rgb(var(--mid-rgb) / 45%);
+}
+
+.app .tour-pip:hover::before { box-shadow: 0 0 0 1.5px rgb(var(--hi-rgb) / 80%); }
+
+.app .tour-copy {
+  display: grid;
+  gap: 10px;
 }
 
 .app .tour-title {
   margin: 0;
-  color: var(--ink);
-  font-size: var(--t-md);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  color: var(--tg-text);
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 1.45rem + 0.9vw, 2.05rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
 }
 
 .app .tour-body {
   margin: 0;
-  color: var(--muted);
+  color: var(--tg-muted);
   font-size: var(--t-sm);
-  line-height: 1.55;
+  line-height: 1.58;
 }
 
 .app .tour-actions {
   display: flex;
-  justify-content: flex-end;
-  gap: var(--s2);
-  padding-top: var(--s3);
-  border-top: 1px solid var(--line);
+  align-items: center;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--tg-line);
 }
 
-.app .tour-rail :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.app .tour-esc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  color: var(--tg-muted);
+  font-size: var(--t-xs);
 }
 
-@media (max-width: 1023px) {
-  .app .tour-rail {
-    top: auto;
-    right: var(--s3);
-    bottom: var(--s3);
-    left: var(--s3);
-    width: auto;
-    max-height: 50vh;
-    overflow-y: auto;
+.app .tour-esc kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--tg-line);
+  border-radius: calc(6px * var(--shape-k));
+  background: rgb(255 255 255 / 5%);
+  color: var(--tg-text);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+}
+
+.app .tour-btn {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 180ms var(--ease-out-strong, ease-out), filter 180ms var(--ease, ease), background-color 180ms var(--ease, ease);
+}
+
+.app .tour-btn:active:not(:disabled) { transform: scale(0.97); }
+
+.app .tour-btn--ghost {
+  background: rgb(255 255 255 / 4%);
+  border-color: var(--tg-line);
+  color: var(--tg-text);
+}
+
+.app .tour-btn--ghost:hover:not(:disabled) { background: rgb(255 255 255 / 9%); }
+.app .tour-btn--ghost:disabled { opacity: 0.4; cursor: default; }
+
+/* Polished metal: bright cap, deep belly, a specular line along the top edge. */
+.app .tour-btn--gold {
+  position: relative;
+  min-width: 84px;
+  background: var(--metal-fill);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 60%), inset 0 -1px 0 rgb(0 0 0 / 25%), 0 6px 18px -8px rgb(var(--mid-rgb) / 60%);
+  color: var(--on-metal);
+}
+
+.app .tour-btn--gold:hover { filter: brightness(1.06); }
+
+.app .tour-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--tg-line);
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 4%);
+  color: var(--tg-muted);
+  cursor: pointer;
+  transition: background-color 180ms var(--ease, ease), color 180ms var(--ease, ease);
+}
+
+.app .tour-close:hover {
+  background: rgb(255 255 255 / 10%);
+  color: var(--tg-text);
+}
+
+.app .tour-glob :focus-visible {
+  outline: 2px solid var(--tg-gold);
+  outline-offset: 3px;
+}
+
+/* A step swap: the new copy rises into place. */
+@media (prefers-reduced-motion: no-preference) {
+  .app .tour-copy {
+    animation: tg-copy-in 460ms var(--ease-out-strong, ease-out) both;
   }
+}
+
+@keyframes tg-copy-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .tour-pip,
+  .app .tour-pip::before,
+  .app .tour-btn,
+  .app .tour-close {
+    transition: none;
+  }
+}
+
+/* A target that fills the screen (the transactions list): a smaller glob that docks low. */
+.app .tour-glob[data-compact] {
+  width: min(318px, calc(100vw - 28px));
+  gap: 8px;
+  padding: 20px 22px 16px;
+}
+
+.app .tour-glob[data-compact] .tour-title { font-size: 1.45rem; }
+.app .tour-glob[data-compact] .tour-body { font-size: var(--t-xs, 0.8rem); line-height: 1.5; }
+.app .tour-glob[data-compact] .tour-head { min-height: 44px; }
+
+@media (max-width: 767px) {
+  .app .tour-glob {
+    padding: 26px 22px 20px;
+  }
+
+  .app .tour-eyes { width: 76px; }
 }

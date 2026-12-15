@@ -110,50 +110,6 @@
 
 /* ---------- Chart ---------- */
 
-.app .risk-chart {
-  position: relative;
-  min-width: 0;
-}
-
-.app .risk-chart svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.app .risk-zero {
-  stroke: var(--line-strong);
-  stroke-dasharray: 4 5;
-  stroke-width: 1;
-}
-
-.app .risk-line {
-  fill: none;
-  stroke: var(--accent);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2.5;
-  vector-effect: non-scaling-stroke;
-}
-
-.app .risk-dot {
-  fill: var(--surface);
-  stroke: var(--accent);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-
-.app .risk-chart-axis {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s3);
-  margin-top: var(--s2);
-  color: var(--faint);
-  font-family: var(--mono);
-  font-size: var(--t-xs);
-}
-
 .app .risk-neg {
   color: var(--neg) !important;
 }
@@ -165,7 +121,7 @@
 .app .risk-pill {
   margin: 0;
   padding: var(--s1) var(--s3);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   font-size: var(--t-xs);
   font-weight: 600;
 }
@@ -289,7 +245,7 @@
 
 .app .risk-alert-rail {
   align-self: stretch;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--line-strong);
 }
 
@@ -320,7 +276,7 @@
 
 .app .risk-severity {
   padding: 1px var(--s2);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -448,7 +404,7 @@
   display: block;
   height: 8px;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--surface-3);
 }
 

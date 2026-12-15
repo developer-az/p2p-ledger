@@ -71,7 +71,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: color-mix(in srgb, var(--tint, var(--ink)) 16%, transparent);
   color: color-mix(in srgb, var(--tint, var(--ink)) 65%, var(--ink));
 }
@@ -114,7 +114,7 @@
   align-items: center;
   gap: 3px;
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--surface-3);
   color: var(--muted);
   font-size: var(--t-xs);
@@ -210,7 +210,7 @@
 .app .sub-candidate-tag {
   padding: 1px 8px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   color: var(--faint);
   font-size: var(--t-xs);
   white-space: nowrap;
@@ -232,7 +232,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: color-mix(in srgb, var(--warn) 16%, transparent);
   color: var(--warn-ink);
 }

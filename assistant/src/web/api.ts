@@ -1,4 +1,15 @@
 import type { SubscriptionReport } from '../server/subscriptions.js';
+import { parseAvatarConfig, type AvatarConfig } from './app/avatar-config.js';
+import type { FinancialContext, FinancialContextPatch } from '../server/financial-context.js';
+import type { CreateGoalInput, SavingsGoal, UpdateGoalInput } from '../server/goals.js';
+import type { FinancialIntelligenceReport } from '../server/financial-intelligence.js';
+import type { HabitGuardrailResult } from '../server/habit-guardrails.js';
+
+export type { AvatarConfig } from './app/avatar-config.js';
+export type { FinancialContext, FinancialContextPatch, HabitStrictness, PayCadence, PrimaryFocus } from '../server/financial-context.js';
+export type { GoalCategory, SavingsGoal } from '../server/goals.js';
+export type { FinancialIntelligenceReport, GoalPace, PromotedCardKind, SafeToSpendBreakdown } from '../server/financial-intelligence.js';
+export type { HabitGuardrailResult } from '../server/habit-guardrails.js';
 
 export type {
   DuplicateSubscription,
@@ -686,6 +697,8 @@ export interface BootstrapResponse {
 export interface AuthUser {
   email: string;
   displayName: string;
+  /** Saved portrait. Absent until the person sets one. No image URL. */
+  avatarConfig?: AvatarConfig;
 }
 
 export interface AuthResult {
@@ -991,6 +1004,28 @@ export interface StoppedPayment {
   reason: string | null;
 }
 
+function asList<T>(body: unknown, key: string): T[] {
+  if (Array.isArray(body)) return body as T[];
+  if (body && typeof body === 'object') {
+    const value = (body as Record<string, unknown>)[key];
+    if (Array.isArray(value)) return value as T[];
+  }
+  return [];
+}
+
+function readSavedProfile(
+  raw: unknown,
+  sent: { displayName?: string; avatarConfig?: AvatarConfig },
+): { displayName: string; avatarConfig?: AvatarConfig } {
+  const record = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
+  const nested = record.user && typeof record.user === 'object' ? record.user as Record<string, unknown> : record;
+  const displayName = typeof nested.displayName === 'string' && nested.displayName.trim()
+    ? nested.displayName.trim()
+    : sent.displayName?.trim() ?? '';
+  const avatarConfig = parseAvatarConfig(nested.avatarConfig) ?? sent.avatarConfig;
+  return avatarConfig ? { displayName, avatarConfig } : { displayName };
+}
+
 export const api = {
   /** Fires the ledger awake. Fire-and-forget: a cold start is not an error. */
   wake: () => call<{ awake: boolean; configured?: boolean }>('/api/wake')
@@ -1008,6 +1043,12 @@ export const api = {
   confirmPasswordReset: (token: string, password: string) =>
     call<{ ok: true } | MfaChallenge>('/api/auth/password-reset/confirm', { method: 'POST', body: JSON.stringify({ token, password }) }),
   logout: () => call<{ ok: boolean }>('/api/auth/logout', { method: 'POST', body: '{}' }),
+  /** Ends every session for this account, including this browser. Requires a fresh step-up. */
+  logoutAll: () => call<{ ok: boolean }>('/api/auth/logout-all', { method: 'POST', body: '{}' }),
+  updateProfile: async (body: { displayName?: string; avatarConfig?: AvatarConfig }) => {
+    const raw = await call<unknown>('/api/auth/profile', { method: 'PATCH', body: JSON.stringify(body) });
+    return readSavedProfile(raw, body);
+  },
   mfaVerify: (challenge: string, code: string) =>
     call<{ ok: boolean }>('/api/auth/mfa/verify', { method: 'POST', body: JSON.stringify({ challenge, code }) }),
   stepUp: (body: { code: string } | { password: string } | { passkey: PasskeyCredentialJson }) =>
@@ -1098,6 +1139,38 @@ export const api = {
     }),
   habits: (accountId: string) =>
     call<HabitsHome>(`/api/accounts/${encodeURIComponent(accountId)}/habits`),
+  checkHabit: (accountId: string, body: { category: SpendCategory; amountMinor: number }) =>
+    call<HabitGuardrailResult>(`/api/accounts/${encodeURIComponent(accountId)}/habits/check`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  context: (accountId: string) =>
+    call<FinancialContext>(`/api/accounts/${encodeURIComponent(accountId)}/context`),
+  updateContext: (accountId: string, body: FinancialContextPatch) =>
+    call<FinancialContext>(`/api/accounts/${encodeURIComponent(accountId)}/context`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  goals: async (accountId: string) => {
+    const body = await call<unknown>(`/api/accounts/${encodeURIComponent(accountId)}/goals`);
+    return { goals: asList<SavingsGoal>(body, 'goals') };
+  },
+  createGoal: (accountId: string, body: CreateGoalInput) =>
+    call<SavingsGoal>(`/api/accounts/${encodeURIComponent(accountId)}/goals`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  updateGoal: (accountId: string, goalId: string, body: UpdateGoalInput) =>
+    call<SavingsGoal>(`/api/accounts/${encodeURIComponent(accountId)}/goals/${encodeURIComponent(goalId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  deleteGoal: (accountId: string, goalId: string) =>
+    call<{ removed?: boolean }>(`/api/accounts/${encodeURIComponent(accountId)}/goals/${encodeURIComponent(goalId)}`, {
+      method: 'DELETE',
+    }),
+  intelligence: (accountId: string) =>
+    call<FinancialIntelligenceReport>(`/api/accounts/${encodeURIComponent(accountId)}/intelligence`),
   recordSpend: (accountId: string, body: { amountMinor: number; category: SpendCategory; note?: string }, key: string = idempotencyKey()) =>
     call<{ id: string }>(`/api/accounts/${encodeURIComponent(accountId)}/spends`, {
       method: 'POST',

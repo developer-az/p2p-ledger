@@ -41,7 +41,7 @@
   width: 100%;
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r4, 16px);
+  border-radius: var(--r4, calc(16px * var(--shape-k)));
   box-shadow: var(--shadow-lg);
   overflow: hidden;
 }

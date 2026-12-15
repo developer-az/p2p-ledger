@@ -55,7 +55,8 @@ export function AlertsView({ accountId }: { accountId: string }) {
     <div className="v-view risk-page">
       <header className="risk-head">
         <div className="v-head">
-          <h1 className="v-title">Alerts</h1>
+          <p className="ph-kicker">Watchlist · server rules</p>
+          <h1 className="v-title"><em className="ph-accent">Alerts</em></h1>
           <p className="v-sub">Rules evaluated on the server from your logs, plan and recurring charges.</p>
         </div>
         <button type="button" className="btn btn-sm" onClick={() => void load()}>

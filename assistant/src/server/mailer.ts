@@ -62,6 +62,21 @@ export function createMailer(env: NodeJS.ProcessEnv = process.env): Mailer {
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
 
+export function newDeviceLoginEmail(to: string, name: string, device: string, ipPrefix: string | null): MailMessage {
+  const where = ipPrefix ? `${device} from ${ipPrefix}` : device;
+  const text = [
+    `Hi ${name},`,
+    '',
+    `Your P2P Ledger account was just signed in on ${where}.`,
+    '',
+    'If this was you, no action is needed. If it was not, sign out of other devices and change your password.',
+  ].join('\n');
+  const html = `<p>Hi ${escapeHtml(name)},</p>
+<p>Your P2P Ledger account was just signed in on ${escapeHtml(where)}.</p>
+<p>If this was you, no action is needed. If it was not, sign out of other devices and change your password.</p>`;
+  return { to, subject: 'New sign-in to your P2P Ledger account', text, html };
+}
+
 export function passwordResetEmail(to: string, name: string, link: string, minutes: number): MailMessage {
   const text = [
     `Hi ${name},`,

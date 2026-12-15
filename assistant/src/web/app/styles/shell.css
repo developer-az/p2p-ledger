@@ -1,9 +1,10 @@
-/* Signed-in shell: sidebar, breadcrumb top bar, planned views.
-   Tokens only, 4px grid, one 1px line per edge. */
+/* Signed-in shell: one obsidian command bar carrying the rotating wheel, the
+   centred content column, the account popover, the mobile drawer and the
+   planned view. Tokens only, 4px grid, one 1px line per edge. */
 
 .app .shell {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   /* The page ground comes from the fixed backdrop layer on `.app` (base.css),
      so the glass surfaces above it have something to frost. */
@@ -14,58 +15,22 @@
   text-align: left;
 }
 
-.app .shell.is-rail {
-  grid-template-columns: 56px minmax(0, 1fr);
-}
-
 .app .shell-col {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   min-width: 0;
+  min-height: 100vh;
 }
 
-/* ---------- Sidebar ---------- */
-
-.app .shell-sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s2);
-  width: 240px;
-  height: 100vh;
-  height: 100dvh;
-  padding: var(--s3) var(--s2);
-  position: sticky;
-  top: 0;
-  align-self: start;
-  background: var(--surface);
-  border-right: 1px solid var(--line);
-  /* No width transition: the grid column and the sidebar width change at once,
-     and only the labels fade and slide (see the rail rules below). */
-  z-index: 40;
-}
-
-.app .shell.is-rail .shell-sidebar {
-  width: 56px;
-  padding-inline: var(--s1);
-}
-
-.app .shell-side-head {
-  display: flex;
-  align-items: center;
-  gap: var(--s1);
-  padding-bottom: 0;
-}
-
-.app .shell.is-rail .shell-side-head {
-  flex-direction: column;
-  align-items: center;
-}
+/* ---------- Brand ---------- */
 
 .app .shell-brand {
   display: inline-flex;
   align-items: center;
   gap: var(--s2);
-  min-height: 36px;
+  flex: none;
+  min-height: 40px;
   padding: 0 var(--s2);
   border-radius: var(--r2);
   color: var(--ink);
@@ -88,76 +53,93 @@
   flex: none;
 }
 
-.app .shell.is-rail .shell-brand {
-  padding: 0;
-  justify-content: center;
+.app .shell-brand-word {
+  white-space: nowrap;
 }
 
-/* Rail: labels leave the flow in one go so icons stay centred, then fade and
-   slide. Nothing here animates layout. */
-.app .shell-item-label,
-.app .shell-item-tag,
-.app .shell-group-label,
-.app .shell-brand-word,
-.app .shell-account-name {
-  transition:
-    opacity var(--dur) var(--ease),
-    transform var(--dur) var(--ease),
-    visibility 0s linear;
-}
-
-.app .shell.is-rail .shell-item-label,
-.app .shell.is-rail .shell-item-tag,
-.app .shell.is-rail .shell-group-label,
-.app .shell.is-rail .shell-brand-word,
-.app .shell.is-rail .shell-account-name {
-  position: absolute;
-  opacity: 0;
-  transform: translateX(-6px);
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity var(--dur) var(--ease),
-    transform var(--dur) var(--ease),
-    visibility 0s linear var(--dur);
-}
+/* ---------- Buttons (themed, used in the drawer) ---------- */
 
 .app .shell-icon-btn {
   display: inline-grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  flex: none;
+  width: 38px;
+  height: 38px;
   padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--r2);
-  background: none;
+  border: 1px solid var(--rim-line-soft, var(--line));
+  border-radius: 50%;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--surface) 82%, transparent), color-mix(in srgb, var(--surface-2) 70%, transparent));
+  box-shadow:
+    inset 0 1px 0 var(--specular-soft, rgb(255 255 255 / 20%)),
+    0 2px 6px -3px color-mix(in srgb, var(--ink) 22%, transparent);
   color: var(--muted);
+  transition:
+    transform 140ms var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
 }
 
 .app .shell-icon-btn:hover {
-  background: var(--surface-2);
+  border-color: var(--rim-line, var(--line-strong));
   color: var(--ink);
+  box-shadow:
+    inset 0 1px 0 var(--specular, rgb(255 255 255 / 30%)),
+    0 4px 12px -4px color-mix(in srgb, var(--ink) 24%, transparent);
 }
 
 .app .shell-icon-btn:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring, var(--accent));
   outline-offset: 2px;
 }
 
-.app .shell-collapse {
-  margin-left: auto;
+.app .shell-icon-btn:active {
+  transform: scale(0.95);
 }
 
-.app .shell.is-rail .shell-collapse {
-  margin-left: 0;
+/* ---------- Mobile drawer (only rendered below 768px) ---------- */
+
+.app .shell-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  width: min(288px, 86vw);
+  height: 100vh;
+  height: 100dvh;
+  padding: var(--s3);
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+  transform: translateX(-100%);
+  transition: transform var(--dur-slow, 280ms) var(--ease-soft, cubic-bezier(0.32, 0.72, 0, 1));
+  touch-action: manipulation;
 }
 
-.app .shell-collapse .icon {
-  transform: rotate(180deg);
+/* The drawer slides on transform, so it carries no backdrop filter while it
+   moves: it is an opaque surface until it settles. */
+.app .shell-sidebar.glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
 }
 
-.app .shell.is-rail .shell-collapse .icon {
+.app .shell-sidebar.glass::after {
+  content: none;
+}
+
+.app .shell-sidebar.is-open {
   transform: none;
+}
+
+.app .shell-side-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  padding-bottom: 0;
 }
 
 .app .shell-nav {
@@ -169,9 +151,6 @@
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
-  /* Thin overlay scrollbar: the track stays transparent and the thumb only
-     appears while the nav is hovered or focused, so the full list reads as a
-     plain column at 800px tall. */
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
 }
@@ -191,7 +170,7 @@
 
 .app .shell-nav::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: transparent;
   background-clip: padding-box;
 }
@@ -224,17 +203,6 @@
   text-transform: uppercase;
 }
 
-.app .shell.is-rail .shell-group {
-  margin-top: var(--s2);
-  padding-top: var(--s2);
-  border-top: 1px solid var(--line);
-}
-
-.app .shell.is-rail .shell-nav-end,
-.app .shell.is-rail .shell-nav-end .shell-group {
-  border-top: 0;
-}
-
 .app .shell-item {
   display: flex;
   align-items: center;
@@ -262,8 +230,6 @@
   font-weight: 500;
 }
 
-/* The active item keeps its tint under the pointer instead of flattening to
-   the hover surface. */
 .app .shell-item[aria-current="page"]:hover {
   background-color: color-mix(
     in srgb,
@@ -302,18 +268,13 @@
   letter-spacing: 0.02em;
 }
 
-.app .shell.is-rail .shell-item {
-  justify-content: center;
-  padding: 0;
-}
-
 .app .shell-nav-end {
   margin-top: auto;
   padding-top: var(--s1);
   border-top: 1px solid var(--line);
 }
 
-/* ---------- Sidebar footer: account + theme ---------- */
+/* ---------- Drawer footer: account + theme ---------- */
 
 .app .shell-side-foot {
   position: relative;
@@ -322,11 +283,6 @@
   gap: var(--s1);
   padding-top: var(--s2);
   border-top: 1px solid var(--line);
-}
-
-.app .shell.is-rail .shell-side-foot {
-  flex-direction: column;
-  align-items: center;
 }
 
 .app .shell-account {
@@ -359,10 +315,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 24px;
-  height: 24px;
   border-radius: 50%;
-  background: var(--surface-3);
+  background: transparent;
   color: var(--ink);
   font-size: var(--t-xs);
   font-weight: 500;
@@ -374,32 +328,49 @@
   white-space: nowrap;
 }
 
-.app .shell.is-rail .shell-account {
-  flex: none;
-  width: 40px;
-  justify-content: center;
-  padding: 0;
-}
+/* ---------- Account popover ---------- */
 
 .app .shell-menu {
   position: absolute;
   left: 0;
   bottom: calc(100% + var(--s2));
-  width: 240px;
+  width: 252px;
   display: flex;
   flex-direction: column;
   gap: 1px;
   padding: var(--s1);
-  border: 1px solid var(--line);
-  border-radius: var(--r3);
+  border: 1px solid color-mix(in srgb, var(--brand-gold) 30%, var(--line));
+  border-radius: var(--r4, calc(16px * var(--shape-k)));
   background: var(--surface);
-  box-shadow: var(--shadow-lg);
-  z-index: 50;
+  box-shadow:
+    var(--shadow-lg),
+    inset 0 1px 0 var(--specular-soft, transparent);
+  z-index: 70;
+  transform-origin: bottom left;
+  animation: shell-menu-in 160ms var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
-.app .shell.is-rail .shell-menu {
-  left: calc(100% + var(--s1));
-  bottom: 0;
+@keyframes shell-menu-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.app .shell-menu-id {
+  display: grid;
+  gap: 2px;
+  padding: var(--s2) var(--s2) var(--s2);
+  margin-bottom: var(--s1);
+  border-bottom: 1px solid var(--line);
+}
+
+.app .shell-menu-name {
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .app .shell-menu button,
@@ -449,11 +420,12 @@
 
 .app .shell-menu-email {
   margin: 0;
-  padding: var(--s1) var(--s2);
   color: var(--muted);
   font-size: var(--t-xs);
+  line-height: 1.4;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .app .shell-menu button .icon,
@@ -462,183 +434,386 @@
   color: var(--muted);
 }
 
-/* ---------- Top bar ---------- */
+.app .shell-side-foot .shell-menu {
+  left: 0;
+  bottom: calc(100% + var(--s2));
+}
 
-.app .shell-top {
+/* ---------- Command bar: black glass, chrome hairline, soft floor glow ---------- */
+
+.app .shell .shell-top.glass {
+  --bar-ink: #f0ede6;
+  --bar-muted: #a9aaaf;
+  --bar-gold: var(--gold-hi);
+  --bar-line: rgb(var(--hi-rgb) / 20%);
+  --bar-fill-hi: rgb(255 255 255 / 8%);
+  --bar-fill-lo: rgb(255 255 255 / 3%);
   position: sticky;
   top: 0;
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: var(--s3);
-  height: 52px;
-  padding-inline: var(--s4);
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  gap: clamp(8px, 1.1vw, 16px);
+  height: 72px;
+  padding-inline: clamp(14px, 2.2vw, 30px);
+  color: var(--bar-ink);
+  background:
+    radial-gradient(60% 140% at 50% 0%, rgb(var(--hi-rgb) / 8%), transparent 62%),
+    linear-gradient(180deg, rgb(28 30 36 / 90%) 0%, rgb(11 12 15 / 95%) 100%);
+  border: 0;
+  border-bottom: 1px solid transparent;
+  box-shadow:
+    inset 0 1px 0 rgb(var(--warm-rgb) / 10%),
+    inset 0 -1px 0 rgb(var(--hi-rgb) / 24%),
+    0 1px 0 rgb(var(--hi-rgb) / 40%),
+    0 18px 42px -26px rgb(0 0 0 / 78%),
+    0 14px 38px -24px color-mix(in srgb, var(--brand-gold) 65%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
 }
 
-.app .shell-col > .shell-top {
-  flex: none;
+/* Chrome hairline across the bottom edge. */
+.app .shell .shell-top.glass::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgb(var(--hi-rgb) / 26%) 8%, rgb(var(--hi-rgb) / 62%) 50%, rgb(var(--hi-rgb) / 26%) 92%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
 }
 
-.app .shell-menu-btn {
-  display: none;
-  /* A tap opens on the click, without the 300ms double-tap-zoom delay. */
-  touch-action: manipulation;
+/* Soft top sheen, kept subtle so the bar reads as obsidian glass. */
+.app .shell .shell-top.glass::after {
+  background: linear-gradient(180deg, rgb(var(--warm-rgb) / 8%) 0%, transparent 42%);
 }
 
-.app .shell-breadcrumb {
-  min-width: 0;
-  overflow: hidden;
+.app .shell-top .shell-brand {
+  min-height: 40px;
+  gap: 9px;
+  padding: 0 6px 0 0;
+  color: var(--bar-ink);
 }
 
-.app .shell-crumbs {
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  min-width: 0;
-  color: var(--muted);
-  font-size: var(--t-sm);
+.app .shell-top .shell-brand:hover {
+  background: transparent;
 }
 
-.app .shell-crumbs li {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.app .shell-top .shell-brand:focus-visible {
+  outline: 2px solid var(--bar-gold);
+  outline-offset: 3px;
 }
 
-.app .shell-crumbs li + li::before {
-  content: "/";
-  padding-right: var(--s2);
-  color: var(--line-strong);
+.app .shell-top .brand-mark {
+  color: var(--bar-gold);
 }
 
-.app .shell-crumbs li[aria-current="page"] {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.app .shell-badge {
-  --tint: var(--ink);
-  --tint-strength: var(--tint-neutral);
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  padding: var(--s1) var(--s2);
-  border-radius: var(--r1);
-  color: var(--muted);
-  font-size: var(--t-xs);
-  font-weight: 500;
+.app .shell-top .shell-brand-word {
+  color: var(--bar-ink);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .app .shell-grow {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+}
+
+/* Compact household / sample context pill. */
+.app .shell-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 152px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--bar-line);
+  border-radius: var(--r-pill);
+  background: linear-gradient(180deg, var(--bar-fill-hi), var(--bar-fill-lo));
+  box-shadow: inset 0 1px 0 rgb(var(--warm-rgb) / 8%);
+  color: #d6d3cc;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.app .shell-context-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #62d6c4;
+  box-shadow: 0 0 0 3px rgb(98 214 196 / 18%);
+}
+
+.app .shell-context-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .app .shell-sync {
   display: inline-flex;
   align-items: center;
-  gap: var(--s2);
+  gap: 6px;
   flex: none;
-  color: var(--muted);
-  font-size: var(--t-xs);
+  color: var(--bar-muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .app .shell-sync-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: var(--accent);
+  background: #62d6c4;
+  box-shadow: 0 0 0 3px rgb(98 214 196 / 18%);
 }
 
-.app .shell-search {
+/* Search pill with keycap. */
+.app .shell-top .shell-search {
   display: inline-flex;
   align-items: center;
-  gap: var(--s2);
+  gap: 8px;
   flex: none;
-  height: 32px;
-  min-width: 200px;
-  padding: 0 var(--s2) 0 var(--s3);
-  border: 1px solid var(--line);
-  border-radius: var(--r2);
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: var(--t-sm);
+  width: 224px;
+  height: 42px;
+  min-width: 0;
+  padding: 0 8px 0 13px;
+  border: 1px solid var(--bar-line);
+  border-radius: var(--r-pill);
+  background: linear-gradient(180deg, var(--bar-fill-hi), var(--bar-fill-lo));
+  box-shadow:
+    inset 0 1px 0 rgb(var(--warm-rgb) / 8%),
+    0 4px 12px -8px rgb(0 0 0 / 60%);
+  color: var(--bar-muted);
+  font-size: 13px;
+  transition:
+    transform 140ms var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    background var(--dur) var(--ease);
 }
 
-.app .shell-search:hover {
-  border-color: var(--line-strong);
-  color: var(--ink);
+.app .shell-top .shell-search:hover {
+  border-color: rgb(var(--hi-rgb) / 42%);
+  background: linear-gradient(180deg, rgb(255 255 255 / 11%), rgb(255 255 255 / 5%));
+  color: var(--bar-ink);
 }
 
-.app .shell-search:focus-visible {
-  outline: 2px solid var(--accent);
+.app .shell-top .shell-search:focus-visible {
+  outline: 2px solid var(--bar-gold);
   outline-offset: 2px;
 }
 
-.app .shell-search kbd {
-  --tint: var(--ink);
-  --tint-strength: var(--tint-neutral);
-  margin-left: auto;
-  padding: 1px var(--s1);
-  border-radius: var(--r1);
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: var(--t-xs);
-}
-
-.app .shell-new {
-  --tint: var(--accent);
-  --tint-strength: var(--tint-accent);
-  --tint-sheen: var(--glass-sheen-fill);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  flex: none;
-  height: 32px;
-  padding: 0 var(--s3);
-  border-radius: var(--r2);
-  color: var(--accent-ink);
-  font-size: var(--t-sm);
-  font-weight: 500;
-}
-
-.app .shell-new:hover {
-  background-color: color-mix(
-    in srgb,
-    var(--accent-hover) 94%,
-    var(--glass-under)
-  );
-  box-shadow: var(--glass-shadow-hover);
-}
-
-.app .shell-new:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* :active also fires on keyboard activation, so only buttons take this short press scale, never nav links. */
-.app .shell-icon-btn,
-.app .shell-search,
-.app .shell-new {
-  transition: transform 140ms var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
-}
-
-.app .shell-icon-btn:active,
-.app .shell-search:active,
-.app .shell-new:active {
+.app .shell-top .shell-search:active {
   transform: scale(0.97);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .app .shell-icon-btn:active,
-  .app .shell-search:active,
-  .app .shell-new:active {
-    transform: none;
+.app .shell-search-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.app .shell-top .shell-search kbd {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  margin-left: auto;
+  min-width: 46px;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid rgb(var(--hi-rgb) / 22%);
+  border-radius: calc(8px * var(--shape-k));
+  background: linear-gradient(180deg, rgb(255 255 255 / 10%), rgb(0 0 0 / 24%));
+  box-shadow:
+    inset 0 1px 0 rgb(var(--warm-rgb) / 14%),
+    0 1px 0 rgb(0 0 0 / 45%);
+  color: #d6d3cc;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Round glass icon buttons in the bar. */
+.app .shell-top .shell-icon-btn {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--bar-line);
+  background: linear-gradient(180deg, var(--bar-fill-hi), var(--bar-fill-lo));
+  box-shadow:
+    inset 0 1px 0 rgb(var(--warm-rgb) / 10%),
+    0 4px 12px -8px rgb(0 0 0 / 60%);
+  color: var(--bar-muted);
+}
+
+.app .shell-top .shell-icon-btn:hover {
+  border-color: rgb(var(--hi-rgb) / 46%);
+  background: linear-gradient(180deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 5%));
+  color: var(--bar-ink);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--warm-rgb) / 16%),
+    0 0 0 3px rgb(var(--hi-rgb) / 10%);
+}
+
+.app .shell-top .shell-icon-btn:focus-visible {
+  outline: 2px solid var(--bar-gold);
+  outline-offset: 2px;
+}
+
+.app .shell-bar-end {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.app .shell-account-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.app .shell-top .shell-account {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  justify-content: center;
+  border: 1px solid rgb(var(--hi-rgb) / 28%);
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 10%), rgb(255 255 255 / 3%));
+  box-shadow:
+    inset 0 1px 0 rgb(var(--warm-rgb) / 14%),
+    0 4px 12px -8px rgb(0 0 0 / 60%);
+  color: var(--bar-ink);
+  transition:
+    transform 140ms var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.app .shell-top .shell-account:hover {
+  background: linear-gradient(180deg, rgb(255 255 255 / 15%), rgb(255 255 255 / 5%));
+  border-color: rgb(var(--hi-rgb) / 56%);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--warm-rgb) / 18%),
+    0 0 0 3px rgb(var(--hi-rgb) / 12%);
+}
+
+.app .shell-top .shell-account:focus-visible {
+  outline: 2px solid var(--bar-gold);
+  outline-offset: 2px;
+}
+
+.app .shell-top .shell-account:active {
+  transform: scale(0.95);
+}
+
+.app .shell-top .shell-account .shell-avatar {
+  background: color-mix(in srgb, var(--surface-3) 70%, transparent);
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.app .shell-top .shell-menu {
+  top: calc(100% + 11px);
+  right: 0;
+  left: auto;
+  bottom: auto;
+  transform-origin: top right;
+  animation-name: shell-menu-in-top;
+}
+
+@keyframes shell-menu-in-top {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Responsive command bar ---------- */
+
+/* Below 1280px the search becomes a round icon button and the context pill
+   steps out; the wheel still gets the remaining room. */
+@media (max-width: 1279px) {
+  .app .shell-context {
+    display: none;
+  }
+
+  .app .shell-top .shell-search {
+    width: 42px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .app .shell-search-label,
+  .app .shell-top .shell-search kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 1099px) {
+  .app .shell-sync-label {
+    display: none;
+  }
+}
+
+/* Mobile: hamburger + brand at left, search icon + blob CTA at right.
+   Navigation, account and theme live in the drawer. */
+@media (max-width: 767px) {
+  .app .shell .shell-top.glass {
+    height: 64px;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .app .shell-top .shell-brand {
+    gap: 7px;
+    padding: 0;
+  }
+
+  .app .shell-top .shell-brand-word {
+    font-size: 14px;
+  }
+
+  .app .shell-top .shell-menu-btn {
+    display: inline-grid;
+  }
+
+  .app .shell-top .shell-search,
+  .app .shell-top .shell-icon-btn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .app .shell-account,
+  .app .shell-item {
+    min-height: 44px;
+    height: auto;
+  }
+
+  .app .shell-menu button,
+  .app .shell-menu a {
+    min-height: 44px;
+  }
+
+  .app .shell-sidebar {
+    padding: var(--s3);
   }
 }
 
@@ -646,12 +821,15 @@
 
 .app .shell .main {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: var(--s8);
+  padding: clamp(22px, 2.8vw, 38px) clamp(16px, 3vw, 40px) 130px;
+  /* Decorative tilted cards can stick a few px past the content column on
+     phones; clip the column instead of letting the page scroll sideways. */
+  overflow-x: clip;
 }
 
-/* ---------- Mobile drawer ---------- */
+/* ---------- Mobile drawer scrim ---------- */
 
 /* The drawer scrim: a plain dimming layer, never a frosted surface, so it
    cannot paint a blurred copy of the page over the drawer. Stacking on mobile
@@ -666,117 +844,9 @@
   touch-action: manipulation;
 }
 
-@media (max-width: 767px) {
-  .app .shell {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .app .shell-sidebar {
-    position: fixed;
-    inset: 0 auto 0 0;
-    width: min(280px, 85vw);
-    height: 100vh;
-    height: 100dvh;
-    transform: translateX(-100%);
-    transition: transform var(--dur) var(--ease);
-    /* Above the scrim (50) and the top bar (20): a tap inside the drawer is
-       always the nav's, never the scrim's. */
-    z-index: 60;
-    padding: var(--s3);
-    touch-action: manipulation;
-  }
-
-  /* The drawer slides on transform, so it carries no backdrop filter there:
-     it is an opaque surface while it moves. The material returns at 768px. */
-  .app .shell-sidebar.glass {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: var(--surface);
-  }
-
-  .app .shell-sidebar.glass::after {
-    content: none;
-  }
-
-  .app .shell-sidebar.is-open {
-    transform: none;
-  }
-
-  .app .shell-menu-btn {
-    display: inline-grid;
-  }
-
-  .app .shell-collapse {
-    display: none;
-  }
-
-  .app .shell .main {
-    padding: var(--s4);
-  }
-
-  .app .shell-top {
-    padding-inline: var(--s3);
-    gap: var(--s2);
-  }
-
-  .app .shell-crumbs li:first-child {
-    display: none;
-  }
-
-  .app .shell-crumbs li:first-child + li::before {
-    content: none;
-    padding-right: 0;
-  }
-}
-
 @media (max-width: 639px) {
-  .app .shell-item,
-  .app .shell-account {
-    min-height: 44px;
-    height: auto;
-  }
-
-  .app .shell-menu button,
-  .app .shell-menu a {
-    min-height: 44px;
-  }
-
-  .app .shell-search,
-  .app .shell-new,
-  .app .shell-icon-btn {
-    height: 44px;
-    min-height: 44px;
-  }
-
-  .app .shell-icon-btn {
-    width: 44px;
-  }
-
-  .app .shell-search {
-    min-width: 44px;
-    width: 44px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .app .shell-search-label,
-  .app .shell-search kbd,
-  .app .shell-sync-label {
-    display: none;
-  }
-
-  .app .shell-new {
-    padding: 0;
-    width: 44px;
-    justify-content: center;
-  }
-
-  .app .shell-new-label {
-    display: none;
-  }
-
-  .app .shell-top {
-    padding-inline: var(--s2);
+  .app .shell .main {
+    padding-bottom: 110px;
   }
 }
 
@@ -785,12 +855,14 @@
     transition: none;
   }
 
-  .app .shell-item-label,
-  .app .shell-item-tag,
-  .app .shell-group-label,
-  .app .shell-brand-word,
-  .app .shell-account-name {
-    transition: none;
+  .app .shell-menu {
+    animation: none;
+  }
+
+  .app .shell-icon-btn:active,
+  .app .shell-top .shell-search:active,
+  .app .shell-top .shell-account:active {
+    transform: none;
   }
 }
 
@@ -843,7 +915,7 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   color: var(--muted);
 }
 
@@ -868,7 +940,7 @@
   display: inline-flex;
   align-items: center;
   padding: var(--s1) var(--s2);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   color: var(--muted);
   font-family: var(--mono);
   font-size: var(--t-xs);
@@ -900,8 +972,8 @@
 /* Small text on tinted fills needs 4.5:1: use the stronger ink tones, not --muted. */
 .app .lp-tag.is-live { color: var(--accent-hover); }
 .app .lp-tag.is-planned { color: var(--ink-2); }
-.app .shell-badge, .app .shell-search kbd, .app .pill { color: var(--ink-2); }
+.app .shell-search kbd, .app .pill { color: var(--ink-2); }
 /* 44px-class hit areas for inline links and small controls without changing their look. */
-.app .v-link, .app .link-btn, .app .site-footer a, .app .lp-nav a:not(.lp-btn) { position: relative; }
-.app .v-link::after, .app .link-btn::after, .app .site-footer a::after, .app .lp-nav a:not(.lp-btn)::after { content: ""; position: absolute; inset: -12px -8px; }
+.app .link-btn, .app .site-footer a, .app .lp-nav a:not(.lp-btn) { position: relative; }
+.app .link-btn::after, .app .site-footer a::after, .app .lp-nav a:not(.lp-btn)::after { content: ""; position: absolute; inset: -12px -8px; }
 .app .v-seg button { min-height: 36px; }

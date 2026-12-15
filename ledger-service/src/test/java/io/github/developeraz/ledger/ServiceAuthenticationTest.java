@@ -16,6 +16,10 @@ class ServiceAuthenticationTest {
                     (req,res) -> { throw new AssertionError("Unauthenticated request reached a workflow"); });
             assertThat(response.getStatus()).isEqualTo(503);
         }
+        var ping=new MockHttpServletResponse();
+        new ServiceAuthenticationFilter("",disabled).doFilter(new MockHttpServletRequest("GET","/v1/ping"),ping,
+                (req,res)->res.getWriter().write("pong"));
+        assertThat(ping.getContentAsString()).isEqualTo("pong");
     }
     @Test void configuredKeyProtectsAllRoutesExceptHealth() throws Exception {
         String key="test-"+"x".repeat(32);
@@ -28,5 +32,8 @@ class ServiceAuthenticationTest {
         var health=new MockHttpServletResponse();
         filter.doFilter(new MockHttpServletRequest("GET","/actuator/health"),health,(req,res)->res.getWriter().write("healthy"));
         assertThat(health.getContentAsString()).isEqualTo("healthy");
+        var ping=new MockHttpServletResponse();
+        filter.doFilter(new MockHttpServletRequest("GET","/v1/ping"),ping,(req,res)->res.getWriter().write("pong"));
+        assertThat(ping.getContentAsString()).isEqualTo("pong");
     }
 }

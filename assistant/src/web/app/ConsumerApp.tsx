@@ -4,6 +4,7 @@ import { LazyMotion } from 'motion/react';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
+import './styles/page-heads.css';
 import { api, onWakeRetry, type BootstrapResponse, type SpendCategory } from '../api.js';
 import { ActivitySheet } from './ActivitySheet.js';
 import { ActivityTab } from './ActivityTab.js';
@@ -12,27 +13,42 @@ import { useWallet } from './data.js';
 import { buildFeed, type FeedItem } from './feed.js';
 import { dayLabel, displayName, money, parseMoney } from './format.js';
 import { Home } from './Home.js';
-import { InsightsTab } from './InsightsTab.js';
 import { clearSession, loadSession, saveSession, type Session } from './session.js';
 import { SetupSheet } from './SetupSheet.js';
-import { AddSheet } from './AddSheet.js';
-import { SettingsView } from './SettingsView.js';
+import { CelebrationLayer } from './celebrate/CelebrationLayer.js';
 import { ErrorNotice, EmptyState, ToastProvider, useToast } from './ui.js';
 import { AppShell, appRoute, sectionLabel, settingsTabLabel, isPlannedSection } from './AppShell.js';
 import { PlannedView } from './PlannedView.js';
 import { AppPreloader } from './Preloader.js';
 import { bootProgress, useBootProgress } from './boot-progress.js';
+import { bootMood } from './boot-mood.js';
+import { InkBlob } from './InkBlob.js';
 import { LoadingSteps } from './LoadingSteps.js';
-import { Welcome } from './Welcome.js';
 import { SignIn } from './SignIn.js';
 import { navigate, APP_SECTIONS, SETTINGS_TABS, useRoute, type AppSection, type Route } from './router.js';
 import { READINESS_POLL_CAP_MS, readinessPollDelays, runReadinessPoll } from './readiness-poll.js';
 import { SiteFooter } from './SiteFooter.js';
 import { applyTheme, nextTheme, readTheme, saveTheme, type ThemePref } from './theme.js';
 import { applyDensity, densityLabel, readDensity, saveDensity, type DensityPref } from './density.js';
+import {
+  DEFAULT_APPEARANCE,
+  applyAppearance,
+  applyPalette,
+  applyShape,
+  applySurface,
+  readAppearance,
+  savePalette,
+  saveShape,
+  saveSurface,
+  type AppearancePrefs,
+  type PalettePref,
+  type ShapePref,
+  type SurfacePref,
+} from './appearance.js';
 import { CommandPalette, type PaletteRow } from './CommandPalette.js';
 import { ShortcutSheet } from './ShortcutSheet.js';
 import { TourRail, type TourRailHandle } from './TourRail.js';
+import { DRAWER_MEDIA_QUERY } from './nav-drawer.js';
 
 /** Animation features load in their own chunk; `strict` rejects a stray full `motion.*` import. */
 const loadMotion = () => import('./motion-features.js').then((mod) => mod.default);
@@ -42,12 +58,20 @@ const loadMotion = () => import('./motion-features.js').then((mod) => mod.defaul
  * loads on demand. Keeping them out of the initial chunk holds the bundle
  * budget while the overview stays instant.
  */
+// The landing page carries the 3D figures, the charts primitives and the WebGL gate, so it loads on its own.
+const WelcomeView = lazy(() => import('./Welcome.js').then((mod) => ({ default: mod.Welcome })));
 const ImportsView = lazy(() => import('./ImportsView.js').then((mod) => ({ default: mod.ImportsView })));
 const RulesView = lazy(() => import('./RulesView.js').then((mod) => ({ default: mod.RulesView })));
 const SubscriptionsTab = lazy(() => import('./SubscriptionsTab.js').then((mod) => ({ default: mod.SubscriptionsTab })));
+const InsightsTab = lazy(() => import('./InsightsTab.js').then((mod) => ({ default: mod.InsightsTab })));
+const SettingsView = lazy(() => import('./SettingsView.js').then((mod) => ({ default: mod.SettingsView })));
 const ForecastView = lazy(() => import('./ForecastView.js').then((mod) => ({ default: mod.ForecastView })));
 const AlertsView = lazy(() => import('./AlertsView.js').then((mod) => ({ default: mod.AlertsView })));
 const ReportsView = lazy(() => import('./ReportsView.js').then((mod) => ({ default: mod.ReportsView })));
+// The new-transaction sheet carries the merchant catalogue and its logos, so it loads on its own: warmed
+// when the browser is idle after sign-in, and at the latest when the sheet is first opened.
+const loadAddSheet = () => import('./AddSheet.js').then((mod) => ({ default: mod.AddSheet }));
+const AddSheet = lazy(loadAddSheet);
 
 /** Shared fallback while a lazy view's chunk arrives. */
 function ViewFallback() {
@@ -70,6 +94,7 @@ export function ConsumerApp() {
   const [bootError, setBootError] = useState<string | null>(null);
   const [session, setSession] = useState<Session | null>(() => loadSession());
   const [bootReady, setBootReady] = useState(false);
+  const [ledgerLink, setLedgerLink] = useState<'pending' | 'up' | 'down' | 'off'>('pending');
   const route = useRoute();
   // start() is passed to children with a stable identity, so it reads the route
   // from a ref instead of capturing this render's value.
@@ -108,21 +133,25 @@ export function ConsumerApp() {
     // Not awaited: a wake takes 30-60s and nothing here may block the preloader.
     void api.wake().then((wake) => {
       // No configured ledger means there is nothing to wake: never wait on it.
-      if (wake.awake || wake.configured === false) {
+      if (wake.configured === false) {
+        setLedgerLink('off');
         bootProgress.dispatch({ type: 'done', id: 'ledger', at: Date.now() });
+        return;
       }
-    });
-    const minSplash = new Promise<void>((resolve) => { window.setTimeout(resolve, 720); });
-    void Promise.all([
-      api.bootstrap().then((next) => {
-        setBoot(next);
-        bootProgress.dispatch({ type: 'done', id: 'server', at: Date.now() });
-      }).catch((e: Error) => {
-        setBootError(e.message);
-        bootProgress.dispatch({ type: 'fail', id: 'server', at: Date.now(), reason: e.message });
-      }),
-      minSplash,
-    ]).finally(() => setBootReady(true));
+      if (wake.awake) {
+        setLedgerLink('up');
+        bootProgress.dispatch({ type: 'done', id: 'ledger', at: Date.now() });
+        return;
+      }
+      setLedgerLink('down');
+    }).catch(() => setLedgerLink('down'));
+    void api.bootstrap().then((next) => {
+      setBoot(next);
+      bootProgress.dispatch({ type: 'done', id: 'server', at: Date.now() });
+    }).catch((e: Error) => {
+      setBootError(e.message);
+      bootProgress.dispatch({ type: 'fail', id: 'server', at: Date.now(), reason: e.message });
+    }).finally(() => setBootReady(true));
     return () => {
       offWakeRetry();
       document.documentElement.classList.remove('settle-smooth-scroll');
@@ -130,7 +159,7 @@ export function ConsumerApp() {
   }, []);
 
   useEffect(() => {
-    if (!session) document.title = 'Settle · transaction intelligence you run yourself';
+    if (!session) document.title = 'P2P Ledger · transaction intelligence you run yourself';
   }, [session]);
 
   const start = useCallback((next: Session) => {
@@ -155,6 +184,8 @@ export function ConsumerApp() {
     }).catch(() => undefined);
   }, [start]);
 
+  const ledgerConnecting = ledgerLink === 'down' && boot?.live !== true;
+
   return (
     <LazyMotion features={loadMotion} strict>
       <ToastProvider>
@@ -162,9 +193,10 @@ export function ConsumerApp() {
         <div className={`app${bootReady ? ' app-ready' : ''}`}>
           <a className="skip" href="#main">Skip to content</a>
           {session && boot ? (
-            <Signed boot={boot} session={session} onSwitch={start} onSignOut={signOut} />
+            <Signed boot={boot} session={session} onSwitch={start} onSignOut={signOut} ledgerConnecting={ledgerConnecting} />
           ) : route.kind === 'signin' || route.kind === 'signup' ? (
             <main id="main" className="main">
+              <LedgerConnecting show={ledgerConnecting} />
               <SignIn
                 key={route.kind}
                 mode={route.kind === 'signup' ? 'create' : 'signin'}
@@ -175,21 +207,38 @@ export function ConsumerApp() {
             </main>
           ) : (
             <main id="main" className="main main-welcome">
-              <Welcome boot={boot} bootError={bootError} onStart={start} />
+              {/* The landing page never shows the backend status chip; the footer carries the quiet status. */}
+              <Suspense fallback={null}>
+                <WelcomeView boot={boot} bootError={bootError} onStart={start} />
+              </Suspense>
             </main>
           )}
           <SiteFooter variant={session && boot ? 'compact' : 'full'} boot={boot} session={session} />
         </div>
+        <CelebrationLayer />
       </ToastProvider>
     </LazyMotion>
   );
 }
 
-function Signed({ boot, session, onSwitch, onSignOut }: {
+function LedgerConnecting({ show }: { show: boolean }) {
+  if (!show) return null;
+  // A quiet inline status chip, never a full-width warning bar: the sample
+  // household stays usable while a sleeping live ledger wakes up.
+  return (
+    <p className="ledger-chip" role="status">
+      <span className="ledger-chip-dot" aria-hidden="true" />
+      Connecting live ledger
+    </p>
+  );
+}
+
+function Signed({ boot, session, onSwitch, onSignOut, ledgerConnecting }: {
   boot: BootstrapResponse;
   session: Session;
   onSwitch: (s: Session) => void;
   onSignOut: () => void;
+  ledgerConnecting: boolean;
 }) {
   const me = session.account;
   const demo = session.demo === true;
@@ -214,6 +263,23 @@ function Signed({ boot, session, onSwitch, onSignOut }: {
   }, [error, walletArrived]);
 
   const [sheet, setSheet] = useState<Sheetname>(null);
+  // True once the new-transaction chunk is wanted: after idle, or the moment the sheet is asked for.
+  const [addSheetSeen, setAddSheetSeen] = useState(false);
+  useEffect(() => {
+    if (sheet === 'log') setAddSheetSeen(true);
+  }, [sheet]);
+  useEffect(() => {
+    const warm = () => {
+      void loadAddSheet();
+      setAddSheetSeen(true);
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const handle = window.requestIdleCallback(warm, { timeout: 4000 });
+      return () => window.cancelIdleCallback(handle);
+    }
+    const timer = window.setTimeout(warm, 2000);
+    return () => window.clearTimeout(timer);
+  }, []);
   const [setupMode, setSetupMode] = useState<'onboarding' | 'edit'>('onboarding');
   const [setupStep, setSetupStep] = useState<0 | 1 | 2>(0);
   const [item, setItem] = useState<FeedItem | null>(null);
@@ -222,7 +288,12 @@ function Signed({ boot, session, onSwitch, onSignOut }: {
   const [askSeed, setAskSeed] = useState<string | null>(null);
   const [theme, setTheme] = useState<ThemePref>(() => readTheme());
   const [density, setDensity] = useState<DensityPref>(() => readDensity());
-  // AppShell owns the rail state and hands its toggle over for the palette.
+  const [appearance, setAppearance] = useState<AppearancePrefs>(() => readAppearance());
+  // The mobile drawer only exists below 768px; the palette hides its toggle on desktop.
+  const [narrowNav, setNarrowNav] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(DRAWER_MEDIA_QUERY).matches,
+  );
+  // AppShell owns the drawer state and hands its toggle over for the palette.
   const sidebarToggle = useRef<(() => void) | null>(null);
   const tourRef = useRef<TourRailHandle | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -258,9 +329,19 @@ function Signed({ boot, session, onSwitch, onSignOut }: {
   }, []);
 
   useEffect(() => {
+    const query = window.matchMedia(DRAWER_MEDIA_QUERY);
+    const onChange = () => setNarrowNav(query.matches);
+    query.addEventListener('change', onChange);
+    onChange();
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
     // Same for density: theme-init.js sets it before paint, but a blocked
     // script must not leave the saved preference unapplied.
     applyDensity(readDensity());
+    // And the colour scheme, shape and surface attributes.
+    applyAppearance(readAppearance());
   }, []);
 
   const toggleTheme = useCallback(() => {
@@ -290,6 +371,39 @@ function Signed({ boot, session, onSwitch, onSignOut }: {
     setDensity(next);
   }, []);
 
+  const choosePalette = useCallback((next: PalettePref) => {
+    savePalette(next);
+    applyPalette(next);
+    setAppearance((prev) => ({ ...prev, palette: next }));
+  }, []);
+
+  const chooseShape = useCallback((next: ShapePref) => {
+    saveShape(next);
+    applyShape(next);
+    setAppearance((prev) => ({ ...prev, shape: next }));
+  }, []);
+
+  const chooseSurface = useCallback((next: SurfacePref) => {
+    saveSurface(next);
+    applySurface(next);
+    setAppearance((prev) => ({ ...prev, surface: next }));
+  }, []);
+
+  // Back to the factory look: system theme, comfortable density, Chrome, Soft, Matte.
+  const resetAppearance = useCallback(() => {
+    saveTheme('system');
+    applyTheme('system');
+    setTheme('system');
+    saveDensity('comfortable');
+    applyDensity('comfortable');
+    setDensity('comfortable');
+    savePalette(DEFAULT_APPEARANCE.palette);
+    saveShape(DEFAULT_APPEARANCE.shape);
+    saveSurface(DEFAULT_APPEARANCE.surface);
+    applyAppearance(DEFAULT_APPEARANCE);
+    setAppearance(DEFAULT_APPEARANCE);
+  }, []);
+
   // A signed-in visitor on a non-app URL (a stale link, an OAuth redirect that
   // dropped the path) belongs on the overview, not on the landing page.
   useEffect(() => {
@@ -315,8 +429,8 @@ function Signed({ boot, session, onSwitch, onSignOut }: {
 
   useEffect(() => {
     document.title = viewSettingsTab
-      ? `${settingsTabLabel(viewSettingsTab)} · Settings · Settle`
-      : `${sectionLabel(viewSection)} · Settle`;
+      ? `${settingsTabLabel(viewSettingsTab)} · Settings · P2P Ledger`
+      : `${sectionLabel(viewSection)} · P2P Ledger`;
   }, [viewSection, viewSettingsTab]);
 
   const go = useCallback((section: AppSection) => {
@@ -385,7 +499,6 @@ function Signed({ boot, session, onSwitch, onSignOut }: {
         hint: densityLabel(density),
         run: toggleDensity,
       },
-      { id: 'toggle-sidebar', kind: 'command', label: 'Collapse or expand sidebar', run: () => sidebarToggle.current?.() },
       { id: 'shortcuts', kind: 'command', label: 'Keyboard shortcuts', run: () => setHelpOpen(true) },
       {
         id: demo ? 'exit-sample' : 'sign-out',
@@ -395,8 +508,19 @@ function Signed({ boot, session, onSwitch, onSignOut }: {
       },
     );
 
+    // No desktop sidebar any more: the drawer toggle only exists on narrow screens.
+    if (narrowNav) {
+      rows.push({
+        id: 'toggle-sidebar',
+        kind: 'command',
+        label: 'Toggle navigation drawer',
+        keywords: ['drawer', 'menu', 'navigation'],
+        run: () => sidebarToggle.current?.(),
+      });
+    }
+
     return rows;
-  }, [demo, density, go, onSignOut, openLog, theme, toggleDensity, toggleTheme]);
+  }, [demo, density, go, narrowNav, onSignOut, openLog, theme, toggleDensity, toggleTheme]);
 
   const paletteTransactions = useMemo<PaletteRow[]>(() => {
     if (!data) return [];
@@ -427,6 +551,7 @@ function Signed({ boot, session, onSwitch, onSignOut }: {
         accounts={session.household}
         accountId={me.id}
         email={session.user?.email}
+        avatarConfig={session.user?.avatarConfig}
         statementHref={statementHref}
         themePref={theme}
         syncing={refreshing}
@@ -440,6 +565,7 @@ function Signed({ boot, session, onSwitch, onSignOut }: {
         onOpenGuide={demo ? () => tourRef.current?.start() : undefined}
         sidebarToggleRef={sidebarToggle}
       >
+        <LedgerConnecting show={ledgerConnecting && !demo} />
         {error && !data ? <ErrorNotice message={error} onRetry={() => void reload()} /> : null}
         {error && data ? (
           <div className="notice notice-warn sync-banner" role="status">
@@ -449,6 +575,9 @@ function Signed({ boot, session, onSwitch, onSignOut }: {
         ) : null}
         {!data && !error ? (
           <div className="boot-card">
+            <div className="boot-card-mascot" aria-hidden="true">
+              <InkBlob size={104} mood={bootMood(progress)} />
+            </div>
             <LoadingSteps
               state={progress}
               now={progressNow}
@@ -464,8 +593,10 @@ function Signed({ boot, session, onSwitch, onSignOut }: {
               {viewSection === 'overview' ? (
               <Home
                 me={me}
-                name={session.user?.displayName}
+                name={who}
+                avatarConfig={session.user?.avatarConfig}
                 data={data}
+                demo={demo}
                 actions={{
                   logSpend: openLog,
                   logIncome: openIncome,
@@ -493,7 +624,16 @@ function Signed({ boot, session, onSwitch, onSignOut }: {
               />
             ) : null}
             {viewSection === 'rules' ? <RulesView accountId={me.id} onChanged={reload} /> : null}
-            {viewSection === 'ask' ? <AskTab accountId={me.id} boot={boot} seed={askSeed} onSeedUsed={() => setAskSeed(null)} /> : null}
+            {viewSection === 'ask' ? (
+              <AskTab
+                accountId={me.id}
+                boot={boot}
+                seed={askSeed}
+                onSeedUsed={() => setAskSeed(null)}
+                name={who}
+                avatarConfig={session.user?.avatarConfig}
+              />
+            ) : null}
             {viewSection === 'subscriptions' ? (
               <SubscriptionsTab
                 data={data}
@@ -518,6 +658,13 @@ function Signed({ boot, session, onSwitch, onSignOut }: {
                 density={density}
                 onTheme={chooseTheme}
                 onDensity={chooseDensity}
+                palette={appearance.palette}
+                shape={appearance.shape}
+                surface={appearance.surface}
+                onPalette={choosePalette}
+                onShape={chooseShape}
+                onSurface={chooseSurface}
+                onResetAppearance={resetAppearance}
                 onSignOut={onSignOut}
                 onEditBalances={() => {
                   setSetupMode('edit');
@@ -525,6 +672,16 @@ function Signed({ boot, session, onSwitch, onSignOut }: {
                   setSheet('setup');
                 }}
                 onReload={reload}
+                avatarConfig={session.user?.avatarConfig}
+                onProfile={(next) => {
+                  if (!session.user) return;
+                  const updated = {
+                    ...session,
+                    user: { ...session.user, displayName: next.displayName, avatarConfig: next.avatarConfig },
+                  };
+                  saveSession(updated);
+                  onSwitch(updated);
+                }}
               />
             ) : null}
             {isPlannedSection(viewSection) ? <PlannedView section={viewSection} /> : null}
@@ -533,17 +690,21 @@ function Signed({ boot, session, onSwitch, onSignOut }: {
         )}
       </AppShell>
 
-      <AddSheet
-        open={sheet === 'log'}
-        onClose={closeSheet}
-        me={me}
-        recent={data?.view.spendEntries ?? []}
-        initialMode={addMode}
-        initialCategory={logPreset.category}
-        initialAmount={logPreset.amountMinor}
-        onChanged={reload}
-        walletRun={walletRun}
-      />
+      {addSheetSeen ? (
+        <Suspense fallback={null}>
+          <AddSheet
+            open={sheet === 'log'}
+            onClose={closeSheet}
+            me={me}
+            recent={data?.view.spendEntries ?? []}
+            initialMode={addMode}
+            initialCategory={logPreset.category}
+            initialAmount={logPreset.amountMinor}
+            onChanged={reload}
+            walletRun={walletRun}
+          />
+        </Suspense>
+      ) : null}
       <SetupSheet
         open={sheet === 'setup'}
         onClose={closeSheet}

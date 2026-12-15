@@ -50,7 +50,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: color-mix(in srgb, var(--tint, var(--ink)) 14%, transparent);
   color: color-mix(in srgb, var(--tint, var(--ink)) 65%, var(--ink));
 }
@@ -189,7 +189,7 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--surface-2);
   color: var(--muted);
   font-family: var(--mono);

@@ -26,6 +26,25 @@ export class PasskeyExistsError extends Error {
   }
 }
 
+export const AVATAR_MODES = ['preset', 'monogram'] as const;
+export type AvatarMode = (typeof AVATAR_MODES)[number];
+
+/** Identifier tokens only. Rejects URLs, markup, and SVG. */
+export const AVATAR_TOKEN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+
+export interface AvatarConfig {
+  mode: AvatarMode;
+  presetId: string;
+  paletteId: string;
+  frameStyle: string;
+  statusBadge: string | null;
+}
+
+export interface ProfilePatch {
+  displayName?: string;
+  avatarConfig?: AvatarConfig;
+}
+
 export interface AuthRecord {
   id: string;
   email: string;
@@ -33,6 +52,35 @@ export interface AuthRecord {
   displayName: string;
   accountId: string;
   ownerId: string;
+  /** Absent on rows written before avatars existed. Readers treat that as null. */
+  avatarConfig?: AvatarConfig | null;
+}
+
+const AVATAR_KEYS = ['mode', 'presetId', 'paletteId', 'frameStyle', 'statusBadge'] as const;
+
+function isAvatarToken(value: unknown): value is string {
+  return typeof value === 'string' && AVATAR_TOKEN.test(value);
+}
+
+/** Drops anything that is not the five-field avatar descriptor. */
+export function parseAvatarConfig(value: unknown): AvatarConfig | null {
+  let raw = value;
+  if (typeof raw === 'string') {
+    try { raw = JSON.parse(raw) as unknown; } catch { return null; }
+  }
+  if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const row = raw as Record<string, unknown>;
+  if (Object.keys(row).some((key) => !(AVATAR_KEYS as readonly string[]).includes(key))) return null;
+  if (row.mode !== 'preset' && row.mode !== 'monogram') return null;
+  if (!isAvatarToken(row.presetId) || !isAvatarToken(row.paletteId) || !isAvatarToken(row.frameStyle)) return null;
+  if (row.statusBadge !== null && !isAvatarToken(row.statusBadge)) return null;
+  return {
+    mode: row.mode,
+    presetId: row.presetId,
+    paletteId: row.paletteId,
+    frameStyle: row.frameStyle,
+    statusBadge: row.statusBadge,
+  };
 }
 
 export interface SessionSummary {
@@ -97,7 +145,8 @@ export type AuditType =
   | 'passkey_removed'
   | 'passkey_login'
   | 'export'
-  | 'account_deleted';
+  | 'account_deleted'
+  | 'new_device_login';
 
 export interface AuditInput {
   userId: string;
@@ -143,6 +192,8 @@ export interface AuthStore {
   /** Uses up a reset token: returns its user once, and only before it expires. */
   consumeResetToken(tokenHash: string, now: Date): Promise<string | null>;
   updatePassword(userId: string, passwordHash: string): Promise<void>;
+  /** Updates the signed-in profile. Omitted fields stay as they are. */
+  updateProfile(userId: string, patch: ProfilePatch): Promise<AuthRecord | null>;
   completeReset(tokenHash: string, now: Date, passwordHash: string): Promise<string | null>;
   getMfaState(userId: string): Promise<MfaState>;
   saveMfaPendingSecret(userId: string, encryptedSecret: string): Promise<void>;
@@ -455,6 +506,19 @@ export class InMemoryAuthStore implements AuthStore {
     this.byEmail.set(next.email, next);
   }
 
+  async updateProfile(userId: string, patch: ProfilePatch): Promise<AuthRecord | null> {
+    const user = this.byId.get(userId);
+    if (!user) return null;
+    const next: AuthRecord = {
+      ...user,
+      displayName: patch.displayName ?? user.displayName,
+      avatarConfig: patch.avatarConfig !== undefined ? patch.avatarConfig : (user.avatarConfig ?? null),
+    };
+    this.byId.set(userId, next);
+    this.byEmail.set(next.email, next);
+    return next;
+  }
+
   async getMfaState(userId: string): Promise<MfaState> {
     const entry = this.mfa.get(userId);
     let recoveryCodesLeft = 0;
@@ -633,6 +697,7 @@ create table if not exists app_users (
     display_name  text        not null,
     account_id    uuid        not null,
     owner_id      text        not null,
+    avatar_config jsonb,
     created_at    timestamptz not null default now()
 );
 create unique index if not exists app_users_email_idx on app_users (email);
@@ -671,6 +736,7 @@ create index if not exists app_password_resets_user_idx on app_password_resets (
 create table if not exists app_google_identities (
   subject text primary key, user_id uuid unique not null references app_users(id) on delete cascade
 );
+alter table app_users add column if not exists avatar_config jsonb;
 alter table app_users add column if not exists mfa_secret text;
 alter table app_users add column if not exists mfa_pending text;
 alter table app_users add column if not exists mfa_last_step bigint;
@@ -766,9 +832,9 @@ export class PostgresAuthStore implements AuthStore {
   }
 
   private async ensureSchema(c: import('pg').PoolClient) {
-    // Bumped to 2: the schema gained the MFA, session, recovery-code and
-    // passkey columns after the first version shipped.
-    await ensureSchemaOnce(c, this.connectionString, 'auth', 2, async () => {
+    // Bumped to 3: app_users.avatar_config. Version 2 added MFA, sessions,
+    // recovery codes, and passkeys.
+    await ensureSchemaOnce(c, this.connectionString, 'auth', 3, async () => {
       await c.query(AUTH_SCHEMA);
       await c.query(AUDIT_DDL);
     });
@@ -782,6 +848,7 @@ export class PostgresAuthStore implements AuthStore {
       displayName: String(row.display_name),
       accountId: String(row.account_id),
       ownerId: String(row.owner_id),
+      avatarConfig: parseAvatarConfig(row.avatar_config),
     };
   }
 
@@ -814,8 +881,9 @@ export class PostgresAuthStore implements AuthStore {
       if (!row || !await verifyPassword(input.password, String(row.password_hash))) throw new EmailTakenError();
       const user = this.row(row);
       await createAccount(user);
-      await c.query(`insert into app_users(id,email,password_hash,display_name,account_id,owner_id) values($1,$2,$3,$4,$5,$6)`,
-        [user.id,user.email,user.passwordHash,user.displayName,user.accountId,user.ownerId]);
+      await c.query(`insert into app_users(id,email,password_hash,display_name,account_id,owner_id,avatar_config) values($1,$2,$3,$4,$5,$6,$7)`,
+        [user.id, user.email, user.passwordHash, user.displayName, user.accountId, user.ownerId,
+          user.avatarConfig ? JSON.stringify(user.avatarConfig) : null]);
       await c.query('delete from app_signup_attempts where email=$1', [input.email]);
       await c.query('commit');
       return user;
@@ -832,7 +900,7 @@ export class PostgresAuthStore implements AuthStore {
     try {
       await this.ensureSchema(c);
       const res = await c.query(
-        `select id, email, password_hash, display_name, account_id, owner_id from app_users where email = $1`,
+        `select id, email, password_hash, display_name, account_id, owner_id, avatar_config from app_users where email = $1`,
         [email],
       );
       return res.rows[0] ? this.row(res.rows[0] as Record<string, unknown>) : null;
@@ -846,7 +914,7 @@ export class PostgresAuthStore implements AuthStore {
     try {
       await this.ensureSchema(c);
       const res = await c.query(
-        `select id, email, password_hash, display_name, account_id, owner_id from app_users where account_id = $1`,
+        `select id, email, password_hash, display_name, account_id, owner_id, avatar_config from app_users where account_id = $1`,
         [accountId],
       );
       return res.rows[0] ? this.row(res.rows[0] as Record<string, unknown>) : null;
@@ -858,7 +926,7 @@ export class PostgresAuthStore implements AuthStore {
   async findById(userId: string): Promise<AuthRecord | null> {
     return this.run(async (c) => {
       const res = await c.query(
-        `select id, email, password_hash, display_name, account_id, owner_id from app_users where id = $1`,
+        `select id, email, password_hash, display_name, account_id, owner_id, avatar_config from app_users where id = $1`,
         [userId],
       );
       return res.rows[0] ? this.row(res.rows[0] as Record<string, unknown>) : null;
@@ -870,9 +938,10 @@ export class PostgresAuthStore implements AuthStore {
     try {
       await this.ensureSchema(c);
       await c.query(
-        `insert into app_users (id, email, password_hash, display_name, account_id, owner_id)
-         values ($1, $2, $3, $4, $5, $6)`,
-        [user.id, user.email, user.passwordHash, user.displayName, user.accountId, user.ownerId],
+        `insert into app_users (id, email, password_hash, display_name, account_id, owner_id, avatar_config)
+         values ($1, $2, $3, $4, $5, $6, $7)`,
+        [user.id, user.email, user.passwordHash, user.displayName, user.accountId, user.ownerId,
+          user.avatarConfig ? JSON.stringify(user.avatarConfig) : null],
       );
     } catch (e) {
       const code = (e as { code?: string }).code;
@@ -914,7 +983,7 @@ export class PostgresAuthStore implements AuthStore {
               and last_seen_at > $2::timestamptz - make_interval(secs => $3)
            returning user_id
          )
-         select u.id, u.email, u.password_hash, u.display_name, u.account_id, u.owner_id
+         select u.id, u.email, u.password_hash, u.display_name, u.account_id, u.owner_id, u.avatar_config
            from valid v join app_users u on u.id = v.user_id`,
         [tokenHash, now.toISOString(), idleSeconds],
       );
@@ -1020,6 +1089,27 @@ export class PostgresAuthStore implements AuthStore {
 
   async updatePassword(userId: string, passwordHash: string): Promise<void> {
     await this.run((c) => c.query(`update app_users set password_hash = $2 where id = $1`, [userId, passwordHash]));
+  }
+
+  async updateProfile(userId: string, patch: ProfilePatch): Promise<AuthRecord | null> {
+    return this.run(async (c) => {
+      const sets: string[] = [];
+      const values: unknown[] = [userId];
+      if (patch.displayName !== undefined) {
+        values.push(patch.displayName);
+        sets.push(`display_name = $${values.length}`);
+      }
+      if (patch.avatarConfig !== undefined) {
+        values.push(JSON.stringify(patch.avatarConfig));
+        sets.push(`avatar_config = $${values.length}::jsonb`);
+      }
+      const sql = sets.length === 0
+        ? `select id, email, password_hash, display_name, account_id, owner_id, avatar_config from app_users where id = $1`
+        : `update app_users set ${sets.join(', ')} where id = $1
+           returning id, email, password_hash, display_name, account_id, owner_id, avatar_config`;
+      const res = await c.query(sql, values);
+      return res.rows[0] ? this.row(res.rows[0] as Record<string, unknown>) : null;
+    });
   }
 
   async getMfaState(userId: string): Promise<MfaState> {

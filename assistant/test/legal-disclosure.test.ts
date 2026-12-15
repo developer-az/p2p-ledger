@@ -59,7 +59,7 @@ describe('legal pages', () => {
   });
 
   it('states the account, advice and bank limits on the terms page', () => {
-    for (const text of ['Not financial advice', 'Settle is not a bank', 'at least 18', 'United States', 'Settings']) {
+    for (const text of ['Not financial advice', 'P2P Ledger is not a bank', 'at least 18', 'United States', 'Settings']) {
       expect(terms).toContain(text);
     }
   });

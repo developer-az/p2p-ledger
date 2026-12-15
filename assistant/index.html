@@ -3,111 +3,317 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Settle · transaction intelligence you run yourself</title>
-    <meta name="description" content="Self-hosted transaction intelligence on a double-entry ledger. Sample data available; no bank login." />
-    <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)" />
-    <meta name="application-name" content="Settle" />
+    <title>P2P Ledger · a fair record of shared money</title>
+    <meta name="description" content="A fair record of shared money. Log spending on a double-entry ledger you run yourself. Sample data is included; no bank login." />
+    <meta name="theme-color" content="#f2efe7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
+    <meta name="application-name" content="P2P Ledger" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://ledger.anthony-zhou.com/" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Settle" />
-    <meta property="og:title" content="Settle · transaction intelligence you run yourself" />
-    <meta property="og:description" content="Self-hosted transaction intelligence on a double-entry ledger. Sample data available; no bank login." />
+    <meta property="og:site_name" content="P2P Ledger" />
+    <meta property="og:title" content="P2P Ledger · a fair record of shared money" />
+    <meta property="og:description" content="A fair record of shared money. Log spending on a double-entry ledger you run yourself. Sample data is included; no bank login." />
     <meta property="og:url" content="https://ledger.anthony-zhou.com/" />
     <meta property="og:image" content="https://ledger.anthony-zhou.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Settle: transaction intelligence you run yourself." />
+    <meta property="og:image:alt" content="P2P Ledger: a fair record of shared money." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Settle · transaction intelligence you run yourself" />
-    <meta name="twitter:description" content="Self-hosted transaction intelligence on a double-entry ledger. Sample data available; no bank login." />
+    <meta name="twitter:title" content="P2P Ledger · a fair record of shared money" />
+    <meta name="twitter:description" content="A fair record of shared money. Log spending on a double-entry ledger you run yourself. Sample data is included; no bank login." />
     <meta name="twitter:image" content="https://ledger.anthony-zhou.com/og-image.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <script src="/theme-init.js"></script>
     <style>
+      /* Boot veil: pure CSS, no script (CSP). The ground matches .app-preloader
+         in styles/boot.css so the React splash continues it. */
       #boot-veil {
-        --bv-accent: #2d4fc4;
+        --bv-bg: #fafaf9;
+        --bv-ink: #17181a;
+        --bv-gold: #a8874a;
+        --bv-gold-hi: #d9bf86;
+        --bv-gold-lo: #6e5628;
+        --bv-body-hi: #2c2e36;
+        --bv-g1: rgb(168 135 74 / 24%);
+        --bv-g2: rgb(45 79 196 / 8%);
+        --bv-floor: rgb(23 24 26 / 30%);
+        --bv-e: cubic-bezier(0.16, 1, 0.3, 1);
         position: fixed;
         inset: 0;
         z-index: 999;
         display: grid;
         place-content: center;
         justify-items: center;
-        gap: 20px;
+        gap: 14px;
+        overflow: hidden;
         pointer-events: none;
-        background: #fafaf9;
-        color: #17181a;
+        background:
+          radial-gradient(70% 55% at 85% -8%, var(--bv-g1) 0%, transparent 70%),
+          radial-gradient(60% 50% at 0% 108%, var(--bv-g2) 0%, transparent 72%),
+          var(--bv-bg);
+        color: var(--bv-ink);
         font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
       }
-      #boot-veil .boot-veil-dial {
-        width: 56px;
-        height: 56px;
-        animation: boot-veil-breathe 4s ease-in-out infinite;
-      }
-      #boot-veil .boot-veil-ring {
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 1.5;
-        opacity: 0.35;
-      }
-      #boot-veil .boot-veil-arc {
-        fill: none;
-        stroke: var(--bv-accent);
-        stroke-width: 2.5;
-        stroke-linecap: round;
-      }
-      #boot-veil .boot-veil-name {
-        font-size: 20px;
-        font-weight: 600;
-        letter-spacing: -0.01em;
-      }
-      #boot-veil .boot-veil-line {
-        width: 96px;
-        height: 2px;
-        border-radius: 2px;
-        background: currentColor;
-        opacity: 0.25;
-        overflow: hidden;
-      }
-      #boot-veil .boot-veil-line::after {
-        content: "";
-        display: block;
-        width: 40%;
-        height: 100%;
-        background: var(--bv-accent);
-        animation: boot-veil-sweep 4s ease-in-out infinite;
-      }
-      @keyframes boot-veil-breathe {
-        0%, 100% { opacity: 0.55; transform: scale(1); }
-        50% { opacity: 1; transform: scale(1.04); }
-      }
-      @keyframes boot-veil-sweep {
-        0% { transform: translateX(-100%); }
-        100% { transform: translateX(250%); }
-      }
       :root[data-theme="dark"] #boot-veil {
-        --bv-accent: #8aa2ff;
-        background: #0f1012;
-        color: #ececea;
+        --bv-bg: #0f1012;
+        --bv-ink: #ececea;
+        --bv-gold: #c8a96a;
+        --bv-gold-hi: #f0dcae;
+        --bv-gold-lo: #8a6e38;
+        --bv-body-hi: #2a2c34;
+        --bv-g1: rgb(200 169 106 / 26%);
+        --bv-g2: rgb(138 162 255 / 10%);
+        --bv-floor: rgb(200 169 106 / 42%);
       }
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme="light"]) #boot-veil {
-          --bv-accent: #8aa2ff;
-          background: #0f1012;
-          color: #ececea;
+          --bv-bg: #0f1012;
+          --bv-ink: #ececea;
+          --bv-gold: #c8a96a;
+          --bv-gold-hi: #f0dcae;
+          --bv-gold-lo: #8a6e38;
+          --bv-body-hi: #2a2c34;
+          --bv-g1: rgb(200 169 106 / 26%);
+          --bv-g2: rgb(138 162 255 / 10%);
+          --bv-floor: rgb(200 169 106 / 42%);
         }
       }
-      @media (prefers-reduced-motion: reduce) {
-        #boot-veil .boot-veil-dial,
-        #boot-veil .boot-veil-line::after {
-          animation: none;
+      /* Palette metal for the veil: only the three metal stops and the glow change. */
+      :root[data-palette="acid"] #boot-veil { --bv-gold: #c8ff3d; --bv-gold-hi: #e9ff9a; --bv-gold-lo: #6c9400; --bv-g1: rgb(200 255 61 / 18%); --bv-floor: rgb(200 255 61 / 34%); }
+      :root[data-palette="blood"] #boot-veil { --bv-gold: #ff5a54; --bv-gold-hi: #ff9e98; --bv-gold-lo: #9c1c1f; --bv-g1: rgb(255 90 84 / 20%); --bv-floor: rgb(255 90 84 / 34%); }
+      :root[data-palette="bullion"] #boot-veil { --bv-gold: #c8a96a; --bv-gold-hi: #f0dcae; --bv-gold-lo: #8a6e38; --bv-g1: rgb(200 169 106 / 26%); --bv-floor: rgb(200 169 106 / 42%); }
+      #boot-veil .bv-glow {        position: absolute;
+        inset: 0;
+        width: min(640px, 96vw);
+        height: min(640px, 96vw);
+        margin: auto;
+        border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--bv-gold) 20%, transparent) 0%, transparent 66%);
+        animation: bv-breathe 6s ease-in-out infinite;
+      }
+      #boot-veil .bv-stage {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 176px;
+        height: 164px;
+        color: var(--bv-gold);
+      }
+      #boot-veil .bv-stage > * {
+        grid-area: 1 / 1;
+      }
+      #boot-veil .bv-dial {
+        width: 128px;
+        height: 128px;
+        opacity: 0.3;
+        animation: bv-dial-in 900ms var(--bv-e) both, bv-turn 64s linear 900ms infinite;
+      }
+      #boot-veil .bv-dial path,
+      #boot-veil .bv-dial circle {
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+      }
+      #boot-veil .bv-dial .bv-boss {
+        fill: currentColor;
+        stroke: none;
+      }
+      #boot-veil .bv-rings {
+        position: relative;
+        width: 92px;
+        height: 92px;
+      }
+      #boot-veil .bv-rings i {
+        position: absolute;
+        inset: 0;
+        border: 1px solid color-mix(in srgb, var(--bv-gold) 55%, transparent);
+        border-radius: 50%;
+        opacity: 0;
+        animation: bv-ripple 3.6s cubic-bezier(0.23, 1, 0.32, 1) 1s infinite;
+      }
+      #boot-veil .bv-rings i:nth-child(2) { animation-delay: 2.2s; }
+      #boot-veil .bv-rings i:nth-child(3) { animation-delay: 3.4s; }
+      #boot-veil .bv-creature {
+        position: relative;
+        z-index: 1;
+        margin-top: 4px;
+        animation: bv-form 1000ms var(--bv-e) 100ms both, bv-bob 5.2s ease-in-out 1.1s infinite;
+      }
+      #boot-veil .bv-floor {
+        position: absolute;
+        left: 50%;
+        bottom: -22px;
+        width: 70px;
+        height: 12px;
+        margin-left: -35px;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, var(--bv-floor), transparent);
+      }
+      #boot-veil .bv-blob {
+        position: relative;
+        width: 100px;
+        height: 91px;
+        border: 2px solid transparent;
+        border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%;
+        background:
+          radial-gradient(circle at 34% 24%, var(--bv-body-hi) 0%, #0b0c0f 56%, #050608 100%) padding-box,
+          linear-gradient(145deg, var(--bv-gold-hi), var(--bv-gold) 42%, var(--bv-gold-lo) 76%, var(--bv-gold)) border-box;
+        box-shadow:
+          inset -6px -8px 14px -4px color-mix(in srgb, var(--bv-gold-hi) 38%, transparent),
+          inset 3px 4px 8px rgb(255 255 255 / 9%),
+          0 0 0 5px color-mix(in srgb, var(--bv-gold) 11%, transparent);
+        animation: bv-morph 6.5s ease-in-out 1.1s infinite;
+      }
+      #boot-veil .bv-blob::before {
+        content: "";
+        position: absolute;
+        top: 9%;
+        left: 15%;
+        width: 40%;
+        height: 17%;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgb(255 250 238 / 62%), transparent);
+        transform: rotate(-24deg);
+      }
+      #boot-veil .bv-eye {
+        position: absolute;
+        top: 29%;
+        width: 24px;
+        height: 32px;
+        border-radius: 50%;
+        background: #fbf8f0;
+        animation: bv-eyes-in 460ms var(--bv-e) 700ms both, bv-blink 4.6s ease-in-out 1.4s infinite;
+      }
+      #boot-veil .bv-eye.l { left: 22%; }
+      #boot-veil .bv-eye.r { right: 22%; }
+      #boot-veil .bv-eye::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 12px;
+        height: 12px;
+        margin: -4px 0 0 -6px;
+        border-radius: 50%;
+        background: #0b0c0f;
+        box-shadow: inset 2px 2px 0 -0.4px rgb(255 255 255 / 85%);
+        animation: bv-look 7s ease-in-out 1.6s infinite;
+      }
+      #boot-veil .boot-veil-name {
+        margin-top: 12px;
+        font-family: "Archivo Black", "Archivo Black Fallback", Impact, "Arial Black", sans-serif;
+        font-size: 28px;
+        font-weight: 400;
+        letter-spacing: -0.025em;
+        line-height: 1.1;
+        animation: bv-rise 700ms var(--bv-e) 500ms both;
+      }
+      @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+        #boot-veil .boot-veil-name {
+          background: linear-gradient(100deg, var(--bv-ink) 38%, var(--bv-gold) 50%, var(--bv-ink) 62%) 100% 0 / 260% 100% no-repeat;
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          animation: bv-rise 700ms var(--bv-e) 500ms both, bv-sheen 4.2s ease-in-out 1.4s infinite;
         }
+      }
+      #boot-veil .boot-veil-line {
+        position: relative;
+        width: 132px;
+        height: 2px;
+        border-radius: 2px;
+        overflow: hidden;
+        background: color-mix(in srgb, var(--bv-ink) 12%, transparent);
+        animation: bv-rise 700ms var(--bv-e) 640ms both;
+      }
+      #boot-veil .boot-veil-line::after {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 38%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, transparent, var(--bv-gold-hi), transparent);
+        animation: bv-glint 2.2s ease-in-out 1s infinite;
+      }
+      @keyframes bv-breathe {
+        0%, 100% { opacity: 0.55; transform: scale(0.95); }
+        50% { opacity: 1; transform: scale(1.05); }
+      }
+      @keyframes bv-dial-in {
+        from { opacity: 0; transform: scale(0.8) rotate(-24deg); }
+        to { opacity: 0.3; transform: scale(1) rotate(0); }
+      }
+      @keyframes bv-turn {
+        to { transform: rotate(360deg); }
+      }
+      @keyframes bv-ripple {
+        0% { opacity: 0; transform: scale(0.7); }
+        14% { opacity: 0.55; }
+        100% { opacity: 0; transform: scale(1.8); }
+      }
+      @keyframes bv-form {
+        from { opacity: 0; transform: translateY(16px) scale(0.3); filter: blur(7px); }
+        60% { opacity: 1; transform: translateY(-3px) scale(1.06); filter: blur(0); }
+        to { opacity: 1; transform: none; filter: blur(0); }
+      }
+      @keyframes bv-bob {
+        0%, 100% { transform: translateY(0) scale(1, 1); }
+        50% { transform: translateY(-4px) scale(0.985, 1.02); }
+      }
+      @keyframes bv-morph {
+        0%, 100% { border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%; }
+        33% { border-radius: 54% 46% 44% 56% / 46% 54% 48% 52%; }
+        66% { border-radius: 50% 50% 58% 42% / 56% 44% 56% 44%; }
+      }
+      @keyframes bv-eyes-in {
+        from { opacity: 0; transform: scale(0.4); }
+        to { opacity: 1; transform: none; }
+      }
+      @keyframes bv-blink {
+        0%, 94%, 100% { transform: scaleY(1); }
+        97% { transform: scaleY(0.08); }
+      }
+      @keyframes bv-look {
+        0%, 100% { transform: translate(0, 0); }
+        30% { transform: translate(2.6px, -1.2px); }
+        65% { transform: translate(-2.4px, 1px); }
+      }
+      @keyframes bv-rise {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: none; }
+      }
+      @keyframes bv-sheen {
+        0% { background-position: 100% 0; }
+        55%, 100% { background-position: 0 0; }
+      }
+      @keyframes bv-glint {
+        from { transform: translateX(-110%); }
+        to { transform: translateX(290%); }
+      }
+      @media (max-width: 420px) {
+        #boot-veil .bv-stage { width: 150px; height: 140px; }
+        #boot-veil .bv-dial { width: 112px; height: 112px; }
+        #boot-veil .bv-blob { width: 90px; height: 82px; }
+      }
+      @media (max-height: 400px) {
+        #boot-veil { gap: 8px; }
+        #boot-veil .bv-stage { height: 128px; }
+        #boot-veil .boot-veil-name { margin-top: 2px; font-size: 24px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-veil *,
+        #boot-veil *::before,
+        #boot-veil *::after {
+          animation: none !important;
+        }
+        #boot-veil .bv-rings { display: none; }
+        #boot-veil .boot-veil-line::after { width: 100%; background: linear-gradient(90deg, transparent, var(--bv-gold), transparent); }
       }
       #no-js-message {
         position: fixed;
@@ -117,10 +323,10 @@
         transform: translateX(-50%);
         max-width: calc(100vw - 32px);
         padding: 10px 14px;
-        border: 1px solid #8b8b88;
+        border: 1px solid #d4d4cf;
         border-radius: 8px;
         background: #17181a;
-        color: #ececea;
+        color: #fafaf9;
         font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
         font-size: 14px;
         line-height: 1.4;
@@ -130,16 +336,27 @@
   </head>
   <body>
     <div id="boot-veil" aria-hidden="true">
-      <svg class="boot-veil-dial" viewBox="0 0 56 56" aria-hidden="true">
-        <circle class="boot-veil-ring" cx="28" cy="28" r="24" />
-        <circle class="boot-veil-ring" cx="28" cy="28" r="17" />
-        <circle class="boot-veil-arc" cx="28" cy="28" r="21" stroke-dasharray="26 106" transform="rotate(-90 28 28)" />
-      </svg>
-      <span class="boot-veil-name">Settle</span>
+      <div class="bv-glow"></div>
+      <div class="bv-stage">
+        <span class="bv-rings"><i></i><i></i><i></i></span>
+        <svg class="bv-dial" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="29" stroke-width="3.4" />
+          <path stroke-width="2.6" d="M 32.00 10.50 L 32.00 6.50 M 42.75 13.38 L 44.75 9.92 M 50.62 21.25 L 54.08 19.25 M 53.50 32.00 L 57.50 32.00 M 50.62 42.75 L 54.08 44.75 M 42.75 50.62 L 44.75 54.08 M 32.00 53.50 L 32.00 57.50 M 21.25 50.62 L 19.25 54.08 M 13.38 42.75 L 9.92 44.75 M 10.50 32.00 L 6.50 32.00 M 13.38 21.25 L 9.92 19.25 M 21.25 13.38 L 19.25 9.92" />
+          <g stroke-width="1.5">
+            <circle cx="32.00" cy="23.50" r="11" /><circle cx="36.25" cy="24.64" r="11" /><circle cx="39.36" cy="27.75" r="11" /><circle cx="40.50" cy="32.00" r="11" /><circle cx="39.36" cy="36.25" r="11" /><circle cx="36.25" cy="39.36" r="11" /><circle cx="32.00" cy="40.50" r="11" /><circle cx="27.75" cy="39.36" r="11" /><circle cx="24.64" cy="36.25" r="11" /><circle cx="23.50" cy="32.00" r="11" /><circle cx="24.64" cy="27.75" r="11" /><circle cx="27.75" cy="24.64" r="11" />
+          </g>
+          <circle class="bv-boss" cx="32" cy="32" r="3.4" />
+        </svg>
+        <div class="bv-creature">
+          <div class="bv-blob"><i class="bv-eye l"></i><i class="bv-eye r"></i></div>
+          <span class="bv-floor"></span>
+        </div>
+      </div>
+      <span class="boot-veil-name">P2P Ledger</span>
       <span class="boot-veil-line"></span>
     </div>
     <noscript>
-      <div id="no-js-message">Settle needs JavaScript to load. Enable it and reload.</div>
+      <div id="no-js-message">P2P Ledger needs JavaScript to load. Enable it and reload.</div>
     </noscript>
     <div id="root"></div>
     <script type="module" src="/src/web/main.tsx"></script>

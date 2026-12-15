@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import type { FinancialContextStore } from './financial-context.js';
+import type { SavingsGoalStore } from './goals.js';
 import type { LedgerReader, Transfer } from './ledger.js';
 import { formatMoney } from './money.js';
 import { listPeerRefs, peerLedgerView } from './peer-ledger.js';
@@ -92,6 +94,18 @@ const defs = {
       'friendPaymentsBalance as spendable cash.',
     schema: z.object({}).strict(),
   },
+  get_financial_context: {
+    description:
+      'Read payday, fixed bills, habit mode, comfort, focus, and weekly category caps. ' +
+      'Amounts are already computed. The P2P balance is not spendable cash.',
+    schema: z.object({}).strict(),
+  },
+  get_savings_goals: {
+    description:
+      'List active savings goals with targets, amounts saved, and monthly contributions. ' +
+      'Amounts are already computed. The P2P balance is not spendable cash.',
+    schema: z.object({}).strict(),
+  },
 } as const;
 
 export type ToolName = keyof typeof defs;
@@ -103,10 +117,52 @@ export interface ToolSpec {
   parameters: Record<string, unknown>;
 }
 
-export const TOOL_SPECS: ToolSpec[] = (Object.keys(defs) as ToolName[]).map((name) => {
-  const { $schema: _ignored, ...parameters } = z.toJSONSchema(defs[name].schema, { io: 'input' }) as Record<string, unknown>;
-  return { name, description: defs[name].description, parameters };
-});
+const TOOL_SCHEMA_DROP = new Set([
+  '$schema', '$id', '$defs', '$ref', '$comment',
+  'additionalProperties', 'unevaluatedProperties',
+  'default', 'format', 'pattern',
+  'exclusiveMinimum', 'exclusiveMaximum',
+  'propertyNames', 'definitions',
+]);
+
+/**
+ * Zod v4 JSON Schema includes keywords Gemini and OpenRouter tool parsers reject
+ * with 400. Keep the fields those parsers accept.
+ */
+export function sanitizeToolSchema(schema: unknown): Record<string, unknown> {
+  if (schema === null || typeof schema !== 'object' || Array.isArray(schema)) return {};
+  const source = schema as Record<string, unknown>;
+  const clean: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(source)) {
+    if (TOOL_SCHEMA_DROP.has(key)) continue;
+    if (key === 'properties' && value !== null && typeof value === 'object' && !Array.isArray(value)) {
+      const props: Record<string, unknown> = {};
+      for (const [name, prop] of Object.entries(value as Record<string, unknown>)) {
+        props[name] = sanitizeToolSchema(prop);
+      }
+      clean.properties = props;
+      continue;
+    }
+    if (key === 'items' && value !== null && typeof value === 'object') {
+      clean.items = Array.isArray(value) ? value.map((item) => sanitizeToolSchema(item)) : sanitizeToolSchema(value);
+      continue;
+    }
+    if (Array.isArray(value)) {
+      clean[key] = value.map((item) => (
+        item !== null && typeof item === 'object' && !Array.isArray(item) ? sanitizeToolSchema(item) : item
+      ));
+      continue;
+    }
+    clean[key] = value;
+  }
+  return clean;
+}
+
+export const TOOL_SPECS: ToolSpec[] = (Object.keys(defs) as ToolName[]).map((name) => ({
+  name,
+  description: defs[name].description,
+  parameters: sanitizeToolSchema(z.toJSONSchema(defs[name].schema, { io: 'input' })),
+}));
 
 export interface ToolContext {
   ledger: LedgerReader;
@@ -114,6 +170,8 @@ export interface ToolContext {
   accountId: string;
   now: () => Date;
   finance?: () => Promise<WeeklyFinance>;
+  financialContext?: FinancialContextStore;
+  goals?: SavingsGoalStore;
 }
 
 export interface WeeklyFinance {
@@ -263,6 +321,48 @@ export async function executeTool(ctx: ToolContext, name: string, rawArgs: unkno
         cashKnown,
         /** P2P ledger balance — money to settle with friends, not spending cash. */
         friendPaymentsBalance: formatMoney(account.balanceMinor, account.currency),
+      };
+    }
+    case 'get_financial_context': {
+      if (!ctx.financialContext) return { error: 'Financial context is not available' };
+      const account = await ctx.ledger.getAccount(ctx.accountId);
+      const currency = account?.currency ?? 'USD';
+      const context = await ctx.financialContext.get(ctx.accountId, ctx.now());
+      const categoryCaps: Record<string, string> = {};
+      for (const [category, minor] of Object.entries(context.categoryCaps)) {
+        if (typeof minor === 'number') categoryCaps[category] = formatMoney(minor, currency);
+      }
+      return {
+        payCadence: context.payCadence,
+        nextPayday: context.nextPayday,
+        monthlyFixedBills: formatMoney(context.monthlyFixedBillsMinor, currency),
+        emergencyTargetMonths: context.emergencyTargetMonths,
+        habitStrictness: context.habitStrictness,
+        financeComfort: context.financeComfort,
+        primaryFocus: context.primaryFocus,
+        categoryCaps,
+        amountsAlreadyComputed: true,
+        p2pBalanceIsSpendableCash: false,
+      };
+    }
+    case 'get_savings_goals': {
+      if (!ctx.goals) return { error: 'Savings goals are not available' };
+      const account = await ctx.ledger.getAccount(ctx.accountId);
+      const currency = account?.currency ?? 'USD';
+      const goals = await ctx.goals.list(ctx.accountId);
+      return {
+        goals: goals.map((goal) => ({
+          id: goal.id,
+          title: goal.title,
+          category: goal.category,
+          target: formatMoney(goal.targetMinor, currency),
+          saved: formatMoney(goal.savedMinor, currency),
+          monthlyContribution: formatMoney(goal.monthlyContributionMinor, currency),
+          targetDate: goal.targetDate,
+          priority: goal.priority,
+        })),
+        amountsAlreadyComputed: true,
+        p2pBalanceIsSpendableCash: false,
       };
     }
   }

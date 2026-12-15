@@ -473,3 +473,10 @@ with colour literals), `base.css` (shared primitives), `components.css`
 `signin`, `footer`). The legacy `app.css` and its token aliases were removed in
 M7b. Layout that depends on available width uses container queries on `.v-view`,
 not viewport breakpoints, because the sidebar changes the content width.
+
+## Ink & Chrome (Round 4A, supersedes the Ink & Bullion colour and display-type notes above)
+
+- Display type is Archivo Black 400 (`--font-display`); Pirata One 400 (`--font-goth`) is the blackletter accent (landing wordmark, one hero/closing word, the name in the Overview greeting). IBM Plex Sans and Mono are unchanged. Instrument Serif was removed in Round 4B (landing rebuild): no stylesheet references `--font-serif-legacy`, and its woff2 files and licence entry are gone. The landing page uses the same Ink & Chrome type pair and palette tokens as the app.
+- Base colours: light bone `#f2efe7` / `#faf8f2` with ink `#0a0a0b`; dark `#0a0a0b` / `#111113` with ink `#f0ede6`.
+- Appearance prefs (localStorage, applied before paint by `public/theme-init.js`): `settle-palette` chrome (default) | acid | blood | bullion; `settle-shape` sharp | soft (default) | round; `settle-surface` matte (default) | glass | outline. Palettes override the metal tokens (`--brand-gold`, `--gold-hi`, `--gold-lo`, `--metal-*`, `--hi-rgb`, `--mid-rgb`, `--warm-rgb`, `--accent*`); the old gold token names are kept and follow the active palette. Shape is the `--shape-k` radius multiplier (0.2 / 1 / 1.7). Surface rewrites the glass variables.
+- Do not hard-code gold hex or rgb in component CSS; use the palette tokens.

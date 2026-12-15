@@ -10,6 +10,8 @@ import { createAlertDismissalStore } from './alert-store.js';
 import { createPaymentRequestStore } from './payment-requests.js';
 import { createSubscriptionTrackerStore } from './subscription-tracker.js';
 import { createAuthStore } from './auth.js';
+import { createFinancialContextStore } from './financial-context.js';
+import { createSavingsGoalStore } from './goals.js';
 import { createRateLimitStore } from './rate-limit-store.js';
 import { JavaWorkflows, RoutedSpendLogStore } from './java-workflows.js';
 
@@ -53,5 +55,7 @@ export function createAssistantApi() {
     dataKeys,
     auth: createAuthStore(),
     rateLimitStore: createRateLimitStore(),
+    financialContext: createFinancialContextStore(),
+    savingsGoals: createSavingsGoalStore(process.env, dataKeys),
   });
 }

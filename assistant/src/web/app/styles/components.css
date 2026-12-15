@@ -249,10 +249,121 @@ body:has(.app), body:has(.app-preloader) {
   letter-spacing: 0;
 }
 
-.app .avatar-sm {
-  width: 24px;
-  height: 24px;
+.app .portrait {
+  --portrait-fill: var(--surface-3);
+  --portrait-mark: var(--ink);
+  --portrait-ring: var(--line-strong);
+  position: relative;
+  display: inline-grid;
+  justify-items: center;
+  align-items: start;
+  flex: none;
+  line-height: 0;
+}
+
+.app .portrait-palette-ink {
+  --portrait-fill: var(--surface-3);
+  --portrait-mark: var(--ink);
+  --portrait-ring: var(--ink);
+}
+
+.app .portrait-palette-gold {
+  --portrait-fill: color-mix(in srgb, var(--brand-gold) 18%, var(--surface));
+  --portrait-mark: var(--brand-gold);
+  --portrait-ring: var(--brand-gold);
+}
+
+.app .portrait-palette-cobalt {
+  --portrait-fill: var(--accent-soft);
+  --portrait-mark: var(--accent);
+  --portrait-ring: var(--accent);
+}
+
+.app .portrait-palette-emerald {
+  --portrait-fill: var(--pos-soft);
+  --portrait-mark: var(--pos);
+  --portrait-ring: var(--pos);
+}
+
+.app .portrait-palette-clay {
+  --portrait-fill: color-mix(in srgb, var(--cat-dining) 16%, var(--surface));
+  --portrait-mark: var(--cat-dining);
+  --portrait-ring: var(--cat-dining);
+}
+
+.app .portrait text {
+  font-family: var(--font-display), system-ui, sans-serif;
+}
+
+.app .portrait-badge {
+  margin-top: 2px;
+  max-width: 100%;
+  padding: 0 var(--s1);
+  border-radius: var(--r1);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
   font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.app .portrait-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--portrait-mark);
+  box-shadow: inset 0 0 0 3px var(--portrait-fill);
+}
+
+.app .setup-field {
+  display: block;
+  margin-top: var(--s3);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  font-weight: 500;
+}
+
+.app .setup-panel input:not([inputmode="decimal"]),
+.app .setup-panel select {
+  width: 100%;
+  min-height: 44px;
+  margin-top: var(--s1);
+  padding: 0 var(--s3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r2);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.app .setup-choice {
+  align-items: flex-start;
+  min-height: 44px;
+  padding: var(--s2);
+}
+
+.app .setup-choice strong {
+  display: block;
+  font-weight: 600;
+}
+
+.app .setup-choice .hint {
+  display: block;
+}
+
+.app .setup-actions-main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .portrait,
+  .app .studio-preview {
+    transition: none;
+  }
 }
 
 /* ---------- Sheet: a centred modal from 640px, a bottom sheet under it ---------- */
@@ -295,7 +406,7 @@ body:has(.app), body:has(.app-preloader) {
   overflow: auto;
   padding: var(--s6);
   border: 1px solid var(--line);
-  border-radius: var(--r4, 16px);
+  border-radius: var(--r4, calc(16px * var(--shape-k)));
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-lg);
@@ -364,7 +475,7 @@ body:has(.app), body:has(.app-preloader) {
     width: 100%;
     max-height: 92vh;
     padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom));
-    border-radius: var(--r4, 16px) var(--r4, 16px) 0 0;
+    border-radius: var(--r4, calc(16px * var(--shape-k))) var(--r4, calc(16px * var(--shape-k))) 0 0;
   }
 }
 
@@ -646,229 +757,6 @@ body:has(.app), body:has(.app-preloader) {
   }
 }
 
-/* ---------- Add sheet ---------- */
-
-.app .add-form {
-  display: grid;
-  gap: var(--s4);
-}
-
-.app .add-top {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-}
-
-.app .add-switch {
-  position: relative;
-  display: grid;
-  flex: 1;
-  grid-template-columns: 1fr 1fr;
-  padding: var(--s1);
-  border: 1px solid var(--line);
-  border-radius: var(--r2);
-  background: var(--surface-2);
-}
-
-/* The thumb used to slide; a sliding backdrop cannot be frosted, so the
-   checked button carries the tint and the thumb stays out of the paint. */
-.app .add-switch-thumb {
-  display: none;
-}
-
-.app .add-switch button {
-  position: relative;
-  z-index: 1;
-  padding: var(--s2);
-  border: 0;
-  border-radius: var(--r1);
-  background: none;
-  color: var(--muted);
-  font-size: var(--t-sm);
-  font-weight: 500;
-}
-
-.app .add-switch button[aria-checked="true"] {
-  --tint: var(--accent);
-  --tint-strength: var(--tint-state);
-  color: var(--ink);
-}
-
-.app .add-amount {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s1);
-  padding: var(--s4);
-  border: 1px solid var(--line);
-  border-radius: var(--r2);
-  background: var(--surface-2);
-  transition: border-color var(--dur) var(--ease);
-}
-
-.app .add-amount:focus-within {
-  border-color: var(--accent);
-}
-
-.app .add-amount span {
-  color: var(--muted);
-  font-family: var(--font);
-  font-size: var(--t-lg);
-}
-
-.app .add-form.is-got .add-amount span {
-  color: var(--pos);
-}
-
-.app .add-amount input {
-  width: 100%;
-  max-width: 8ch;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font-family: var(--font);
-  font-size: var(--t-xl);
-  letter-spacing: -0.02em;
-  line-height: 1;
-  text-align: center;
-}
-
-.app .add-amount input::placeholder {
-  color: var(--line-strong);
-}
-
-.app .add-prompt {
-  margin-top: calc(-1 * var(--s1));
-  color: var(--muted);
-  font-size: var(--t-sm);
-  text-align: center;
-}
-
-.app .add-again {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--s2);
-}
-
-.app .add-again-chip {
-  --tint: var(--ink);
-  --tint-strength: var(--tint-neutral);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s1);
-  padding: var(--s1) var(--s3);
-  border-radius: var(--r2);
-  color: var(--ink-2);
-  font-size: var(--t-sm);
-}
-
-.app .add-again-chip b {
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: var(--t-xs);
-  font-weight: 500;
-}
-
-.app .add-again-chip:hover:not(:disabled) {
-  background-color: color-mix(
-    in srgb,
-    var(--tint) calc(var(--tint-strength) + 8%),
-    var(--glass-under)
-  );
-  box-shadow: var(--glass-shadow-hover);
-  border-color: var(--ink);
-  color: var(--ink);
-}
-
-.app .add-tiles {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--s2);
-}
-
-.app .add-form.is-got .add-tiles {
-  grid-template-columns: repeat(5, 1fr);
-}
-
-.app .add-tile {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s1);
-  min-height: var(--row-h);
-  padding: var(--s2) var(--s1);
-  border: 1px solid var(--line);
-  border-radius: var(--r2);
-  background: var(--surface);
-  color: var(--ink-2);
-  font-size: var(--t-xs);
-  font-weight: 500;
-  text-align: center;
-  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
-}
-
-.app .add-tile-dot {
-  flex: 0 0 auto;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--cat);
-}
-
-.app .add-tile:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--cat) 55%, var(--line));
-  background: color-mix(in srgb, var(--cat) 7%, var(--surface));
-}
-
-.app .add-tile.is-pending {
-  border-color: var(--cat);
-  background: color-mix(in srgb, var(--cat) 12%, var(--surface));
-  color: var(--ink);
-}
-
-.app .add-tile[aria-busy="true"] {
-  opacity: 0.6;
-}
-
-.app .add-note-toggle {
-  justify-self: center;
-  padding: var(--s1) var(--s2);
-  border: 0;
-  border-radius: var(--r1);
-  background: none;
-  color: var(--muted);
-  font-size: var(--t-sm);
-}
-
-.app .add-note-toggle:hover {
-  color: var(--ink);
-}
-
-.app .add-foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--s3);
-  padding-top: var(--s2);
-  border-top: 1px solid var(--line);
-  color: var(--faint);
-  font-size: var(--t-xs);
-}
-
-@media (max-width: 560px) {
-  .app .add-tiles,
-  .app .add-form.is-got .add-tiles {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .app .add-tile {
-    padding: var(--s2) var(--s1);
-    font-size: var(--t-xs);
-  }
-}
-
 /* ---------- Activity sheet: receipt key/value blocks and ledger legs ---------- */
 
 .app .kv {
@@ -984,31 +872,9 @@ html.settle-smooth-scroll {
   pointer-events: none;
 }
 
-.app-preloader-inner {
-  display: grid;
-  justify-items: center;
-  gap: var(--s4);
-  width: 100%;
-  text-align: center;
-}
-
-.app-preloader-copy {
-  color: var(--ink);
-  font-family: var(--font);
-  font-size: var(--t-md);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.app-preloader-brand {
-  display: grid;
-  justify-items: center;
-  gap: var(--s2);
-}
-
 .app-preloader :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: 2px solid var(--focus-ring, var(--accent));
+  outline-offset: 3px;
 }
 
 .boot-steps-root {
@@ -1585,5 +1451,230 @@ html.settle-smooth-scroll {
   .app .skeleton,
   .boot-step-spinner {
     animation: none;
+  }
+}
+
+/* ---------- Ink & Chrome control polish ----------
+   One treatment for the shared controls across every view and sheet:
+   primary = polished metal in the palette (chrome by default) with a bright top
+   edge, a dark hardware edge and a soft glow, always black text; secondary =
+   gunmetal with a metal hairline; inputs and segmented chips get softer depth and
+   the focus ring. Heights stay the same so page layouts do not move. Scoped under
+   `.shell` where a view sheet defines the same class later in the cascade. */
+
+.app .btn.btn-primary,
+.app .w-btn.w-btn-ink {
+  border: 1px solid var(--metal-edge);
+  background-color: var(--metal-mid);
+  background-image: var(--metal-fill);
+  color: var(--on-metal);
+  font-weight: 600;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 30%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 70%),
+    inset 0 -1px 0 rgb(0 0 0 / 22%),
+    0 0 0 1px rgb(var(--warm-rgb) / 8%),
+    0 8px 20px -10px rgb(var(--mid-rgb) / 62%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition:
+    transform 160ms var(--spring, cubic-bezier(0.23, 1, 0.32, 1)),
+    box-shadow var(--dur) var(--ease),
+    background-color var(--dur) var(--ease),
+    filter var(--dur) var(--ease);
+}
+
+.app .btn.btn-primary:hover:not(:disabled),
+.app .w-btn.w-btn-ink:hover:not(:disabled) {
+  background-image: var(--metal-fill-hover);
+  color: var(--on-metal);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 85%),
+    inset 0 -1px 0 rgb(0 0 0 / 20%),
+    0 0 0 3px rgb(var(--mid-rgb) / 18%),
+    0 10px 24px -10px rgb(var(--mid-rgb) / 74%);
+  transform: translateY(-1px);
+}
+
+.app .btn.btn-primary:active:not(:disabled),
+.app .w-btn.w-btn-ink:active:not(:disabled) {
+  background-image: var(--metal-fill-active);
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / 30%),
+    inset 0 1px 0 rgb(255 255 255 / 30%),
+    0 3px 10px -6px rgb(var(--mid-rgb) / 50%);
+  transform: translateY(0) scale(0.965);
+}
+
+.app .btn.btn-primary:focus-visible,
+.app .w-btn.w-btn-ink:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--accent));
+  outline-offset: 2px;
+}
+
+.app .btn.btn-primary:disabled,
+.app .w-btn.w-btn-ink:disabled {
+  border-color: var(--line);
+  background-color: var(--surface-3);
+  background-image: none;
+  color: var(--muted);
+  box-shadow: none;
+  text-shadow: none;
+  transform: none;
+  opacity: 1;
+}
+
+/* Secondary: gunmetal with a metal hairline. */
+.app .btn:not(.btn-primary):not(.btn-quiet):not(.btn-danger),
+.app .shell .v-btn:not(.v-btn-primary),
+.app .w-btn:not(.w-btn-ink) {
+  --tint: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--gold-hi) 38%, #3d3f46);
+  background-color: #15161a;
+  background-image: linear-gradient(180deg, #2a2c33 0%, #16171b 56%, #0c0d0f 100%);
+  color: #f0ede6;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 14%),
+    inset 0 -1px 0 rgb(0 0 0 / 50%),
+    0 4px 12px -6px rgb(0 0 0 / 45%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition:
+    transform 160ms var(--spring, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.app .btn:not(.btn-primary):not(.btn-quiet):not(.btn-danger):hover:not(:disabled),
+.app .shell .v-btn:not(.v-btn-primary):hover:not(:disabled),
+.app .w-btn:not(.w-btn-ink):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--gold-hi) 70%, #3d3f46);
+  background-color: #1b1c21;
+  background-image: linear-gradient(180deg, #33353d 0%, #191a1f 58%, #0e0f12 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 22%),
+    0 0 0 3px rgb(var(--mid-rgb) / 14%),
+    0 8px 18px -10px rgb(0 0 0 / 55%);
+  transform: translateY(-1px);
+}
+
+.app .btn:not(.btn-primary):not(.btn-quiet):not(.btn-danger):active:not(:disabled),
+.app .shell .v-btn:not(.v-btn-primary):active:not(:disabled),
+.app .w-btn:not(.w-btn-ink):active:not(:disabled) {
+  transform: translateY(0) scale(0.965);
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / 55%),
+    inset 0 1px 0 rgb(255 255 255 / 10%);
+}
+
+.app .btn:not(.btn-primary):not(.btn-quiet):not(.btn-danger):disabled,
+.app .shell .v-btn:not(.v-btn-primary):disabled,
+.app .w-btn:not(.w-btn-ink):disabled {
+  border-color: var(--line);
+  background-color: var(--surface-3);
+  background-image: none;
+  color: var(--muted);
+  box-shadow: none;
+  transform: none;
+}
+/* Inputs and selects: softer inset depth and a premium focus halo. */
+.app .input,
+.app form :where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="submit"]):not([type="button"]),
+  textarea,
+  select
+) {
+  border-color: var(--line-strong);
+  background: linear-gradient(180deg, var(--depth-0, var(--surface)) 0%, var(--surface) 100%);
+  box-shadow:
+    inset 0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent),
+    0 1px 0 var(--specular-soft, transparent);
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+
+.app .input:hover:not(:disabled),
+.app form :where(input, textarea, select):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--brand-gold) 36%, var(--line-strong));
+}
+
+.app .input:focus-visible,
+.app form :where(input, textarea, select):focus-visible {
+  outline: 2px solid var(--focus-ring, var(--accent));
+  outline-offset: 1px;
+  border-color: var(--focus-ring, var(--accent));
+  box-shadow:
+    0 0 0 4px var(--focus-halo, transparent),
+    inset 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+/* Segmented controls: a recessed well with a lifted active chip. */
+.app .shell .v-seg {
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, var(--depth-0, var(--surface-2)), var(--surface-2));
+  box-shadow:
+    inset 0 1px 3px color-mix(in srgb, var(--ink) 10%, transparent),
+    0 1px 0 var(--specular-soft, transparent);
+}
+
+.app .shell .v-seg button {
+  border-radius: var(--r2);
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.app .shell .v-seg button[aria-pressed="true"] {
+  border: 1px solid color-mix(in srgb, var(--brand-gold) 44%, var(--line));
+  background-color: color-mix(in srgb, var(--accent) calc(var(--tint-state) + 4%), var(--surface));
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow:
+    inset 0 1px 0 var(--specular-soft, transparent),
+    0 1px 3px -1px color-mix(in srgb, var(--ink) 24%, transparent);
+}
+
+.app .shell .v-seg button:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--accent));
+  outline-offset: 1px;
+}
+
+/* Settings tabs pick up the same gold hairline on the current tab. */
+.app .shell .set-tab {
+  border: 1px solid transparent;
+  border-radius: var(--r2);
+}
+
+.app .shell .set-tab[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--brand-gold) 44%, transparent);
+  box-shadow: inset 0 1px 0 var(--specular-soft, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .btn.btn-primary,
+  .app .w-btn.w-btn-ink,
+  .app .btn:not(.btn-primary):not(.btn-quiet):not(.btn-danger),
+  .app .shell .v-btn:not(.v-btn-primary),
+  .app .w-btn:not(.w-btn-ink) {
+    transition: none;
+  }
+
+  .app .btn.btn-primary:hover:not(:disabled),
+  .app .btn.btn-primary:active:not(:disabled),
+  .app .w-btn.w-btn-ink:hover:not(:disabled),
+  .app .w-btn.w-btn-ink:active:not(:disabled),
+  .app .btn:not(.btn-primary):not(.btn-quiet):not(.btn-danger):hover:not(:disabled),
+  .app .btn:not(.btn-primary):not(.btn-quiet):not(.btn-danger):active:not(:disabled),
+  .app .shell .v-btn:not(.v-btn-primary):hover:not(:disabled),
+  .app .shell .v-btn:not(.v-btn-primary):active:not(:disabled),
+  .app .w-btn:not(.w-btn-ink):hover:not(:disabled),
+  .app .w-btn:not(.w-btn-ink):active:not(:disabled) {
+    transform: none;
   }
 }

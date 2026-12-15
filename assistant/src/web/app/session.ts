@@ -1,4 +1,5 @@
 import type { AccountRef } from '../api.js';
+import { parseAvatarConfig, type AvatarConfig } from './avatar-config.js';
 import { PRACTICE_ANTHONY_ID, PRACTICE_JORDAN_ID, PRACTICE_SAM_ID } from '../practice-fixture.js';
 
 const KEY = 'settle:session';
@@ -9,6 +10,7 @@ const PRACTICE_IDS = new Set([PRACTICE_ANTHONY_ID, PRACTICE_SAM_ID, PRACTICE_JOR
 export interface SessionUser {
   email: string;
   displayName: string;
+  avatarConfig?: AvatarConfig;
 }
 
 export interface Session {
@@ -25,6 +27,12 @@ function validUser(x: unknown): x is SessionUser {
   return !!x && typeof x === 'object'
     && typeof (x as SessionUser).email === 'string'
     && typeof (x as SessionUser).displayName === 'string';
+}
+
+function withAvatar(user: SessionUser): SessionUser {
+  const avatarConfig = parseAvatarConfig(user.avatarConfig);
+  if (!avatarConfig) return { email: user.email, displayName: user.displayName };
+  return { email: user.email, displayName: user.displayName, avatarConfig };
 }
 
 function validRef(x: unknown): x is AccountRef {
@@ -50,7 +58,7 @@ export function loadSession(): Session | null {
       return null;
     }
     const household = Array.isArray(parsed.household) ? parsed.household.filter(validRef) : [];
-    const user = validUser(parsed.user) ? parsed.user : undefined;
+    const user = validUser(parsed.user) ? withAvatar(parsed.user) : undefined;
     return { account: parsed.account, household, demo: parsed.demo === true, user };
   } catch {
     return null;

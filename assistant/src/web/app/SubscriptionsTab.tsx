@@ -156,7 +156,8 @@ export function SubscriptionsTab({
       <div className="v-view sub-view">
         <header className="sub-head">
           <div>
-            <h1 className="v-title">Subscriptions</h1>
+            <p className="ph-kicker">Recurring charges</p>
+            <h1 className="v-title"><em className="ph-accent">Subscriptions</em></h1>
             <p className="v-sub">Recurring charges found in what you log. No bank feed required.</p>
           </div>
         </header>
@@ -175,7 +176,8 @@ export function SubscriptionsTab({
     <div className="v-view sub-view">
       <header className="sub-head">
         <div>
-          <h1 className="v-title">Subscriptions</h1>
+          <p className="ph-kicker">Recurring charges</p>
+          <h1 className="v-title"><em className="ph-accent">Subscriptions</em></h1>
           <p className="v-sub">Recurring charges found in what you log. No bank feed required.</p>
         </div>
         <button type="button" className="btn btn-sm" onClick={() => onAsk('Which subscriptions should I cancel first?')}>

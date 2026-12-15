@@ -161,7 +161,7 @@ describe('account deletion removes imports', () => {
     const app = appWith(imports, auth);
     const upload = await app.request(`/api/accounts/${accountId}/imports`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', cookie, 'x-forwarded-for': '203.0.113.90' },
+      headers: { 'Content-Type': 'application/json', cookie, origin: 'http://localhost', 'x-forwarded-for': '203.0.113.90' },
       body: JSON.stringify({
         filename: 'statement.csv',
         content: 'Date,Description,Amount\n2026-07-15,BLUE BOTTLE COFFEE,-5.50\n',
@@ -177,13 +177,13 @@ describe('account deletion removes imports', () => {
 
     const stepUp = await app.request('/api/auth/step-up', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', cookie, 'x-forwarded-for': '203.0.113.91' },
+      headers: { 'Content-Type': 'application/json', cookie, origin: 'http://localhost', 'x-forwarded-for': '203.0.113.91' },
       body: JSON.stringify({ password }),
     });
     expect(stepUp.status).toBe(200);
     const deleted = await app.request('/api/account', {
       method: 'DELETE',
-      headers: { 'Content-Type': 'application/json', cookie, 'x-forwarded-for': '203.0.113.92' },
+      headers: { 'Content-Type': 'application/json', cookie, origin: 'http://localhost', 'x-forwarded-for': '203.0.113.92' },
       body: JSON.stringify({ confirm: 'DELETE' }),
     });
     expect(deleted.status).toBe(200);

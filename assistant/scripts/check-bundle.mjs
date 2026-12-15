@@ -7,7 +7,23 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const MAX_CHUNK_BYTES = 300 * 1024;
-const MAX_TOTAL_BYTES = 700 * 1024;
+// Raised from 700 to 780 kB for the visx quant charts: the shared Charts chunk (visx scale, shape
+// and curve over a prebundled d3) is ~45 kB raw and the Insights/Forecast views grew ~17 kB. It loads
+// only with those two lazy routes. Measured total after the change: 750.8 kB. Largest chunk budget is unchanged.
+// Raised again from 780 to 820 kB for phase 6: the OGL liquid-metal backdrop is its own lazy chunk
+// (hero-backdrop-gl, 47.9 kB raw; ogl's Renderer/Program/Mesh pull in their math and state classes) and
+// the landing page, now lazy as Welcome, carries Figure3D and the chart primitives. The landing route
+// loads index + Welcome + Charts; the OGL chunk only fetches after idle and only if WebGL exists.
+// Measured total after the change: 819.5 kB (was 751.0 kB). The largest-chunk budget is unchanged.
+// Raised a last time from 820 to 850 kB at the end of the Ink & Bullion redesign (3D figures, WebGL
+// backdrop and visx charts together) so the next small feature has real headroom (about 30 kB). All
+// of it is lazy route code except the shell; the largest-chunk budget (300 kB) is unchanged.
+// Raised from 850 to 980 kB for Round 3 (new transaction experience): measured total was 907.6 kB, i.e.
+// +60 kB over the 847.4 kB before it. That is the lazy merchant chunk (catalogue, search, 22 brand marks
+// and the logo tile, 42.5 kB raw), the new AddSheet chunk (17.6 kB), and the celebration scene (money bird,
+// coins) plus new CSS. The shell stays small: index went down from 273.8 to 268.7 kB because AddSheet and
+// the catalogue load on demand. The largest-chunk budget (300 kB) is unchanged.
+const MAX_TOTAL_BYTES = 980 * 1024;
 const ASSETS_DIR = path.resolve(fileURLToPath(new URL('../dist/assets', import.meta.url)));
 
 const kB = (bytes) => (bytes / 1024).toFixed(1);

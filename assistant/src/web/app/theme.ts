@@ -14,8 +14,8 @@ export const THEME_KEY = 'settle-theme';
 
 export type ThemeStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
-const LIGHT_COLOR = '#fafaf9';
-const DARK_COLOR = '#0f1012';
+const LIGHT_COLOR = '#f2efe7';
+const DARK_COLOR = '#0a0a0b';
 
 const PREFS: readonly ThemePref[] = ['system', 'light', 'dark'];
 

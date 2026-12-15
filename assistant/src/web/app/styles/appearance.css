@@ -1,0 +1,426 @@
+/* Settings > Appearance: tile pickers built on native radios, plus a live preview.
+   Tokens only, except the illustration swatches, which show fixed theme and palette
+   colours on purpose (a tile must look like the thing it picks, not the current look). */
+
+.app .ap-panel {
+  container: ap / inline-size;
+}
+
+.app .ap-layout {
+  display: grid;
+  gap: var(--s6);
+  min-width: 0;
+}
+
+.app .ap-controls {
+  display: grid;
+  gap: var(--s5);
+  min-width: 0;
+}
+
+.app .ap-group {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.app .ap-legend {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.app .ap-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.app .ap-grid {
+  display: grid;
+  gap: var(--s2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.app .ap-grid.ap-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.app .ap-grid.ap-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.app .ap-grid.ap-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+@container ap (min-width: 520px) {
+  .app .ap-grid.ap-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---------- Tile ---------- */
+
+.app .ap-tile {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--r3);
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.app .ap-tile:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-3);
+}
+
+.app .ap-tile:has(.ap-input:checked) {
+  border-color: var(--ink);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.app .ap-tile:has(.ap-input:focus-visible) {
+  outline: 2px solid var(--focus-ring, var(--accent));
+  outline-offset: 3px;
+}
+
+/* The native radio covers the tile, so a click anywhere selects it and arrow keys
+   move between tiles of the same group. It is invisible, not removed. */
+.app .ap-input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Selected mark: a small metal square with a check, top right. */
+.app .ap-tile::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  border-radius: calc(2px * var(--shape-k));
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M3.2 7.4l2.5 2.4 5-5.2' fill='none' stroke='%230a0a0b' stroke-width='1.8' stroke-linecap='square'/></svg>")
+      center / 100% 100% no-repeat,
+    var(--metal-fill);
+  box-shadow: 0 0 0 1px var(--metal-edge);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.app .ap-tile:has(.ap-input:checked)::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.app .ap-name {
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.app .ap-note {
+  color: var(--muted);
+  font-size: var(--t-xs);
+  line-height: 1.3;
+}
+
+.app .ap-art {
+  position: relative;
+  display: grid;
+  height: 52px;
+  overflow: hidden;
+  border-radius: var(--r2);
+  place-items: center;
+}
+
+.app .ap-art > i {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  font-style: normal;
+}
+
+/* ---------- Theme art ---------- */
+
+.app .ap-theme {
+  align-content: center;
+  gap: 5px;
+  padding: 0 10px;
+  border: 1px solid rgb(127 127 127 / 40%);
+  border-radius: inherit;
+}
+
+.app .ap-theme b {
+  display: block;
+  height: 5px;
+  border-radius: 1px;
+}
+
+.app .ap-theme b + b { width: 62%; }
+
+.app .ap-theme-light { background: #f2efe7; }
+.app .ap-theme-light b { background: #0a0a0b; }
+.app .ap-theme-dark { background: #0a0a0b; }
+.app .ap-theme-dark b { background: #f0ede6; }
+.app .ap-theme-system { background: linear-gradient(115deg, #f2efe7 0 50%, #0a0a0b 50% 100%); }
+.app .ap-theme-system b { background: #8d9097; }
+
+/* ---------- Palette art ---------- */
+
+.app .ap-swatch {
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgb(127 127 127 / 40%);
+  border-radius: inherit;
+  background: #0a0a0b;
+  --sw-hi: #f1f4f8;
+  --sw-mid: #b8bfca;
+  --sw-lo: #6c7480;
+  --sw-ac: #d4d9e1;
+}
+
+.app .ap-swatch-acid { --sw-hi: #e9ff9a; --sw-mid: #c8ff3d; --sw-lo: #6c9400; --sw-ac: #c8ff3d; }
+.app .ap-swatch-blood { --sw-hi: #ff9e98; --sw-mid: #ff5a54; --sw-lo: #9c1c1f; --sw-ac: #ff5a54; }
+.app .ap-swatch-bullion { --sw-hi: #f0dcae; --sw-mid: #c8a96a; --sw-lo: #8a6e38; --sw-ac: #d9bf86; }
+
+.app .ap-metal {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--sw-hi) 0%, var(--sw-mid) 46%, var(--sw-lo) 54%, var(--sw-mid) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%), 0 0 0 1px rgb(255 255 255 / 12%);
+}
+
+.app .ap-aa {
+  color: var(--sw-ac);
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* ---------- Shape art ---------- */
+
+.app .ap-shape {
+  align-content: center;
+  justify-items: start;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: inherit;
+  background: var(--bg);
+}
+
+.app .ap-shape b {
+  width: 58%;
+  height: 14px;
+  background: var(--ink);
+}
+
+.app .ap-shape em {
+  width: 100%;
+  height: 16px;
+  border: 1.5px solid var(--ink);
+}
+
+.app .ap-shape-sharp b { border-radius: 1px; }
+.app .ap-shape-sharp em { border-radius: 1px; }
+.app .ap-shape-soft b { border-radius: 5px; }
+.app .ap-shape-soft em { border-radius: 7px; }
+.app .ap-shape-round b { border-radius: 999px; }
+.app .ap-shape-round em { border-radius: 12px; }
+
+/* ---------- Surface art ---------- */
+
+.app .ap-surface {
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: inherit;
+  background: repeating-linear-gradient(135deg, var(--surface-3) 0 6px, var(--bg) 6px 12px);
+}
+
+.app .ap-surface b {
+  width: 40%;
+  height: 30px;
+  border-radius: var(--r1);
+}
+
+.app .ap-surface-matte b {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.app .ap-surface-glass b {
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  background: color-mix(in srgb, var(--surface) 38%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
+}
+
+.app .ap-surface-outline b {
+  border: 1.5px solid var(--ink);
+  background: var(--bg);
+}
+
+/* ---------- Density art ---------- */
+
+.app .ap-density {
+  align-content: center;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: inherit;
+  background: var(--bg);
+}
+
+.app .ap-density b {
+  display: block;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--ink);
+  opacity: 0.8;
+}
+
+.app .ap-density b:nth-child(even) { width: 70%; opacity: 0.45; }
+.app .ap-density-comfortable { gap: 7px; }
+.app .ap-density-compact { gap: 3px; }
+
+/* ---------- Preview ---------- */
+
+.app .ap-side {
+  display: grid;
+  align-content: start;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.app .ap-preview {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: var(--s4);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r4);
+  background-color: var(--glass-bg);
+  background-image:
+    var(--glass-sheen),
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 7%, transparent) 0 8px, transparent 8px 16px);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+
+.app .ap-pv-tag {
+  justify-self: start;
+  padding: 2px 8px 1px;
+  border-radius: calc(2px * var(--shape-k));
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(-1.2deg);
+}
+
+.app .ap-pv-figure {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--t-figure);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.app .ap-pv-sub {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+}
+
+.app .ap-pv-bar {
+  display: block;
+  height: 8px;
+  margin: 4px 0;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.app .ap-pv-bar i {
+  display: block;
+  width: 62%;
+  height: 100%;
+  background: var(--metal-fill);
+}
+
+.app .ap-pv-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.app .ap-pv-input {
+  display: block;
+  padding: 0 var(--s3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r2);
+  background: var(--depth-0);
+  color: var(--muted);
+  font-size: var(--t-sm);
+  line-height: 36px;
+}
+
+.app .ap-reset {
+  justify-self: start;
+}
+
+/* ---------- Wider panel: controls left, preview pinned right ---------- */
+
+@container ap (min-width: 760px) {
+  .app .ap-layout {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    align-items: start;
+  }
+
+  .app .ap-side {
+    position: sticky;
+    top: var(--s6);
+  }
+}
+
+@media (max-width: 639px) {
+  .app .ap-art { height: 44px; }
+  .app .ap-note { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .ap-tile,
+  .app .ap-tile::after {
+    transition: none;
+  }
+}

@@ -3,6 +3,7 @@ import { categoryLabel, categoryMeta, feedGlyph, incomeSourceLabel } from './cat
 import { groupByDay, money, monthDay, timeLabel } from './format.js';
 import type { FeedItem } from './feed.js';
 import { Icon } from './ui.js';
+import { useMerchantTile } from './merchants/use-merchant-tile.js';
 
 /** Inline tint for the glyph and tag: the material reads `--tint` / `--tint-strength`. */
 function tintStyle(color: string): CSSProperties {
@@ -29,16 +30,23 @@ export function FeedRow({ item, onOpen, showTime = false }: { item: FeedItem; on
   const glyph = feedGlyph(item.kind, item.category);
   const tag = tagFor(item);
   const fallback = item.title.trim().charAt(0).toUpperCase() || '·';
+  // A spend that names a known place ("Apple", "Starbucks") wears that place's logo. The catalogue
+  // loads on demand, so until it arrives (and for every other row) the category glyph stays.
+  const logo = useMerchantTile(item.kind === 'spend' || item.kind === 'imported' ? item.title : null, item.category);
   return (
     <li>
       <button type="button" className="v-row" onClick={() => onOpen(item)}>
-        <span
-          className="v-glyph glass-tint"
-          style={glyph ? tintStyle(glyph.color) : undefined}
-          aria-hidden="true"
-        >
-          {glyph ? <Icon name={glyph.icon} size={18} /> : fallback}
-        </span>
+        {logo ? (
+          <span className="v-glyph v-glyph-logo" aria-hidden="true">{logo}</span>
+        ) : (
+          <span
+            className="v-glyph glass-tint"
+            style={glyph ? tintStyle(glyph.color) : undefined}
+            aria-hidden="true"
+          >
+            {glyph ? <Icon name={glyph.icon} size={18} /> : fallback}
+          </span>
+        )}
         <span className="v-row-main">
           <span className="v-row-title">{item.title}</span>
           <span className="v-row-sub">

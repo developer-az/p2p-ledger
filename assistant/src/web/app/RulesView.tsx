@@ -261,7 +261,8 @@ export function RulesView({ accountId, onChanged }: { accountId: string; onChang
   return (
     <div className="v-view rules-view">
       <header className="v-head">
-        <h1 className="v-title">Rules</h1>
+        <p className="ph-kicker">Merchant cascade</p>
+        <h1 className="v-title"><em className="ph-accent">Rules</em></h1>
         <p className="v-sub">Clean the statement text, resolve the merchant, then apply one visible category source.</p>
       </header>
 

@@ -9,7 +9,8 @@
  * Sequences:
  * - `Mod+K` opens the palette on any platform (`Meta` on Mac, `Ctrl` elsewhere).
  * - `Escape` closes the topmost layer and always wins.
- * - Single keys: `?`, `N`, `[`, `/`.
+ * - Single keys: `?`, `N`, `[`, `/`. `[` toggles the mobile navigation drawer
+ *   only; on desktop there is no drawer and the matcher result is ignored.
  * - Two-key chords: `G` then `O` / `T` / `I` / `S` / `A`, within `chordMs`.
  *
  * Anything typed into a field (`INPUT`, `TEXTAREA`, `SELECT`, or a
@@ -46,7 +47,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: 'palette', keys: 'Mod+K', label: 'Open command palette', group: 'General' },
   { id: 'help', keys: '?', label: 'Show keyboard shortcuts', group: 'General' },
   { id: 'new', keys: 'N', label: 'New transaction', group: 'General' },
-  { id: 'sidebar', keys: '[', label: 'Collapse or expand sidebar', group: 'General' },
+  { id: 'sidebar', keys: '[', label: 'Toggle navigation drawer', group: 'General' },
   { id: 'search', keys: '/', label: 'Search transactions', group: 'General' },
   { id: 'escape', keys: 'Escape', label: 'Close dialog', group: 'General' },
   { id: 'go-overview', keys: 'G O', label: 'Go to Overview', group: 'Navigation' },

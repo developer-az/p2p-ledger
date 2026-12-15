@@ -1,53 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import './styles/views.css';
 import './styles/risk.css';
-import { api, type CashForecast, type ForecastPoint } from '../api.js';
-import { areaPath, linePath, niceMax, scaleX, scaleY } from './chart-geometry.js';
+import './charts/charts.css';
+import { api, type CashForecast } from '../api.js';
+import { asOfLabel, ChartFrame } from './charts/Charts.js';
+import { CashProjectionChart } from './charts/CashProjectionChart.js';
+import { signedLabel } from './charts/chart-math.js';
 import { money } from './format.js';
+import { IntelligenceNotes } from './IntelligenceNotes.js';
 import { ErrorNotice, Skeleton } from './ui.js';
 
 const HORIZONS = [30, 60, 90] as const;
-
-function Chart({ points, horizon, currency }: { points: ForecastPoint[]; horizon: number; currency: string }) {
-  const shown = points.filter((point) => point.day <= horizon);
-  const width = 720;
-  const height = 220;
-  const balances = shown.map((point) => point.balanceMinor);
-  const floor = Math.min(0, ...balances);
-  const ceiling = Math.max(0, ...balances);
-  const axisMax = niceMax(Math.max(1, ceiling - floor));
-  const shifted = balances.map((value) => value - floor);
-  const line = linePath(shifted, width, height, axisMax);
-  const area = areaPath(shifted, width, height, axisMax);
-  const zeroY = scaleY(0 - floor, axisMax, height);
-
-  return (
-    <div className="risk-chart">
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Cash projection for the next ${horizon} days`}>
-        <defs>
-          <linearGradient id="forecast-fill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.02" />
-          </linearGradient>
-        </defs>
-        <line className="risk-zero" x1="0" x2={width} y1={zeroY} y2={zeroY} />
-        <path d={area} fill="url(#forecast-fill)" />
-        <path d={line} className="risk-line" />
-        {HORIZONS.filter((day) => day <= horizon).map((day) => {
-          const point = shown.find((candidate) => candidate.day === day);
-          if (!point) return null;
-          const x = scaleX(shown.indexOf(point), shown.length, width);
-          const y = scaleY(point.balanceMinor - floor, axisMax, height);
-          return <circle key={day} className="risk-dot" cx={x} cy={y} r="3.5" />;
-        })}
-      </svg>
-      <div className="risk-chart-axis" aria-hidden="true">
-        <span>{money(floor, currency)}</span>
-        <span>{money(ceiling, currency)}</span>
-      </div>
-    </div>
-  );
-}
 
 export function ForecastView({ accountId }: { accountId: string }) {
   const [forecast, setForecast] = useState<CashForecast | null>(null);
@@ -74,14 +37,12 @@ export function ForecastView({ accountId }: { accountId: string }) {
       ?? null;
   }, [forecast, horizon]);
 
-  if (error) return <ErrorNotice message={error} onRetry={() => setAttempt((current) => current + 1)} />;
-  if (!forecast) return <Skeleton height={520} />;
-
   return (
     <div className="v-view risk-page">
       <header className="risk-head">
         <div className="v-head">
-          <h1 className="v-title">Forecast</h1>
+          <p className="ph-kicker">Outlook · 90 days</p>
+          <h1 className="v-title"><em className="ph-accent">Forecast</em></h1>
           <p className="v-sub">Cash out to 90 days, built from your logs and recurring charges.</p>
         </div>
         <div className="risk-seg" role="group" aria-label="Forecast horizon">
@@ -98,6 +59,10 @@ export function ForecastView({ accountId }: { accountId: string }) {
         </div>
       </header>
 
+      {error ? <ErrorNotice message={error} onRetry={() => setAttempt((current) => current + 1)} /> : null}
+      {!error && !forecast ? <Skeleton height={420} /> : null}
+      {forecast ? (
+      <>
       <section className="v-figs v-figs-4" aria-label="Forecast figures">
         <div className="v-fig glass">
           <p className="v-fig-label">Cash today</p>
@@ -113,21 +78,40 @@ export function ForecastView({ accountId }: { accountId: string }) {
         ))}
       </section>
 
-      <section className="risk-panel glass" aria-labelledby="forecast-line-title">
-        <div className="risk-panel-head">
-          <div>
-            <p className="risk-kicker">{horizon}-day projection</p>
-            <h2 id="forecast-line-title">Cash line</h2>
-          </div>
+      <ChartFrame
+        className="cx-forecast"
+        eyebrow={`${horizon}-day cash projection`}
+        title="Cash line"
+        asOf={asOfLabel(forecast.generatedAt)}
+        headline={
+          selected ? (
+            <>
+              <span className={`fig-serif ${selected.balanceMinor < 0 ? 'risk-neg' : ''}`}>
+                {money(selected.balanceMinor, forecast.currency)}
+              </span>
+              <small>
+                in {selected.day} days · {signedLabel(selected.balanceMinor - forecast.startingBalanceMinor, money(Math.abs(selected.balanceMinor - forecast.startingBalanceMinor), forecast.currency))} vs today
+              </small>
+            </>
+          ) : null
+        }
+        actions={
           <p className={`risk-pill ${forecast.shortfall ? 'risk-pill-bad' : 'risk-pill-ok'}`}>
             Low point {money(forecast.lowestBalanceMinor, forecast.currency)}
           </p>
-        </div>
-        <Chart points={forecast.points} horizon={horizon} currency={forecast.currency} />
-        <p className="hint">
-          Lowest point {forecast.lowestDate}. {selected ? `Outflow by day ${selected.day}: ${money(selected.outflowMinor, forecast.currency)}; income: ${money(selected.incomeMinor, forecast.currency)}.` : ''}
-        </p>
-      </section>
+        }
+        footnote={
+          <>
+            One scenario, built from your logs and recurring charges. The ledger does not estimate a confidence range, so none is drawn.
+            {' '}Lowest point {forecast.lowestDate}.
+            {selected ? ` Outflow by day ${selected.day}: ${money(selected.outflowMinor, forecast.currency)}; income: ${money(selected.incomeMinor, forecast.currency)}.` : ''}
+          </>
+        }
+      >
+        <CashProjectionChart forecast={forecast} horizon={horizon} asOf={asOfLabel(forecast.generatedAt)} />
+      </ChartFrame>
+
+      <IntelligenceNotes accountId={accountId} currency={forecast.currency} variant="detail" />
 
       <div className="risk-grid">
         <section className="risk-panel glass" aria-labelledby="forecast-assumptions-title">
@@ -180,6 +164,8 @@ export function ForecastView({ accountId }: { accountId: string }) {
           )}
         </section>
       </div>
+      </>
+      ) : null}
     </div>
   );
 }

@@ -208,10 +208,10 @@ describe('applyTheme', () => {
 
     const lightMetas = [fakeMeta('(prefers-color-scheme: light)'), fakeMeta('(prefers-color-scheme: dark)')];
     applyTheme('light', fakeDoc(lightMetas));
-    expect(lightMetas.map((m) => m.content)).toEqual(['#fafaf9', '#fafaf9']);
+    expect(lightMetas.map((m) => m.content)).toEqual(['#f2efe7', '#f2efe7']);
 
     applyTheme('dark', fakeDoc(metas));
-    expect(metas.map((m) => m.content)).toEqual(['#0f1012', '#0f1012']);
+    expect(metas.map((m) => m.content)).toEqual(['#0a0a0b', '#0a0a0b']);
   });
 
   it('follows each meta media query for system', () => {
@@ -221,9 +221,9 @@ describe('applyTheme', () => {
 
     applyTheme('system', fakeDoc([light, dark, noMedia]));
 
-    expect(light.content).toBe('#fafaf9');
-    expect(dark.content).toBe('#0f1012');
-    expect(noMedia.content).toBe('#fafaf9');
+    expect(light.content).toBe('#f2efe7');
+    expect(dark.content).toBe('#0a0a0b');
+    expect(noMedia.content).toBe('#f2efe7');
   });
 });
 

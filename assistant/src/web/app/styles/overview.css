@@ -1,0 +1,1796 @@
+/* Overview revamp: wallet passes, what-if preview, week gauge, editorial activity cards.
+   Scoped under .ov; tokens with local pass materials for light and dark. */
+
+.app .ov {
+  --ov-pass-radius: 26px;
+  --ov-pass-shadow: 0 28px 54px -30px rgb(10 10 11 / 50%), 0 3px 8px rgb(10 10 11 / 14%);
+  --ov-pass-shadow-front: 0 34px 64px -32px rgb(10 10 11 / 56%), 0 4px 10px rgb(10 10 11 / 16%);
+  /* Light: the week pass is polished metal in the palette (steel by default) with black ink;
+     cash stays teal and cards stay rose because colour there means state. */
+  --ov-week-bg: linear-gradient(140deg, color-mix(in srgb, var(--metal-hi) 35%, #fff) 0%, var(--metal-hi) 52%, var(--metal-mid) 100%);
+  --ov-week-ink: #0a0a0b;
+  --ov-week-muted: #141416;
+  --ov-week-rim: rgb(var(--mid-rgb) / 68%);
+  --ov-week-track: rgb(10 10 11 / 16%);
+  --ov-week-fill: linear-gradient(90deg, #0a0a0b, #3a3d44);
+  --ov-cash-bg: linear-gradient(140deg, #f8fbfa 0%, #e9f3f0 60%, #daebe6 100%);
+  --ov-cash-ink: #12201e;
+  --ov-cash-muted: #3f5a55;
+  --ov-cash-rim: rgb(15 122 107 / 40%);
+  --ov-cash-track: rgb(15 122 107 / 14%);
+  --ov-cash-fill: linear-gradient(90deg, #2a9d8f, #0f7a6b);
+  --ov-cards-bg: linear-gradient(140deg, #fff8f6 0%, #f9e9e4 55%, #f2d8d2 100%);
+  --ov-cards-ink: #241412;
+  --ov-cards-muted: #66433d;
+  --ov-cards-rim: rgb(200 55 45 / 38%);
+  --ov-cards-track: rgb(200 55 45 / 14%);
+  --ov-cards-fill: linear-gradient(90deg, #d9584d, #a92e26);
+  --ov-net-bg: linear-gradient(140deg, #2b2d33 0%, #17181c 55%, #0f1012 100%);
+  --ov-net-ink: #f0ede6;
+  --ov-net-muted: #b4b6bb;
+  --ov-net-rim: rgb(var(--mid-rgb) / 58%);
+  --ov-net-track: rgb(245 242 234 / 16%);
+  --ov-net-fill: linear-gradient(90deg, var(--gold-hi), var(--brand-gold));
+  --ov-sheen-line: rgb(var(--warm-rgb) / 42%);
+  --ov-sheen-gloss: rgb(var(--warm-rgb) / 34%);
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  gap: 20px;
+}
+
+:root[data-theme="dark"] .app .ov {
+  --ov-pass-shadow: 0 30px 60px -28px rgb(0 0 0 / 78%), 0 4px 12px rgb(0 0 0 / 45%);
+  --ov-pass-shadow-front: 0 36px 70px -28px rgb(0 0 0 / 85%), 0 5px 14px rgb(0 0 0 / 50%);
+  --ov-week-bg: linear-gradient(140deg, color-mix(in srgb, var(--metal-mid) 18%, #26272b) 0%, #151618 55%, #0a0a0b 100%);
+  --ov-week-ink: #f0ede6;
+  --ov-week-muted: #b4b6bb;
+  --ov-week-rim: rgb(var(--hi-rgb) / 52%);
+  --ov-week-track: rgb(240 237 230 / 14%);
+  --ov-week-fill: linear-gradient(90deg, var(--gold-hi), var(--brand-gold));
+  --ov-cash-bg: linear-gradient(140deg, #142422 0%, #0e1918 55%, #090f0f 100%);
+  --ov-cash-ink: #e9f4f1;
+  --ov-cash-muted: #a9c7c1;
+  --ov-cash-rim: rgb(98 214 196 / 42%);
+  --ov-cash-track: rgb(233 244 241 / 14%);
+  --ov-cash-fill: linear-gradient(90deg, #62d6c4, #2a9d8f);
+  --ov-cards-bg: linear-gradient(140deg, #271918 0%, #1a1010 55%, #100a0a 100%);
+  --ov-cards-ink: #f7ecea;
+  --ov-cards-muted: #d3aaa4;
+  --ov-cards-rim: rgb(255 122 112 / 40%);
+  --ov-cards-track: rgb(247 236 234 / 14%);
+  --ov-cards-fill: linear-gradient(90deg, #ff8a80, #d9584d);
+  --ov-net-bg: linear-gradient(140deg, #24262b 0%, #131416 55%, #0a0a0b 100%);
+  --ov-net-ink: #f0ede6;
+  --ov-net-muted: #b4b6bb;
+  --ov-net-rim: rgb(var(--hi-rgb) / 48%);
+  --ov-net-track: rgb(245 242 234 / 16%);
+  --ov-net-fill: linear-gradient(90deg, var(--gold-hi), var(--brand-gold));
+  --ov-sheen-line: rgb(var(--warm-rgb) / 22%);
+  --ov-sheen-gloss: rgb(var(--warm-rgb) / 15%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .app .ov {
+    --ov-pass-shadow: 0 30px 60px -28px rgb(0 0 0 / 78%), 0 4px 12px rgb(0 0 0 / 45%);
+    --ov-pass-shadow-front: 0 36px 70px -28px rgb(0 0 0 / 85%), 0 5px 14px rgb(0 0 0 / 50%);
+    --ov-week-bg: linear-gradient(140deg, color-mix(in srgb, var(--metal-mid) 18%, #26272b) 0%, #151618 55%, #0a0a0b 100%);
+    --ov-week-ink: #f0ede6;
+    --ov-week-muted: #b4b6bb;
+    --ov-week-rim: rgb(var(--hi-rgb) / 52%);
+    --ov-week-track: rgb(240 237 230 / 14%);
+    --ov-week-fill: linear-gradient(90deg, var(--gold-hi), var(--brand-gold));
+    --ov-cash-bg: linear-gradient(140deg, #142422 0%, #0e1918 55%, #090f0f 100%);
+    --ov-cash-ink: #e9f4f1;
+    --ov-cash-muted: #a9c7c1;
+    --ov-cash-rim: rgb(98 214 196 / 42%);
+    --ov-cash-track: rgb(233 244 241 / 14%);
+    --ov-cash-fill: linear-gradient(90deg, #62d6c4, #2a9d8f);
+    --ov-cards-bg: linear-gradient(140deg, #271918 0%, #1a1010 55%, #100a0a 100%);
+    --ov-cards-ink: #f7ecea;
+    --ov-cards-muted: #d3aaa4;
+    --ov-cards-rim: rgb(255 122 112 / 40%);
+    --ov-cards-track: rgb(247 236 234 / 14%);
+    --ov-cards-fill: linear-gradient(90deg, #ff8a80, #d9584d);
+    --ov-net-bg: linear-gradient(140deg, #24262b 0%, #131416 55%, #0a0a0b 100%);
+    --ov-net-ink: #f0ede6;
+    --ov-net-muted: #b4b6bb;
+    --ov-net-rim: rgb(var(--hi-rgb) / 48%);
+    --ov-net-track: rgb(245 242 234 / 16%);
+    --ov-net-fill: linear-gradient(90deg, var(--gold-hi), var(--brand-gold));
+    --ov-sheen-line: rgb(var(--warm-rgb) / 22%);
+    --ov-sheen-gloss: rgb(var(--warm-rgb) / 15%);
+  }
+}
+
+/* ---------- Header ---------- */
+
+.app .ov-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 24px;
+}
+
+.app .ov-hello {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.app .ov-hello-text {
+  display: grid;
+  /* The rotated date sticker needs room above the greeting. */
+  gap: 9px;
+  min-width: 0;
+}
+
+.app .ov-kicker {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.app .ov-head .ov-kicker {
+  justify-self: start;
+  padding: 3px 9px 2px;
+  border-radius: calc(2px * var(--shape-k));
+  background: var(--ink);
+  color: var(--bg);
+  transform: rotate(-1.2deg);
+  transform-origin: left center;
+}
+
+.app .ov-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.2rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+/* The name is the one blackletter word on the page, in chrome. */
+.app .ov-title em {
+  color: var(--gold-ink);
+  font-family: var(--font-goth);
+  font-size: 1.22em;
+  font-style: normal;
+  letter-spacing: 0;
+  line-height: 0.9;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .app .ov-title em {
+    background-image: var(--grad-gold);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-right: 0.04em;
+  }
+}
+
+.app .ov-tagline {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+/* ---------- Top composition ---------- */
+
+.app .ov-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  min-width: 0;
+}
+
+@container (min-width: 900px) {
+  .app .ov-top {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 24px;
+  }
+}
+
+.app .ov-wallet-col {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  width: 100%;
+  max-width: 620px;
+}
+
+.app .ov-wallet {
+  --ov-pass-h: 304px;
+  --ov-pad-top: 68px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+}
+
+@container (max-width: 520px) {
+  .app .ov-wallet {
+    --ov-pass-h: 332px;
+    --ov-pad-top: 60px;
+  }
+}
+
+.app .ov-deck-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  min-height: 24px;
+}
+
+.app .ov-demo-stamp {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0;
+}
+
+.app .ov-demo-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border: 1px solid var(--rim-line);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--brand-gold) 18%, var(--surface));
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 18px;
+  text-transform: uppercase;
+}
+
+.app .ov-demo-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+/* ---------- Wallet stage: a tactile 3D fan of passes ---------- */
+
+.app .ov-stage {
+  position: relative;
+  height: calc(var(--ov-pad-top) + var(--ov-pass-h) + 16px);
+  margin-inline: -8px;
+  padding-top: var(--ov-pad-top);
+  padding-inline: 8px;
+  perspective: 1200px;
+  perspective-origin: 50% 30%;
+  touch-action: pan-y;
+}
+
+.app .ov-stack {
+  position: relative;
+  height: var(--ov-pass-h);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--ov-rx, 0deg)) rotateY(var(--ov-ry, 0deg));
+  transition: transform 240ms var(--ease-out-strong);
+  will-change: transform;
+}
+
+.app .ov-pass {
+  --lift: 0px;
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  flex-direction: column;
+  height: var(--ov-pass-h);
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--pass-rim);
+  border-radius: var(--ov-pass-radius);
+  background: var(--pass-bg);
+  color: var(--pass-ink);
+  box-shadow: var(--ov-pass-shadow);
+  transform-origin: 50% 0%;
+  transform:
+    translate3d(calc(var(--pos) * 5px), calc(var(--pos) * -20px - var(--lift)), calc(var(--pos) * -28px))
+    scale(calc(1 - var(--pos) * 0.042))
+    rotate(calc(var(--pos) * 0.5deg));
+  transition:
+    transform 420ms var(--ease-out-strong),
+    box-shadow 320ms var(--ease);
+  z-index: calc(10 - var(--pos));
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app .ov-pass[aria-selected="true"] {
+  box-shadow: var(--ov-pass-shadow-front);
+  cursor: default;
+}
+
+.app .ov-pass:hover:not([aria-selected="true"]) {
+  --lift: 5px;
+}
+
+.app .ov-pass:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.app .ov-pass--week {
+  --pass-bg: var(--ov-week-bg);
+  --pass-ink: var(--ov-week-ink);
+  --pass-muted: var(--ov-week-muted);
+  --pass-rim: var(--ov-week-rim);
+  --pass-track: var(--ov-week-track);
+  --pass-fill: var(--ov-week-fill);
+}
+
+.app .ov-pass--cash {
+  --pass-bg: var(--ov-cash-bg);
+  --pass-ink: var(--ov-cash-ink);
+  --pass-muted: var(--ov-cash-muted);
+  --pass-rim: var(--ov-cash-rim);
+  --pass-track: var(--ov-cash-track);
+  --pass-fill: var(--ov-cash-fill);
+}
+
+.app .ov-pass--cards {
+  --pass-bg: var(--ov-cards-bg);
+  --pass-ink: var(--ov-cards-ink);
+  --pass-muted: var(--ov-cards-muted);
+  --pass-rim: var(--ov-cards-rim);
+  --pass-track: var(--ov-cards-track);
+  --pass-fill: var(--ov-cards-fill);
+}
+
+.app .ov-pass--net {
+  --pass-bg: var(--ov-net-bg);
+  --pass-ink: var(--ov-net-ink);
+  --pass-muted: var(--ov-net-muted);
+  --pass-rim: var(--ov-net-rim);
+  --pass-track: var(--ov-net-track);
+  --pass-fill: var(--ov-net-fill);
+}
+
+/* A soft top edge and pointer gloss so each pass reads as a glossy card, not a box. */
+.app .ov-pass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--pass-ink) 0%, #fff 16%) 0%, transparent 22%),
+    radial-gradient(70% 60% at 12% 0%, color-mix(in srgb, var(--pass-ink) 0%, #fff 12%) 0%, transparent 62%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.app .ov-pass-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(56% 70% at var(--ov-gx, 50%) var(--ov-gy, 0%), var(--ov-sheen-gloss), transparent 62%);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* Embossed guilloche rings, a quiet nod to the brand seal, filling the card's right side. */
+.app .ov-pass-art {
+  position: absolute;
+  top: 56px;
+  right: -44px;
+  z-index: 0;
+  width: 212px;
+  height: 212px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at center,
+    transparent 0 15px,
+    color-mix(in srgb, var(--pass-ink) 9%, transparent) 15px 16px
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 30%, transparent 72%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* One slow specular sweep across the front pass. Static under reduced motion. */
+.app .ov-pass::after {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  background: linear-gradient(105deg, transparent 42%, var(--ov-sheen-line) 50%, transparent 58%);
+  opacity: 0;
+  transform: translateX(-80%) rotate(6deg);
+  pointer-events: none;
+}
+
+.app .ov-pass-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: none;
+  height: 22px;
+  padding: 4px 20px 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.app .ov-pass-name {
+  color: var(--pass-ink);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 14px;
+}
+
+.app .ov-pass-tag {
+  color: var(--pass-muted);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 14px;
+  text-transform: uppercase;
+}
+
+.app .ov-pass-body {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 20px 0;
+}
+
+.app .ov-pass .f3d {
+  gap: 2px;
+}
+
+.app .ov-pass .f3d--lg {
+  --f3d-fs: clamp(2.35rem, 1.6rem + 2.3vw, 3.5rem);
+}
+
+.app .ov-pass .f3d--md {
+  --f3d-fs: clamp(1.85rem, 1.25rem + 1.8vw, 2.6rem);
+}
+
+/* Metal figures inside the wallet: black ink on the light metal pass, bright metal on dark. */
+.app .ov .f3d--gold {
+  --f3d-hi: #2c2e34;
+  --f3d-mid: #14161a;
+  --f3d-lo: #0a0a0b;
+  --f3d-side: #000000;
+  --f3d-edge: color-mix(in srgb, var(--brand-gold) 70%, transparent);
+  --f3d-glow: var(--brand-gold);
+}
+
+:root[data-theme="dark"] .app .ov .f3d--gold {
+  --f3d-hi: #ffffff;
+  --f3d-mid: var(--gold-hi);
+  --f3d-lo: var(--brand-gold);
+  --f3d-side: color-mix(in srgb, var(--gold-lo) 70%, #000);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .app .ov .f3d--gold {
+    --f3d-hi: #ffffff;
+    --f3d-mid: var(--gold-hi);
+    --f3d-lo: var(--brand-gold);
+    --f3d-side: color-mix(in srgb, var(--gold-lo) 70%, #000);
+  }
+}
+
+.app .ov-pass .f3d-caption,
+.app .ov-pass .f3d-foot {
+  color: var(--pass-muted);
+  font-size: 12.5px;
+}
+
+.app .ov-pass .f3d-scene {
+  padding-bottom: 0.14em;
+}
+
+.app .ov-pass .f3d-floor::before {
+  opacity: 0.55;
+}
+
+.app .ov-pass-empty {
+  margin: 4px 0 2px;
+  color: var(--pass-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 1.1rem + 1.1vw, 1.9rem);
+  font-style: normal;
+  line-height: 1.05;
+}
+
+.app .ov-pass-note {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--pass-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.app .ov-pass-foot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: end;
+  gap: 6px;
+  margin-top: auto;
+  padding: 0 20px 16px;
+  min-width: 0;
+}
+
+.app .ov-pass-hint {
+  color: var(--pass-muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}
+
+.app .ov-pass-foot .spark {
+  height: 26px;
+  margin: 0;
+  color: var(--pass-ink);
+  opacity: 0.62;
+}
+
+.app .ov-meter {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--pass-track);
+}
+
+.app .ov-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--pass-fill);
+  transition: width 420ms var(--ease-out-strong);
+}
+
+.app .ov-pass--week .ov-meter-fill {
+  background: var(--pass-fill);
+}
+
+.app .ov-meter-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--pass-muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+/* The mascot peeks over the top edge of the front pass. */
+.app .ov-blob {
+  position: absolute;
+  top: calc(var(--ov-pad-top) - 46px);
+  right: 28px;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 16px rgb(0 0 0 / 26%));
+}
+
+.app .ov-deck-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  min-width: 0;
+}
+
+.app .ov-mood {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.app .ov-mood-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--muted);
+}
+
+.app .ov-mood.is-happy .ov-mood-dot {
+  background: var(--signal);
+  box-shadow: 0 0 0 3px var(--signal-soft);
+}
+
+.app .ov-mood.is-thinking .ov-mood-dot {
+  background: var(--warn);
+  box-shadow: 0 0 0 3px var(--warn-soft);
+}
+
+.app .ov-mood.is-alert .ov-mood-dot {
+  background: var(--neg);
+  box-shadow: 0 0 0 3px var(--neg-soft);
+}
+
+.app .ov-deck-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.app .ov-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.app .ov-chip-btn:hover {
+  border-color: var(--rim-line);
+  background: color-mix(in srgb, var(--brand-gold) 12%, var(--surface));
+}
+
+.app .ov-chip-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.app .ov-chip-btn .icon {
+  opacity: 0.7;
+}
+
+/* ---------- What-if preview ---------- */
+
+.app .ov-wi {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 18px 20px 20px;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, var(--line));
+  border-radius: calc(22px * var(--shape-k));
+  background:
+    radial-gradient(70% 100% at 100% 0%, color-mix(in srgb, var(--brand-gold) 10%, transparent), transparent 68%),
+    linear-gradient(150deg, color-mix(in srgb, var(--ink) 4%, var(--surface)), var(--surface) 58%);
+  box-shadow: var(--elev-1);
+}
+
+.app .ov-wi-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.app .ov-wi-title {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 1.3rem + 0.8vw, 2rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+}
+
+.app .ov-wi-reset {
+  flex: none;
+  min-height: 30px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--r1);
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-decoration: underline;
+  text-decoration-color: var(--rim-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-transform: uppercase;
+}
+
+.app .ov-wi-reset:hover {
+  color: var(--ink);
+  text-decoration-color: var(--ink);
+}
+
+.app .ov-wi-reset:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.app .ov-wi-preview {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.app .ov-wi-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app .ov-wi-chip {
+  min-height: 34px;
+  padding: 0 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.app .ov-wi-chip:hover {
+  border-color: var(--rim-line);
+  background: color-mix(in srgb, var(--brand-gold) 12%, var(--surface));
+}
+
+.app .ov-wi-chip[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.app .ov-wi-chip:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.app .ov-wi-sum {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.app .ov-wi-sum-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.app .ov-wi-amount {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+/* Custom range slider: gold fill up to the thumb in both themes. */
+.app .ov-wi-range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.app .ov-wi-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background:
+    linear-gradient(90deg, var(--brand-gold) 0 var(--pct, 0%), var(--surface-3) var(--pct, 0%) 100%);
+}
+
+.app .ov-wi-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -9px;
+  border: 2px solid var(--brand-gold);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 22%);
+}
+
+.app .ov-wi-range::-moz-range-track {
+  height: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+}
+
+.app .ov-wi-range::-moz-range-progress {
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--brand-gold);
+}
+
+.app .ov-wi-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--brand-gold);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 22%);
+}
+
+.app .ov-wi-range:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--r-pill);
+}
+
+.app .ov-wi-bar {
+  position: relative;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+}
+
+.app .ov-wi-bar-after,
+.app .ov-wi-bar-base {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 320ms var(--ease-out-strong);
+}
+
+.app .ov-wi-bar-after {
+  width: var(--after, 0%);
+  background: linear-gradient(90deg, var(--brand-gold), var(--gold-lo));
+}
+
+.app .ov-wi-bar-base {
+  width: var(--base, 0%);
+  background: color-mix(in srgb, var(--ink) 42%, transparent);
+}
+
+.app .ov-wi-bar.is-over .ov-wi-bar-after {
+  background: linear-gradient(90deg, var(--neg), color-mix(in srgb, var(--neg) 68%, #000));
+}
+
+.app .ov-wi-line {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  line-height: 1.15;
+}
+
+.app .ov-wi-line.is-over {
+  color: var(--neg-ink);
+}
+
+.app .ov-wi-sub {
+  margin: -2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* ---------- This week panel ---------- */
+
+.app .ov-week {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+  width: 100%;
+  max-width: 560px;
+  padding: 20px 22px 18px;
+  border: 1px solid color-mix(in srgb, var(--brand-gold) 30%, var(--line));
+  border-radius: calc(24px * var(--shape-k));
+  background:
+    radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, var(--brand-gold) 12%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--surface), color-mix(in srgb, var(--surface) 92%, var(--brand-gold) 8%));
+  box-shadow: var(--elev-2);
+}
+
+.app .ov-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.app .ov-card-kicker {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.app .ov-card h2,
+.app .ov-week h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 1.4rem + 0.8vw, 2.05rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+}
+
+.app .ov-week-main {
+  display: grid;
+  grid-template-columns: minmax(96px, 128px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.app .ov-ring {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.app .ov-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.app .ov-ring-track {
+  fill: none;
+  stroke: var(--surface-3);
+  stroke-width: 10;
+}
+
+.app .ov-ring-value {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 520ms var(--ease-out-strong);
+}
+
+.app .ov-ring.is-near .ov-ring-value {
+  stroke: var(--brand-gold);
+}
+
+.app .ov-ring.is-over .ov-ring-value {
+  stroke: var(--neg);
+}
+
+.app .ov-ring.is-idle .ov-ring-value {
+  stroke: var(--line-strong);
+}
+
+.app .ov-ring-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.app .ov-ring-pct {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 1.3rem + 1vw, 2.25rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.app .ov-ring-cap {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.app .ov-week-copy {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app .ov-week-line {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.6rem);
+  line-height: 1.12;
+}
+
+.app .ov-week-fact {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.app .ov-week-fact .num {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.app .ov-week-setup {
+  display: flex;
+}
+
+.app .ov-week-days {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+
+.app .ov-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.app .ov-day {
+  display: grid;
+  grid-template-rows: 64px auto;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.app .ov-day-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 24px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.app .ov-day-fill {
+  display: block;
+  width: 100%;
+  border-radius: var(--r-pill);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand-gold) 86%, #fff), var(--brand-gold));
+}
+
+.app .ov-day[data-today="true"] .ov-day-fill {
+  background: linear-gradient(180deg, var(--signal), color-mix(in srgb, var(--signal) 68%, #000));
+}
+
+.app .ov-day-label {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app .ov-day[data-today="true"] .ov-day-label {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.app .ov-week-foot {
+  margin: -2px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* ---------- Ask bar ---------- */
+
+.app .ov-ask-wrap {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app .ov-ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px 5px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: var(--elev-1);
+}
+
+.app .ov-ask:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 4px var(--focus-halo);
+}
+
+.app .ov-ask input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 15px;
+  box-shadow: none;
+}
+
+.app .ov-ask input:focus-visible {
+  outline: 0;
+}
+
+.app .ov-ask input::placeholder {
+  color: var(--faint);
+}
+
+.app .ov-ask-go {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.app .ov-ask-go:hover {
+  background: color-mix(in srgb, var(--ink) 84%, var(--brand-gold));
+}
+
+.app .ov-ask-go:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.app .ov-ask-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app .ov-ask-chip {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--signal) 24%, var(--line));
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--signal) 7%, var(--surface));
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.app .ov-ask-chip:hover {
+  border-color: color-mix(in srgb, var(--signal) 48%, var(--line));
+  background: color-mix(in srgb, var(--signal) 13%, var(--surface));
+}
+
+.app .ov-ask-chip:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- Intelligence notes restyled as the teal zone ---------- */
+
+.app .ov-intel:empty {
+  display: none;
+}
+
+.app .ov-intel .home-intel {
+  gap: 14px;
+  min-width: 0;
+}
+
+.app .ov-intel .v-panel.glass,
+.app .ov-intel .v-fig.glass {
+  padding: 18px 20px;
+  border: 1px solid color-mix(in srgb, var(--signal) 26%, var(--line));
+  border-radius: calc(22px * var(--shape-k));
+  background:
+    radial-gradient(80% 90% at 0% 0%, color-mix(in srgb, var(--signal) 12%, transparent), transparent 70%),
+    linear-gradient(150deg, color-mix(in srgb, var(--signal) 6%, var(--surface)), var(--surface) 62%);
+  box-shadow: var(--elev-2);
+}
+
+.app .ov-intel .v-panel h2,
+.app .ov-intel .home-safe .v-fig-label {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.7rem);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 1.08;
+  text-transform: none;
+}
+
+.app .ov-intel .home-safe {
+  display: grid;
+  gap: 4px;
+}
+
+.app .ov-intel .home-safe .v-fig-value {
+  min-height: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.6rem + 1.4vw, 2.8rem);
+  line-height: 1;
+}
+
+.app .ov-intel .home-intel-side {
+  gap: 14px;
+}
+
+.app .ov-intel .v-panel p {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.app .ov-intel .goal-track {
+  height: 7px;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+}
+
+.app .ov-intel .goal-track > span {
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--signal), color-mix(in srgb, var(--signal) 70%, #000));
+}
+
+.app .ov-intel .goal-row-top {
+  color: var(--ink);
+}
+
+.app .ov-intel .hint {
+  color: var(--muted);
+}
+
+/* ---------- Activity grid ---------- */
+
+.app .ov-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+
+@container (min-width: 820px) {
+  .app .ov-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+    gap: 20px;
+  }
+}
+
+.app .ov-side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.app .ov-card {
+  min-width: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: calc(24px * var(--shape-k));
+  background: var(--surface);
+  box-shadow: var(--elev-2);
+}
+
+.app .ov-link {
+  flex: none;
+  padding: 2px 0;
+  border: 0;
+  border-radius: var(--r1);
+  background: none;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--brand-gold) 82%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.app .ov-link:hover {
+  color: var(--ink);
+  text-decoration-color: var(--ink);
+}
+
+.app .ov-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Recent moments: paper card, rose spend marks, display-face amounts. */
+.app .ov-recent {
+  background:
+    linear-gradient(175deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 94%, var(--neg) 6%) 100%);
+  border-color: color-mix(in srgb, var(--neg) 14%, var(--line));
+}
+
+.app .ov-recent .v-feed-list > li {
+  border-bottom-color: color-mix(in srgb, var(--line) 82%, transparent);
+}
+
+.app .ov-recent .v-row {
+  padding: 12px 8px;
+  border-radius: calc(14px * var(--shape-k));
+}
+
+.app .ov-recent .v-row:hover {
+  background: color-mix(in srgb, var(--surface-2) 74%, transparent);
+}
+
+.app .ov-recent .v-row:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.app .ov-recent .v-row-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.app .ov-recent .v-glyph {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint, var(--ink)) 18%, transparent);
+}
+
+.app .ov-recent .v-amount {
+  color: var(--neg-ink);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.app .ov-recent .v-amount.is-pos {
+  color: var(--pos-ink);
+}
+
+.app .ov-recent .v-amount.is-failed {
+  color: var(--muted);
+}
+
+.ov-recent .empty-block {
+  padding: 12px 0 4px;
+}
+
+/* This month: gold paper card. */
+.app .ov-month {
+  border-color: color-mix(in srgb, var(--brand-gold) 36%, var(--line));
+  background:
+    radial-gradient(90% 80% at 100% 0%, color-mix(in srgb, var(--brand-gold) 16%, transparent), transparent 70%),
+    linear-gradient(155deg, color-mix(in srgb, var(--brand-gold) 10%, var(--surface)) 0%, var(--surface) 58%);
+}
+
+.app .ov-month-value {
+  margin: 2px 0 8px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 1.8rem + 1.8vw, 3.2rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.app .ov-month .spark {
+  height: 44px;
+  margin-top: 2px;
+  color: var(--neg);
+  opacity: 0.86;
+}
+
+.app .ov-delta {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.app .ov-delta .is-pos {
+  color: var(--pos-ink);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.app .ov-delta .is-neg {
+  color: var(--neg-ink);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Top categories: neutral stone card with category bars. */
+.app .ov-cats-card {
+  background:
+    linear-gradient(170deg, color-mix(in srgb, var(--ink) 4%, var(--surface)), var(--surface) 62%);
+}
+
+.app .ov-cats {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app .ov-cat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.app .ov-cat-label {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app .ov-cat-share {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.app .ov-cat-amount {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.1;
+  text-align: right;
+}
+
+.app .ov-cat-track {
+  grid-column: 1 / -1;
+  height: 7px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+}
+
+.app .ov-cat-bar {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+}
+
+.app .ov-empty {
+  margin: 0;
+  padding: 6px 0 2px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---------- Starting point (first run) ---------- */
+
+.app .ov-start {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 28px 28px 26px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--brand-gold) 38%, var(--line));
+  border-radius: calc(26px * var(--shape-k));
+  background:
+    radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--brand-gold) 18%, transparent), transparent 70%),
+    linear-gradient(150deg, color-mix(in srgb, var(--brand-gold) 12%, var(--surface)), var(--surface) 62%);
+  box-shadow: var(--elev-2);
+}
+
+.app .ov-start-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.6rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+}
+
+.app .ov-start-copy {
+  max-width: 54ch;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.app .ov-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 22px;
+  border: 1px solid color-mix(in srgb, var(--brand-gold) 46%, var(--ink));
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.app .ov-primary:hover {
+  background: color-mix(in srgb, var(--ink) 86%, var(--brand-gold));
+}
+
+.app .ov-primary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* ---------- Skeleton ---------- */
+
+.app .ov-skel .ov-head {
+  align-items: flex-start;
+}
+
+.app .ov-skel .ov-hello-text {
+  gap: 8px;
+}
+
+.app .ov-skel-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@container (min-width: 900px) {
+  .app .ov-skel-top {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+.app .ov-skel .skeleton {
+  border-radius: var(--r2);
+  background: var(--surface-2);
+}
+
+/* ---------- Motion (only when the person allows it) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .app .ov-pass[aria-selected="true"]::after {
+    animation: ov-sheen-sweep 9s var(--ease-in-out) 1.4s infinite;
+  }
+
+  .app .ov-blob {
+    animation: ov-blob-peek 7s var(--ease-in-out) infinite;
+  }
+}
+
+@keyframes ov-sheen-sweep {
+  0%, 62% {
+    transform: translateX(-80%) rotate(6deg);
+    opacity: 0;
+  }
+  68% {
+    opacity: 0.9;
+  }
+  86% {
+    transform: translateX(80%) rotate(6deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(80%) rotate(6deg);
+    opacity: 0;
+  }
+}
+
+@keyframes ov-blob-peek {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* ---------- Reduced motion: still, flat, instant ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .app .ov-stack {
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+
+  .app .ov-pass {
+    transition: none;
+    transform:
+      translate3d(0, calc(var(--pos) * -20px), 0)
+      scale(calc(1 - var(--pos) * 0.035));
+  }
+
+  .app .ov-pass::after {
+    display: none;
+    animation: none;
+  }
+
+  .app .ov-blob {
+    animation: none;
+  }
+
+  .app .ov-meter-fill,
+  .app .ov-ring-value,
+  .app .ov-wi-bar-after,
+  .app .ov-wi-bar-base {
+    transition: none;
+  }
+}
+
+/* ---------- Small screens ---------- */
+
+@container (max-width: 520px) {
+  .app .ov-pass-head {
+    padding-inline: 16px;
+  }
+
+  .app .ov-pass-body {
+    padding-inline: 16px;
+  }
+
+  .app .ov-pass-foot {
+    padding-inline: 16px;
+    padding-bottom: 14px;
+  }
+
+  .app .ov-pass .f3d--lg {
+    --f3d-fs: clamp(2.2rem, 1.5rem + 4vw, 3rem);
+  }
+
+  .app .ov-pass .f3d--md {
+    --f3d-fs: clamp(1.75rem, 1.2rem + 3.4vw, 2.35rem);
+  }
+
+  .app .ov-blob {
+    right: 22px;
+  }
+
+  .app .ov-week-main {
+    grid-template-columns: minmax(88px, 108px) minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app .ov-head {
+    align-items: flex-start;
+  }
+
+  .app .ov-tagline {
+    white-space: normal;
+  }
+
+  .app .ov-card,
+  .app .ov-week,
+  .app .ov-wi {
+    padding: 16px;
+    border-radius: calc(20px * var(--shape-k));
+  }
+
+  .app .ov-ask {
+    padding-left: 16px;
+  }
+
+  .app .ov-ask input {
+    height: 44px;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .app .ov-ask-go {
+    width: 44px;
+    height: 44px;
+  }
+
+  .app .ov-chip-btn,
+  .app .ov-wi-chip {
+    min-height: 40px;
+  }
+
+  .app .ov-recent .v-amount {
+    font-size: 17px;
+  }
+
+  .app .ov-demo-stamp {
+    gap: 4px 6px;
+  }
+}
+
+/* Narrow phones: pass heights and internal spacing. */
+@container (max-width: 400px) {
+  .app .ov-pass-tag {
+    display: none;
+  }
+
+  .app .ov-ring-center .ov-ring-pct {
+    font-size: 1.55rem;
+  }
+}

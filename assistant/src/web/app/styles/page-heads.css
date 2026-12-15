@@ -1,0 +1,86 @@
+/* Page headers for the app views (Ink & Chrome).
+   One shared language with Overview: a sticker-tag kicker (inverted mono caps,
+   a few degrees off square, like a label on a bag), a heavy grotesk heading whose
+   accent word takes the palette's chrome gradient, then the existing one-line
+   subtitle. Only headings and their top spacing are touched. */
+
+.app .view :is(.v-head, .insight-head > div, .ask-head > div, .sub-head > div) {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app .view .ph-kicker {
+  justify-self: start;
+  max-width: 100%;
+  margin: 0;
+  padding: 3px 9px 2px;
+  border-radius: calc(2px * var(--shape-k));
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  transform: rotate(-1.2deg);
+  transform-origin: left center;
+}
+
+.app .view :is(.v-head, .insight-head, .ask-head, .sub-head) .v-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* The accent is a chrome-gradient word. Solid --gold-ink is the AA fallback. */
+.app .view .v-title .ph-accent {
+  color: var(--gold-ink);
+  font-style: normal;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .app .view .v-title .ph-accent {
+    background-image: var(--grad-gold);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    /* A little bottom room so descenders are not clipped by the gradient box. */
+    padding-bottom: 0.06em;
+  }
+}
+
+/* The subtitle keeps its existing copy; give it a little more air under the
+   larger heading and the same readable measure as Overview. */
+.app .view :is(.v-head, .insight-head > div, .ask-head > div, .sub-head > div) .v-sub {
+  margin: 0;
+  max-width: 62ch;
+  font-size: var(--t-base);
+  line-height: 1.5;
+}
+
+/* Trust lives inside Settings but keeps the older .page-title class. */
+.app .view .page-title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+/* Sticker tag, reusable: <span class="tag-sticker">New</span>. Metal fill, black text. */
+
+/* Blackletter accent for one word at a time (logo lockups, a single heading word). */
+
+@media (prefers-reduced-motion: reduce) {
+  .app .view :is(.v-head, .insight-head > div, .ask-head > div, .sub-head > div) {
+    gap: 10px;
+  }
+}

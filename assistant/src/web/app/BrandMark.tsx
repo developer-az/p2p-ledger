@@ -23,14 +23,15 @@ const circle = (c: { cx: number; cy: number }, r: number, key: number) => (
 );
 
 /**
- * Settle's emblem: an engine-turned (guilloché) watch dial. Geometry lives in
- * brand-dial.ts (pure, tested).
+ * P2P Ledger emblem: an engine-turned (guilloché) watch dial. Geometry lives in
+ * brand-dial.ts (pure, tested). Drawn in currentColor so themes inherit ink or
+ * `--brand-gold`.
  *
- * `variant="mark"` (the default) is the static emblem, at `size` px.
- * `variant="hero"` always draws the full DIAL_LARGE and splits it into two
- * groups the landing page can move apart: `.dial-rosette` (rose-engine circles)
- * and `.dial-track` (the 60-tick minute track). The bezel, boss ring and boss
- * stay fixed in both.
+ * `variant="mark"` (the default) is the static emblem at `size` px. At 24px and
+ * below it uses the compact cut (12 ticks, heavier rosette).
+ * `variant="hero"` always draws the full dial and splits it into `.dial-rosette`
+ * (rose-engine circles) and `.dial-track` (the 60-tick minute track) for the
+ * landing scroll motion. Bezel, boss ring, and boss stay fixed.
  */
 export function BrandMark({
   size = 24,
@@ -51,7 +52,7 @@ export function BrandMark({
   const track = (
     <>
       <path d={d.minorPath} strokeWidth={spec.tickWidth} />
-      {d.majorPath && <path d={d.majorPath} strokeWidth={spec.majorWidth} />}
+      {d.majorPath ? <path d={d.majorPath} strokeWidth={spec.majorWidth} /> : null}
     </>
   );
 
@@ -78,7 +79,7 @@ export function BrandMark({
           {d.rosette.map((c, i) => circle(c, spec.roseR, i))}
         </g>
       )}
-      {d.bossRing && <circle cx="32" cy="32" r={d.bossRing.r} strokeWidth={d.bossRing.width} />}
+      {d.bossRing ? <circle cx="32" cy="32" r={d.bossRing.r} strokeWidth={d.bossRing.width} /> : null}
       <circle cx="32" cy="32" r={spec.bossR} fill="currentColor" stroke="none" />
     </svg>
   );

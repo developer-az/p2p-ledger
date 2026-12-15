@@ -32,7 +32,10 @@ public class ServiceAuthenticationFilter extends OncePerRequestFilter {
         path = path.replaceAll(";[^/]*", "");
         boolean sensitive = path.equals("/v1/capabilities") || path.matches("/v1/accounts/[^/]+/provision") || path.startsWith("/v1/requests") || path.matches("/v1/transfers/[^/]+/receipt")
                 || path.matches("/v1/accounts/[^/]+/spends(?:/.*)?");
-        if (!path.equals("/actuator/health") && (!key.isEmpty() || sensitive)) {
+        // /v1/ping returns no data. It is public for the same reason as actuator health:
+        // an external keep-warm check should not need the service key.
+        boolean publicProbe = path.equals("/actuator/health") || path.equals("/v1/ping");
+        if (!publicProbe && (!key.isEmpty() || sensitive)) {
             if (key.isEmpty()) { reject(res, 503, "Configure LEDGER_API_KEY to use this integration"); return; }
             String supplied = req.getHeader("X-Ledger-Key");
             if (supplied == null || !MessageDigest.isEqual(key.getBytes(StandardCharsets.UTF_8), supplied.getBytes(StandardCharsets.UTF_8))) {

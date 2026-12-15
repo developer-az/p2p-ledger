@@ -1,11 +1,26 @@
 import { GoogleGenAI, type Content, type GenerateContentConfig } from '@google/genai';
-import { geminiMinIntervalMs, isLongQuotaWait, isModelMissing, paceDelayMs, retryableStatus, retryDelayMs } from './retry.js';
+import { geminiMinIntervalMs, isCoolingDown, isLongQuotaWait, isModelMissing, modelScope, noteFailure, paceDelayMs, retryableStatus, retryDelayMs } from './retry.js';
 import { attemptTimeoutMs, canRetryAfter, deadlineError, timedExecute, type AgentRequest, type AgentResult, type LlmProvider, type ToolCallRecord } from './types.js';
 
 const GEMINI_TIMEOUT_MS = 45_000;
 
 /** Google keeps this alias pointed at a current flash-lite model, so retired ids can fall back to it. */
 const GEMINI_LATEST_FLASH_LITE = 'gemini-flash-lite-latest';
+
+/**
+ * Separate free-tier RPM/RPD buckets. On 429, move to the next one once
+ * instead of calling the exhausted model again.
+ */
+const GEMINI_FREE_BUCKETS = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', GEMINI_LATEST_FLASH_LITE] as const;
+
+function nextFreeBucket(current: string): string | undefined {
+  const index = GEMINI_FREE_BUCKETS.indexOf(current as (typeof GEMINI_FREE_BUCKETS)[number]);
+  const start = index === -1 ? 0 : index + 1;
+  for (const candidate of GEMINI_FREE_BUCKETS.slice(start)) {
+    if (!isCoolingDown(modelScope('gemini', candidate))) return candidate;
+  }
+  return undefined;
+}
 
 export class GeminiProvider implements LlmProvider {
   readonly name = 'gemini';
@@ -49,25 +64,34 @@ export class GeminiProvider implements LlmProvider {
       // Echo the model turn back unchanged (it may carry thought signatures), then answer every call.
       const modelTurn = res.candidates?.[0]?.content;
       if (modelTurn) contents.push(modelTurn);
-      const results = await Promise.all(functionCalls.map(async (fc) => ({
-        functionResponse: {
-          id: fc.id,
+      const results = await Promise.all(functionCalls.map(async (fc) => {
+        const output = await timedExecute(req, calls, fc.name ?? '', fc.args ?? {});
+        const functionResponse: { id?: string; name?: string; response: { output: unknown } } = {
           name: fc.name,
-          response: { output: await timedExecute(req, calls, fc.name ?? '', fc.args ?? {}) },
-        },
-      })));
+          response: { output },
+        };
+        // The SDK rejects an explicit id when the call did not carry one.
+        if (typeof fc.id === 'string' && fc.id.length > 0) functionResponse.id = fc.id;
+        return { functionResponse };
+      }));
       contents.push({ role: 'user', parts: results });
     }
     return { answer: '', toolCalls: calls, truncated: true };
   }
 
   /**
-   * One retry covers a brief free-tier 429. CI sets GEMINI_MIN_INTERVAL_MS so the
-   * eval stays under the 5 requests/minute cap instead of tripping it.
+   * 429 advances once to the next free-tier bucket. Other transient errors still
+   * retry the same model. CI sets GEMINI_MIN_INTERVAL_MS so the eval stays under
+   * the 5 requests/minute cap instead of tripping it.
    */
   private async generate(contents: Content[], config: GenerateContentConfig, deadlineAt?: number) {
     const minInterval = geminiMinIntervalMs();
     for (let attempt = 1; ; attempt++) {
+      if (isCoolingDown(modelScope('gemini', this.activeModel))) {
+        const open = nextFreeBucket(this.activeModel);
+        if (!open) throw Object.assign(new Error('Gemini free-tier models are cooling down'), { status: 429 });
+        this.activeModel = open;
+      }
       const gap = paceDelayMs(this.lastCallAt, Date.now(), minInterval);
       if (!canRetryAfter(deadlineAt, gap)) throw deadlineError();
       if (gap > 0) await new Promise((resolve) => setTimeout(resolve, gap));
@@ -93,8 +117,14 @@ export class GeminiProvider implements LlmProvider {
           continue;
         }
         const status = retryableStatus(error);
-        // 429: fail fast so OpenRouter / ledger-fallback runs — retries burn free-tier quota.
-        if (status === 429 || isLongQuotaWait(error)) throw error;
+        // 429: the bucket is empty. The next family has its own quota; calling this one again does not.
+        if (status === 429 || isLongQuotaWait(error)) {
+          noteFailure(modelScope('gemini', this.activeModel), error);
+          const next = nextFreeBucket(this.activeModel);
+          if (!next || !canRetryAfter(deadlineAt, 0)) throw error;
+          this.activeModel = next;
+          continue;
+        }
         const budget = status === 503 || status === 504 ? 4 : 2;
         if (attempt >= budget || status === undefined) throw error;
         const delay = retryDelayMs(error, attempt, 20_000);

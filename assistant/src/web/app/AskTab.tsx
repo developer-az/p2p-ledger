@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import './styles/views.css';
 import './styles/ask.css';
-import { api, type BootstrapResponse, type ToolCall, type Turn } from '../api.js';
+import { api, type AvatarConfig, type BootstrapResponse, type ToolCall, type Turn } from '../api.js';
+import { Avatar } from './Avatar.js';
 import { useDebouncedCallback, useOnceGuard } from './debounce.js';
 import { Icon } from './ui.js';
 
@@ -36,11 +37,15 @@ export function AskTab({
   boot,
   seed,
   onSeedUsed,
+  name,
+  avatarConfig,
 }: {
   accountId: string;
   boot: BootstrapResponse;
   seed?: string | null;
   onSeedUsed?: () => void;
+  name?: string;
+  avatarConfig?: AvatarConfig | null;
 }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');
@@ -112,7 +117,8 @@ export function AskTab({
     <div className="ask-page">
       <header className="ask-head">
         <div>
-          <h1 className="v-title">Ask</h1>
+          <p className="ph-kicker">Conversation · read-only</p>
+          <h1 className="v-title"><em className="ph-accent">Ask</em></h1>
           <p className="v-sub">Read-only answers about your wallet, your habits and your declines; it cannot move money.</p>
         </div>
         <span className="pill pill-good"><Icon name="lock" size={14} /> Read-only</span>
@@ -139,22 +145,25 @@ export function AskTab({
               </div>
             </div>
           ) : null}
-          {messages.map((m, i) => (
-            <div key={i} className={`chat-turn chat-${m.role}`}>
+          {messages.map((message, i) => (
+            <div key={i} className={`chat-turn chat-${message.role}`}>
               <div>
-                <div className={`bubble ${m.role === 'user' ? 'bubble-user' : 'bubble-ai'}`}>{m.text}</div>
-                {m.role === 'assistant' && ((m.checked && m.checked.length > 0) || m.note) ? (
+                <div className={`bubble ${message.role === 'user' ? 'bubble-user' : 'bubble-ai'}`}>{message.text}</div>
+                {message.role === 'assistant' && ((message.checked && message.checked.length > 0) || message.note) ? (
                   <p className="chat-grounding">
-                    {m.checked && m.checked.length > 0 ? `Looked at: ${m.checked.join(', ')}.` : ''}{m.note ? ` ${m.note}` : ''}
+                    {message.checked && message.checked.length > 0 ? `Looked at: ${message.checked.join(', ')}.` : ''}{message.note ? ` ${message.note}` : ''}
                   </p>
                 ) : null}
               </div>
+              {message.role === 'user' ? (
+                <Avatar name={name?.trim() || 'You'} config={avatarConfig} size={32} />
+              ) : null}
             </div>
           ))}
           {busy ? (
             <div className="chat-status" role="status">
               <span className="chat-status-bars" aria-hidden="true"><i /><i /><i /></span>
-              <span>Settle is reading your records…</span>
+              <span>P2P Ledger is reading your records…</span>
             </div>
           ) : null}
           <div ref={endRef} />

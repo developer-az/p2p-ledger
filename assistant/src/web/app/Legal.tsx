@@ -18,8 +18,8 @@ const templateNote = (
 
 const operator = (
   <p>
-    Settle is operated by Anthony Zhou, an individual solo operator in the United States.
-    Settle is a personal record-keeping app, not a bank.
+    P2P Ledger is operated by Anthony Zhou, an individual solo operator in the United States.
+    P2P Ledger is a personal record-keeping app, not a bank.
   </p>
 );
 
@@ -68,7 +68,7 @@ function Privacy() {
 
     <h2>Cookies and browser storage</h2>
     <p>
-      Settle uses essential cookies only, so there is no cookie banner. The{' '}
+      P2P Ledger uses essential cookies only, so there is no cookie banner. The{' '}
       <code>__Host-settle_session</code> cookie keeps you signed in; it is httpOnly, secure,
       SameSite=Lax, expires after at most 7 days, and ends after 30 minutes idle. If you start
       Google sign-in, a signed <code>settle_google_flow</code> cookie holds that flow for up to
@@ -100,7 +100,7 @@ function Privacy() {
     <ul>
       <li>Sign-in sessions expire after at most 7 days and after 30 minutes idle. Password-reset links expire after 30 minutes and work once. Rate-limit counters are short-lived.</li>
       <li>Account information is kept while your account is active.</li>
-      <li>You can delete your account in Settings &rarr; Data &amp; privacy. Settle removes your account, profile, income logs, app-side spend logs, sessions, two-factor data, recovery codes, passkeys, and audit events, and destroys your per-user data key. The app can no longer decrypt ciphertext left in its live tables.</li>
+      <li>You can delete your account in Settings &rarr; Data &amp; privacy. P2P Ledger removes your account, profile, income logs, app-side spend logs, sessions, two-factor data, recovery codes, passkeys, and audit events, and destroys your per-user data key. The app can no longer decrypt ciphertext left in its live tables.</li>
       <li>The ledger service keeps its append-only ledger entries and live spend records as financial history. Deleting the account does not rewrite that history.</li>
       <li>Backups are managed by the hosting providers and expire on their schedules. A backup may hold an older copy until then.</li>
     </ul>
@@ -117,7 +117,7 @@ function Privacy() {
 
     <h2>Age and location</h2>
     <p>
-      Settle is intended for people who are at least 18 and live in the United States. We do not
+      P2P Ledger is intended for people who are at least 18 and live in the United States. We do not
       knowingly collect information from children. If a child has created an account, ask for
       deletion through the contact route above.
     </p>
@@ -140,32 +140,32 @@ function Terms() {
     {templateNote}
     {operator}
 
-    <h2>Using Settle</h2>
+    <h2>Using P2P Ledger</h2>
     <p>
-      By using Settle, you agree to these terms. If you do not agree, do not use the service.
+      By using P2P Ledger, you agree to these terms. If you do not agree, do not use the service.
       You must be at least 18 and live in the United States. Provide accurate account
       information, keep your sign-in credentials secure, and tell us through the contact route
       if you believe someone else has access to your account.
     </p>
 
-    <h2>What Settle does</h2>
+    <h2>What P2P Ledger does</h2>
     <p>
-      Settle provides budgeting tools, user-entered financial records, a simulated ledger, and
+      P2P Ledger provides budgeting tools, user-entered financial records, a simulated ledger, and
       informational answers in Ask. Balances and ledger entries are records, not money held for
-      you, and no real money moves through Settle. Settle is not a bank and does not provide
+      you, and no real money moves through P2P Ledger. P2P Ledger is not a bank and does not provide
       custody, deposit insurance, payment rails, or a bank connection.
     </p>
 
     <h2>Not financial advice</h2>
     <p>
-      Settle is for information and record-keeping. It does not provide financial, investment,
+      P2P Ledger is for information and record-keeping. It does not provide financial, investment,
       tax, legal, or accounting advice. Model answers may be wrong or incomplete. Check important
       numbers and information before you rely on them, and make your own decisions.
     </p>
 
     <h2>Your content</h2>
     <p>
-      You keep your rights in the records you enter. You give Settle permission to store,
+      You keep your rights in the records you enter. You give P2P Ledger permission to store,
       process, back up, and display that content as needed to run the service and as described in
       the Privacy Policy. Do not enter content you do not have the right to use, or content that
       is unlawful.
@@ -174,14 +174,14 @@ function Terms() {
     <h2>Acceptable use</h2>
     <p>
       Do not access another person&rsquo;s records, interfere with the service or its security,
-      bypass rate limits, upload malware, or use Settle to break the law. Security research is
+      bypass rate limits, upload malware, or use P2P Ledger to break the law. Security research is
       welcome under the rules in the repository&rsquo;s SECURITY.md. We may suspend or remove
       access to address abuse, security risk, or legal requirements.
     </p>
 
     <h2>Availability and changes</h2>
     <p>
-      Settle may be interrupted, changed, or discontinued. We do not promise uninterrupted
+      P2P Ledger may be interrupted, changed, or discontinued. We do not promise uninterrupted
       availability or that every feature will stay the same. Keep your own copies of records
       that matter to you. You can export your data or delete your account at any time in
       Settings &rarr; Data &amp; privacy.
@@ -189,7 +189,7 @@ function Terms() {
 
     <h2>Disclaimers and liability</h2>
     <p>
-      Settle is provided as is. To the extent the law allows, Anthony Zhou is not liable for
+      P2P Ledger is provided as is. To the extent the law allows, Anthony Zhou is not liable for
       indirect or consequential losses, or for decisions you make from information in the app.
       Nothing in these terms limits a right that the law does not allow to be limited.
     </p>
@@ -201,7 +201,7 @@ function Terms() {
 
 export function Legal({ page }: { page: 'privacy' | 'terms' }) {
   return <div className="app"><main className="main" style={{ maxWidth: 760, padding: '48px 24px', lineHeight: 1.8 }}>
-    <a href="/">Back to Settle</a>
+    <a href="/">Back to P2P Ledger</a>
     {page === 'privacy' ? <Privacy /> : <Terms />}
     <p><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/account-access">Account access and data requests</a> · <a href="/.well-known/security.txt">security.txt</a></p>
   </main>

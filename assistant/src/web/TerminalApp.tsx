@@ -704,7 +704,7 @@ export function TerminalApp() {
   return (
     <div className="bb" onKeyDown={onKeyDown}>
       <header className="bb-top">
-        <a className="bb-app-link" href="/">← settle app</a>
+        <a className="bb-app-link" href="/">← P2P Ledger</a>
         <span className="bb-logo">habit-console</span>
         <span className="bb-ticker">
           <span className={boot.live ? 'bb-up' : 'bb-down'}>{liveTag}</span>

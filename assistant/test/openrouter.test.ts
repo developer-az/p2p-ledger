@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FallbackChainProvider } from '../src/server/providers/fallback-chain.js';
 import { OpenRouterProvider } from '../src/server/providers/openrouter.js';
 import { openRouterModelCandidates } from '../src/server/providers/openrouter-models.js';
-import { isModelOutage, isPolicyBlocked } from '../src/server/providers/retry.js';
+import { isModelOutage, isPolicyBlocked, resetProviderCooldowns } from '../src/server/providers/retry.js';
 import type { AgentRequest } from '../src/server/providers/types.js';
 
 const req: AgentRequest = {
@@ -29,6 +29,7 @@ function jsonResponse(body: string, status: number): Response {
 }
 
 afterEach(() => {
+  resetProviderCooldowns();
   vi.unstubAllGlobals();
 });
 

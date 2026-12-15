@@ -18,7 +18,7 @@ function geminiModelId(env: NodeJS.ProcessEnv): string | undefined {
 /**
  * Picks the LLM from the environment.
  * - LLM_PROVIDER=gemini (default) | anthropic | openrouter
- * - OPENROUTER_API_KEY: when set with Gemini, auto-fallback on 429/5xx; or sole provider if Gemini key missing
+ * - OPENROUTER_API_KEY: when set with Gemini, auto-fallback on quota, auth, payment, tool-schema, and 5xx failures; or sole provider if Gemini key missing
  * - OPENROUTER_MODEL for OpenRouter; LLM_MODEL for Gemini/Anthropic only (not OpenRouter slugs)
  */
 export function providerFromEnv(env: NodeJS.ProcessEnv = process.env): LlmProvider {

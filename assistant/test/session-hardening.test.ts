@@ -54,7 +54,9 @@ function nextIp(): string {
 }
 
 function jsonHeaders(extra: Record<string, string> = {}): Record<string, string> {
-  return { 'content-type': 'application/json', 'x-forwarded-for': nextIp(), ...extra };
+  const headers: Record<string, string> = { 'content-type': 'application/json', 'x-forwarded-for': nextIp(), ...extra };
+  if (headers.cookie && !headers.origin) headers.origin = 'http://localhost';
+  return headers;
 }
 
 function post(api: ReturnType<typeof makeApp>['api'], path: string, body: unknown,
@@ -403,7 +405,7 @@ describe('session list and revocation', () => {
 
     const revoked = await api.request(`/api/auth/sessions/${encodeURIComponent(victim!.id)}`, {
       method: 'DELETE',
-      headers: { cookie: first.pair },
+      headers: { cookie: first.pair, origin: 'http://localhost' },
     });
     expect([200, 204]).toContain(revoked.status);
 
@@ -429,7 +431,7 @@ describe('session list and revocation', () => {
 
     const res = await api.request(`/api/auth/sessions/${encodeURIComponent(foreign[0]!.id)}`, {
       method: 'DELETE',
-      headers: { cookie: one.pair },
+      headers: { cookie: one.pair, origin: 'http://localhost' },
     });
     expect(res.status).toBe(404);
 

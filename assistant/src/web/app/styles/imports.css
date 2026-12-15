@@ -298,7 +298,7 @@
   align-items: center;
   min-height: 26px;
   padding: 0 var(--s3);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   font-size: var(--t-xs);
   font-weight: 600;
   white-space: nowrap;

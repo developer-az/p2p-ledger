@@ -3,6 +3,8 @@ import { m, useReducedMotion } from 'motion/react';
 import { api, isApiError, isMfaChallenge, type BootstrapResponse } from '../api.js';
 import { BrandMark } from './BrandMark.js';
 import { GoogleButton } from './GoogleButton.js';
+import { HeroBackdrop } from './HeroBackdrop.js';
+import { InkBlob, type InkMood } from './InkBlob.js';
 import { enter, staggerDelay } from './motion-presets.js';
 import {
   credentialToJson,
@@ -72,6 +74,8 @@ export function SignIn({
     ? boot?.identity?.signupAvailable !== false
     : boot?.identity?.signinAvailable !== false;
   const resetAvailable = boot?.identity?.passwordResetAvailable !== false;
+  // The mascot in the aside follows what the form is doing.
+  const mood: InkMood = busy ? 'thinking' : error || bootError ? 'alert' : challenge ? 'scanning' : 'idle';
 
   // The challenge is read once, then dropped so a reload starts at step one.
   useEffect(() => {
@@ -216,19 +220,23 @@ export function SignIn({
   return (
     <div className="signin">
       <div className="signin-top">
-        <a className="signin-home" href="/">
+        <a className="signin-home" href="/" aria-label="P2P Ledger home">
           <BrandMark size={24} />
-          <span>Settle</span>
+          <span className="brand-lockup" aria-hidden="true">
+            <span className="brand-lockup-kicker">P2P</span>
+            <span className="brand-lockup-name">Ledger</span>
+          </span>
         </a>
       </div>
 
       <div className="signin-grid">
         <m.div className="signin-main" {...enter(reduce)}>
-          <h1>{mode === 'create' ? 'Create your account' : 'Sign in to Settle'}</h1>
+          <p className="signin-eyebrow eyebrow-mono">{mode === 'create' ? 'New account' : 'Account'}</p>
+          <h1>{mode === 'create' ? 'Create your account' : 'Sign in to P2P Ledger'}</h1>
           <p className="signin-lede">
             {mode === 'create'
-              ? 'One email, one wallet, kept apart from the sample household.'
-              : 'Sign in to see your wallet and your logged entries.'}
+              ? 'One email and one wallet, kept apart from the sample household.'
+              : 'Welcome back. Your wallet and the entries you logged are here.'}
           </p>
 
           <form className="signin-form" aria-busy={busy} onSubmit={(e) => { e.preventDefault(); void (challenge ? submitMfa() : submitAccount()); }}>
@@ -407,17 +415,22 @@ export function SignIn({
           </p>
         </m.div>
 
-        <m.aside className="signin-aside glass" aria-labelledby="signin-aside-title" {...enter(reduce, staggerDelay(1, reduce))}>
-          <BrandMark size={40} className="signin-aside-mark" />
-          <p className="signin-aside-label" id="signin-aside-title">How your data is handled</p>
-          <ul className="signin-aside-list">
-            <li>Passwords are stored only as salted scrypt hashes.</li>
-            <li>Settle never asks for your bank password.</li>
-            <li>You can download your statement at any time.</li>
-            <li>Two-factor sign-in with an authenticator app.</li>
-            <li>Delete your account and data.</li>
-            <li>Sign in with a passkey.</li>
-          </ul>
+        <m.aside className="signin-aside ink-dark" aria-labelledby="signin-aside-title" {...enter(reduce, staggerDelay(1, reduce))}>
+          <HeroBackdrop variant="quiet" />
+          <div className="signin-aside-body">
+            <div className="signin-aside-blob" aria-hidden="true">
+              <InkBlob size={132} mood={mood} gaze />
+            </div>
+            <p className="signin-aside-label eyebrow-mono" id="signin-aside-title">How your data is handled</p>
+            <ul className="signin-aside-list">
+              <li>Passwords are stored only as salted scrypt hashes.</li>
+              <li>P2P Ledger never asks for your bank password.</li>
+              <li>You can download your statement at any time.</li>
+              <li>Two-factor sign-in with an authenticator app.</li>
+              <li>Delete your account and data.</li>
+              <li>Sign in with a passkey.</li>
+            </ul>
+          </div>
         </m.aside>
       </div>
     </div>

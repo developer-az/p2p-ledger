@@ -52,7 +52,7 @@ describe('account sign-in', () => {
     });
     expect(created.status).toBe(201);
     const body = await created.json() as { user: { email: string; displayName: string }; account: { id: string; owner: string } };
-    expect(body.user).toEqual({ email: 'sam@example.com', displayName: 'Sam Lee' });
+    expect(body.user).toEqual({ email: 'sam@example.com', displayName: 'Sam Lee', avatarConfig: null });
     expect(body.account.owner.startsWith('sam-lee-')).toBe(true);
     expect('funded' in body).toBe(false);
     const cookie = cookieFrom(created);
@@ -86,7 +86,7 @@ describe('account sign-in', () => {
     });
     expect(again.status).toBe(409);
 
-    const loggedOut = await api.request('/api/auth/logout', { method: 'POST', headers: { cookie } });
+    const loggedOut = await api.request('/api/auth/logout', { method: 'POST', headers: { cookie, origin: 'http://localhost' } });
     expect(loggedOut.status).toBe(200);
     const after = await api.request('/api/auth/session', { headers: { cookie } });
     expect(await after.json()).toEqual({ user: null });
@@ -197,7 +197,7 @@ describe('account sign-in', () => {
     });
     expect(created.status).toBe(201);
     const body = await created.json() as { user: { email: string; displayName: string }; account: { id: string; owner: string } };
-    expect(body.user).toEqual({ email: 'verify25@example.com', displayName: 'Verify Check 25' });
+    expect(body.user).toEqual({ email: 'verify25@example.com', displayName: 'Verify Check 25', avatarConfig: null });
     expect(body.account.owner.startsWith('verify-check-25-')).toBe(true);
 
     const handle = await api.request('/api/auth/register', {
@@ -223,7 +223,7 @@ it('rebases cash without deducting previously recorded expenses again', async ()
   const created = await api.request('/api/auth/register', { method: 'POST', headers: json,
     body: JSON.stringify({ email: 'baseline@example.com', password: 'correct-horse', displayName: 'Sam' }) });
   const { account } = await created.json() as { account: { id: string } };
-  const headers = { ...json, cookie: cookieFrom(created) };
+  const headers = { ...json, cookie: cookieFrom(created), origin: 'http://localhost' };
   const spend = await api.request(`/api/accounts/${account.id}/spends`, { method: 'POST', headers,
     body: JSON.stringify({ amountMinor: 2500, category: 'groceries', occurredAt: '2020-01-01T00:00:00Z' }) });
   expect(spend.status).toBe(201);

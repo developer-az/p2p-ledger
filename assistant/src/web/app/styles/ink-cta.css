@@ -1,0 +1,251 @@
+/* Living "New transaction" blob CTA. Glossy black ink with a chrome rim (the palette metal) in both
+   themes, two white eyes, a soft idle halo. Keyframes morph the blob and blink
+   the eyes; InkCTA's rAF-throttled pointer listener moves the pupils. */
+
+.app .ink-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px; /* the blob is its own shape; Shape does not square it */
+  background: none;
+  color: #f0ede6;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app .ink-cta:focus-visible {
+  outline: 2px solid var(--gold-hi);
+  outline-offset: 4px;
+}
+
+.app .ink-cta-body {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 20px 0 46px;
+  transform-origin: 50% 62%;
+  transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+
+.app .ink-cta:hover .ink-cta-body,
+.app .ink-cta:focus-visible .ink-cta-body {
+  transform: translateY(-1.5px) scale(1.04, 1.035);
+}
+
+.app .ink-cta:active .ink-cta-body {
+  transform: translateY(1px) scale(0.945, 0.87);
+  transition-duration: 90ms;
+}
+
+/* Chrome rim wrapping a glossy black body. */
+.app .ink-cta-blob {
+  position: absolute;
+  inset: -3px -4px;
+  z-index: 0;
+  border-radius: 48% 52% 50% 50% / 50% 51% 49% 50%;
+  background: linear-gradient(155deg, var(--gold-hi) 0%, var(--brand-gold) 26%, var(--gold-lo) 52%, var(--gold-hi) 74%, var(--gold-lo) 100%);
+  box-shadow:
+    0 7px 16px -8px rgb(0 0 0 / 58%),
+    0 0 18px -4px color-mix(in srgb, var(--brand-gold) 46%, transparent);
+  pointer-events: none;
+  animation:
+    ink-cta-morph 5.6s ease-in-out infinite alternate,
+    ink-cta-breathe 3.4s ease-in-out infinite;
+}
+
+.app .ink-cta-blob::before {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  border-radius: inherit;
+  background:
+    radial-gradient(68% 90% at 36% 14%, #434650 0%, #1d1f26 38%, #0d0e12 68%, #050608 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--warm-rgb) / 24%),
+    inset 0 -3px 7px rgb(0 0 0 / 52%);
+}
+
+/* Soft overhead sheen plus a small crisp specular dot. */
+.app .ink-cta-blob::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 26%;
+  top: 3px;
+  height: 36%;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side at 64% 46%, rgb(255 250 236 / 34%), transparent 78%),
+    radial-gradient(closest-side at 18% 62%, rgb(var(--warm-rgb) / 46%) 0%, transparent 62%);
+  pointer-events: none;
+}
+
+@keyframes ink-cta-morph {
+  0% { border-radius: 48% 52% 50% 50% / 50% 51% 49% 50%; }
+  35% { border-radius: 53% 47% 47% 53% / 52% 48% 52% 48%; }
+  70% { border-radius: 46% 54% 52% 48% / 48% 52% 48% 52%; }
+  100% { border-radius: 50% 50% 48% 52% / 51% 49% 51% 49%; }
+}
+
+@keyframes ink-cta-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.016, 1.032); }
+}
+
+/* Idle ripple: a faint metal halo that breathes under the blob. */
+.app .ink-cta-aura {
+  position: absolute;
+  inset: 2px 4px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--brand-gold) 46%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: ink-cta-ripple 3.6s var(--ease-in-out, ease-in-out) infinite;
+}
+
+.app .ink-cta:hover .ink-cta-aura {
+  animation-duration: 1.8s;
+}
+
+@keyframes ink-cta-ripple {
+  0% { opacity: 0; transform: scale(0.9, 0.82); }
+  30% { opacity: 0.55; }
+  100% { opacity: 0; transform: scale(1.14, 1.42); }
+}
+
+.app .ink-cta-eyes {
+  position: absolute;
+  left: 17px;
+  top: 50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.app .ink-cta-eye {
+  display: grid;
+  place-items: center;
+  width: 8px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fbf8f0;
+  box-shadow: inset 0 -2px 2px rgb(10 10 11 / 16%);
+  transform-origin: 50% 50%;
+  overflow: hidden;
+  animation: ink-cta-blink 5.4s linear infinite;
+}
+
+.app .ink-cta-eye + .ink-cta-eye {
+  animation-delay: 40ms;
+}
+
+@keyframes ink-cta-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96.5% { transform: scaleY(0.12); }
+}
+
+.app .ink-cta-pupil {
+  width: 3.6px;
+  height: 4.4px;
+  border-radius: 50%;
+  background: #0b0c0f;
+  will-change: transform;
+}
+
+.app .ink-cta-label {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  font-family: var(--font);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: #f0ede6;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 55%);
+}
+
+.app .ink-cta-label-short {
+  display: none;
+}
+
+/* Compact CTA below 1024px: shorter blob, "+ New" label. */
+@media (max-width: 1023px) {
+  .app .ink-cta {
+    height: 46px;
+  }
+
+  .app .ink-cta-body {
+    gap: 5px;
+    padding: 0 13px 0 37px;
+  }
+
+  .app .ink-cta-eyes {
+    left: 12px;
+    gap: 3px;
+  }
+
+  .app .ink-cta-eye {
+    width: 7px;
+    height: 9px;
+  }
+
+  .app .ink-cta-pupil {
+    width: 3.2px;
+    height: 4px;
+  }
+
+  .app .ink-cta-label {
+    font-size: 12.5px;
+  }
+
+  .app .ink-cta-label-full {
+    display: none;
+  }
+
+  .app .ink-cta-label-short {
+    display: inline;
+  }
+}
+
+/* Mobile top bar: compact CTA still has a comfortable 44px target. */
+@media (max-width: 767px) {
+  .app .ink-cta {
+    height: 44px;
+  }
+
+  .app .ink-cta-body {
+    padding: 0 12px 0 35px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .ink-cta-body {
+    transform: none !important;
+    transition: none;
+    will-change: auto;
+  }
+
+  .app .ink-cta-blob,
+  .app .ink-cta-eye,
+  .app .ink-cta-aura {
+    animation: none;
+  }
+
+  .app .ink-cta-aura {
+    opacity: 0;
+  }
+}

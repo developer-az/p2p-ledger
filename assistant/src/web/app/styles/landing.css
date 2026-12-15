@@ -1,395 +1,828 @@
-/* Landing page: paper, hairlines and numbers. Tokens only, no decoration.
-   See PLAN.md 7a.7. Every section is a 12-column row with a numbered label
-   column; under 768px the grid drops to 4 columns and the label stacks. */
+/* Landing page, "Ink & Chrome" (round 4): big heavy type, chrome sheen, raw borders and hard
+   shadows, tape and stickers. Zones alternate: ink hero, a strip of tape, bone demo, ink lab,
+   chrome security, bone run-it, ink closer. Every zone restates its own tokens (ink zones from
+   backdrop.css, bone and chrome below), and the metals follow the chosen palette, so contrast is
+   fixed in both themes and all four palettes. Content is always visible: no scroll observer, no
+   opacity gate. Motion is transform-only, sits behind prefers-reduced-motion: no-preference and
+   never delays legibility. Blackletter (--font-goth) is for the wordmark and one closing word. */
 
 .app .lp {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 var(--s6);
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--s6);
+  display: block;
+  min-width: 0;
+  overflow-x: clip;
   color: var(--ink);
   font-family: var(--font);
+  background: #08090b;
 }
+.app .lp-wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: var(--s6);
+}
+
+/* ---------- Zone tokens ---------- */
+
+/* Bone paper and chrome: the light token set, palette metals included. */
+.app .lp .lp-paper,
+.app .lp .lp-chrome {
+  --bg: #f2efe7;
+  --surface: #faf8f2;
+  --surface-2: #ebe7dc;
+  --surface-3: #e0dbce;
+  --line: #d3cebf;
+  --line-strong: #96907f;
+  --ink: #0a0a0b;
+  --ink-2: #26272b;
+  --muted: #54565c;
+  --faint: #62646a;
+  --pos: #14724a;
+  --neg: #c0261c;
+  --signal: #0f7a6b;
+  --rose: #b23e35;
+  --brand-gold: #7d8592;
+  --gold-hi: #c7ccd4;
+  --gold-lo: #4b525d;
+  --metal-hi: #f4f6f9;
+  --metal-mid: #aab2bd;
+  --on-metal: #0a0a0b;
+  color: var(--ink);
+  color-scheme: light;
+}
+:root[data-palette="acid"] .app .lp :is(.lp-paper, .lp-chrome) {
+  --brand-gold: #c8ff3d; --gold-hi: #e9ff9a; --gold-lo: #6c9400;
+  --metal-hi: #e4ff8a; --metal-mid: #bff02a; --on-metal: #0a0a0b;
+}
+:root[data-palette="blood"] .app .lp :is(.lp-paper, .lp-chrome) {
+  --brand-gold: #c4252b; --gold-hi: #f06a68; --gold-lo: #6e0f14;
+  --metal-hi: #ff8c86; --metal-mid: #ee4a45; --on-metal: #0a0a0b;
+}
+:root[data-palette="bullion"] .app .lp :is(.lp-paper, .lp-chrome) {
+  --brand-gold: #a8874a; --gold-hi: #d9bf86; --gold-lo: #7a6030;
+  --metal-hi: #f3dfae; --metal-mid: #d4b574; --on-metal: #17110a;
+}
+
+/* Derived on each zone element, so they resolve against that zone's own metals. */
+.app .lp :is(.lp-dark, .lp-paper, .lp-chrome) {
+  --lp-metal: linear-gradient(180deg, var(--metal-hi) 0%, var(--metal-mid) 100%);
+  --lp-metal-hover: linear-gradient(180deg, color-mix(in srgb, var(--metal-hi) 80%, #fff) 0%, color-mix(in srgb, var(--metal-mid) 80%, #fff) 100%);
+  --lp-chrome-text: linear-gradient(
+    180deg,
+    #fff 0%,
+    var(--gold-hi) 34%,
+    var(--brand-gold) 50%,
+    color-mix(in srgb, var(--gold-lo) 45%, var(--brand-gold)) 53%,
+    var(--gold-hi) 76%,
+    #fff 100%
+  );
+  --lp-focus: #0a0a0b;
+}
+.app .lp .lp-dark {
+  --lp-focus: var(--gold-hi);
+  --lp-shadow: rgb(var(--mid-rgb) / 0.5);
+}
+.app .lp :is(.lp-paper, .lp-chrome) { --lp-shadow: #0a0a0b; }
+
+.app .lp :focus-visible {
+  outline: 3px solid var(--lp-focus, var(--focus-ring));
+  outline-offset: 3px;
+}
+
+/* ---------- Hero band ---------- */
+
+.app .lp-band {
+  position: relative;
+  isolation: isolate;
+  background: #08090b;
+  overflow: clip;
+}
+.app .lp-band-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(8 9 11 / 0.88) 0%, rgb(8 9 11 / 0.55) 46%, rgb(8 9 11 / 0.1) 100%),
+    linear-gradient(180deg, rgb(8 9 11 / 0.3) 0%, transparent 30%, transparent 70%, rgb(8 9 11 / 0.7) 100%);
+}
+.app .lp-band > :not(.hb):not(.lp-band-veil) { position: relative; z-index: 1; }
 
 /* ---------- Header ---------- */
 
 .app .lp-header {
-  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--s4) var(--s6);
-  padding: var(--s6) 0;
+  padding-block: var(--s5);
 }
 .app .lp-brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--s2);
+  gap: 10px;
+  min-height: 44px;
   color: var(--ink);
-  font-weight: 600;
-  letter-spacing: -0.01em;
   text-decoration: none;
 }
-.app .lp-brand:hover { text-decoration: underline; text-underline-offset: 4px; }
-.app .lp-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s6); }
-.app .lp-nav a {
+.app .lp-brand .brand-mark { color: var(--gold-hi); }
+.app .lp-wordmark { display: inline-flex; align-items: baseline; gap: 0.3em; white-space: nowrap; }
+.app .lp-wordmark-a {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.app .lp .lp-goth {
+  font-family: var(--font-goth);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.app .lp-wordmark .lp-goth { font-size: 1.7rem; line-height: 1; color: var(--gold-hi); }
+.app .lp-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); }
+.app .lp-nav a:not(.lp-btn) {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--muted);
-  font-size: var(--t-sm);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-decoration: none;
+  text-transform: uppercase;
 }
-.app .lp-nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
-.app .lp-nav a.lp-btn-secondary { color: var(--ink); padding: 0 var(--s5); }
+.app .lp-nav a:not(.lp-btn)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 2px;
+  background: var(--lp-metal);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.app .lp-nav a:not(.lp-btn):hover { color: var(--ink); }
+.app .lp-nav a:not(.lp-btn):hover::before { transform: scaleX(1); }
+.app .lp-nav .lp-nav-signin { min-height: 40px; padding-inline: var(--s5); box-shadow: none; }
 
-/* ---------- Buttons and links ---------- */
+/* ---------- Buttons: raw edges, hard shadows, a real press ---------- */
 
-.app .lp-btn {
-  --tint: var(--ink);
-  --tint-strength: var(--tint-neutral);
+.app .lp .lp-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 var(--s5);
-  border-radius: var(--r2);
+  min-height: 48px;
+  padding: 0 var(--s6);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-pill);
+  background: transparent;
   color: var(--ink);
-  font: 500 var(--t-sm) var(--font);
+  font: 700 13px / 1 var(--font);
+  letter-spacing: 0.08em;
   text-decoration: none;
+  text-transform: uppercase;
   cursor: pointer;
+  box-shadow: 4px 4px 0 var(--lp-shadow);
 }
-.app .lp-btn-primary {
-  --tint: var(--accent);
-  --tint-strength: var(--tint-accent);
-  --tint-sheen: var(--glass-sheen-fill);
-  color: var(--accent-ink);
+.app .lp .lp-btn-primary {
+  min-height: 52px;
+  padding-inline: var(--s8);
+  border-color: color-mix(in srgb, var(--on-metal) 80%, var(--metal-mid));
+  background: var(--lp-metal);
+  color: var(--on-metal);
 }
-.app .lp-btn-primary:hover:not(:disabled) {
-  background-color: color-mix(
-    in srgb,
-    var(--accent-hover) 94%,
-    var(--glass-under)
-  );
-  box-shadow: var(--glass-shadow-hover);
-}
-.app .lp-btn-secondary { color: var(--ink); }
-.app .lp-btn-secondary:hover { box-shadow: var(--glass-shadow-hover); }
-.app .lp-btn:disabled {
-  border-color: var(--line);
-  background-color: var(--surface-3);
-  background-image: none;
+.app .lp .lp-dark .lp-btn-primary { border-color: var(--gold-hi); }
+.app .lp .lp-btn-primary:hover:not(:disabled) { background: var(--lp-metal-hover); }
+.app .lp .lp-btn-secondary:hover { background: var(--ink); color: var(--bg); }
+.app .lp .lp-btn:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--lp-shadow); }
+.app .lp .lp-btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--lp-shadow); }
+.app .lp .lp-dark .lp-btn-secondary { border-color: var(--gold-hi); color: var(--ink); background: rgb(8 9 11 / 0.35); }
+.app .lp .lp-dark .lp-btn-secondary:hover { background: var(--gold-hi); color: #0a0a0b; }
+.app .lp .lp-btn:disabled {
+  border-color: var(--line-strong);
+  background: var(--surface-3);
   color: var(--muted);
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   cursor: not-allowed;
 }
-.app .lp-link {
+.app .lp .lp-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--accent);
-  font-size: var(--t-sm);
-  text-decoration: none;
-}
-.app .lp-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-.app .lp :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r1); }
-
-/* ---------- Sections ---------- */
-
-.app .lp-section {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--s6);
-  row-gap: var(--s6);
-  padding: var(--s16) 0;
-  border-top: 1px solid var(--line);
-  min-width: 0;
-}
-.app .lp-label { grid-column: span 3; display: grid; gap: var(--s2); align-content: start; }
-.app .lp-content { grid-column: span 9; display: grid; gap: var(--s6); align-content: start; min-width: 0; }
-
-/* ---------- Reveals (see the observer in Welcome.tsx) ----------
-   Content is visible by default; the observer adds `js-reveal` on <html> once
-   at setup, and only then do sections wait for data-in. Nothing toggles during
-   scroll except data-in on the section itself. */
-
-html.js-reveal .app .lp-section {
-  opacity: 0;
-  transform: translateY(12px);
-}
-html.js-reveal .app .lp-section[data-in="true"] {
-  opacity: 1;
-  transform: none;
-  transition: opacity 400ms var(--ease-soft, cubic-bezier(0.32, 0.72, 0, 1)),
-    transform 400ms var(--ease-soft, cubic-bezier(0.32, 0.72, 0, 1));
-}
-
-/* ---------- 01 Signature: the guilloché dial ----------
-   The hero dial sits beside the headline on wide screens and above it below
-   1024px. The rosette turns once every 120s in CSS; the minute track follows
-   the scroll through the --dial-turn custom property that Welcome.tsx writes
-   on the dial element only. Off screen the animation is paused and no scroll
-   listener exists. */
-
-.app .lp-hero-copy { display: grid; gap: var(--s6); align-content: start; min-width: 0; }
-.app .lp-hero-dial {
-  --dial-turn: 0;
-  justify-self: start;
-  width: 120px;
-  height: 120px;
-}
-.app .lp-hero-dial > .brand-mark { display: block; width: 100%; height: auto; }
-
-@keyframes lp-dial-turn {
-  to { transform: rotate(360deg); }
-}
-
-.app .lp-hero-dial .dial-rosette,
-.app .lp-hero-dial .dial-track {
-  transform-box: view-box;
-  transform-origin: 32px 32px;
-}
-.app .lp-hero-dial .dial-rosette {
-  animation: lp-dial-turn 120s linear infinite;
-}
-.app .lp-hero-dial.is-paused .dial-rosette { animation-play-state: paused; }
-.app .lp-hero-dial .dial-track {
-  transform: rotate(calc(var(--dial-turn) * 1deg));
-}
-
-@media (min-width: 1024px) {
-  .app .lp-hero .lp-content {
-    grid-template-columns: minmax(0, 1fr) 280px;
-    column-gap: var(--s8);
-    align-items: center;
-  }
-  .app .lp-hero-copy { grid-column: 1; grid-row: 1; }
-  .app .lp-hero-dial {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-    width: 280px;
-    height: 280px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html.js-reveal .app .lp-section,
-  html.js-reveal .app .lp-section[data-in="true"] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-  .app .lp-hero-dial .dial-rosette { animation: none; }
-  .app .lp-hero-dial .dial-track { transform: none; }
-}
-.app .lp-num { font-family: var(--font-display); font-size: var(--t-base); line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--ink-2); }
-.app .lp-label-text {
-  margin: 0;
-  font-family: var(--font);
-  font-size: var(--t-xs);
-  font-weight: 500;
-  line-height: 1.4;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
   letter-spacing: 0.08em;
+  text-decoration: none;
   text-transform: uppercase;
-  color: var(--muted);
 }
+.app .lp .lp-link::after { content: "↗"; margin-left: var(--s2); color: var(--gold-hi); }
+.app .lp .lp-link:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.app .lp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s6); }
+.app .lp-error { margin: 0; font-size: var(--t-sm); color: var(--neg); }
 
-.app .lp h1,
-.app .lp-h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(36px, 5vw, 56px);
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.01em;
-  max-width: 22ch;
+/* ---------- Type ---------- */
+
+.app .lp .lp-sticker,
+.app .lp .lp-tag {
+  display: inline-block;
+  padding: 3px 9px 2px;
+  border-radius: calc(2px * var(--shape-k));
+  background: var(--lp-metal);
+  color: var(--on-metal);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
+.app .lp .lp-sticker { justify-self: start; margin: 0; transform: rotate(-2deg); box-shadow: 3px 3px 0 var(--lp-shadow); }
+.app .lp .lp-tag { transform: rotate(-1.5deg); vertical-align: middle; margin-left: var(--s2); }
+.app .lp-h1,
+.app .lp-h2,
+.app .lp-closer-line {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.app .lp-h1 { font-size: clamp(2.6rem, 1rem + 5.6vw, 5.6rem); }
+.app .lp-h2 { font-size: clamp(2.3rem, 1.1rem + 4.6vw, 4.9rem); }
+.app .lp em { font-style: normal; }
+.app .lp .lp-chrome-text {
+  color: var(--gold-hi);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .app .lp .lp-chrome-text {
+    background-image: var(--lp-chrome-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-bottom: 0.08em;
+  }
+}
+/* Highlighter mark: the palette metal as a block behind one word, black type on it. */
+.app .lp .lp-mark {
+  display: inline-block;
+  padding: 0 0.14em;
+  border-radius: calc(4px * var(--shape-k));
+  background: var(--lp-metal);
+  color: var(--on-metal);
+  transform: rotate(-1.5deg);
+}
+.app .lp .lp-mark--ink { background: #0a0a0b; color: var(--metal-hi); }
 .app .lp-lede {
   margin: 0;
-  font-size: var(--t-md);
-  line-height: 1.6;
+  max-width: 40ch;
   color: var(--ink-2);
-  max-width: 60ch;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.4rem);
+  font-weight: 500;
+  line-height: 1.4;
 }
-.app .lp-body { margin: 0; font-size: var(--t-md); line-height: 1.6; color: var(--ink-2); max-width: 60ch; }
-.app .lp-kicker { margin: 0; font-size: var(--t-sm); color: var(--muted); }
-.app .lp-note { margin: 0; font-size: var(--t-sm); color: var(--muted); max-width: 60ch; }
-.app .lp-error { margin: 0; font-size: var(--t-sm); color: var(--neg); }
-.app .lp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s6); }
-
-/* ---------- 02 Pipeline ---------- */
-
-.app .lp-flow { display: block; width: 100%; height: auto; color: var(--ink); overflow-wrap: anywhere; }
-/* The diagram carries the glass material: an SVG shape cannot hold a backdrop
-   filter, so the panel behind it frosts and the boxes take the translucent
-   fill on top of it. */
-.app .lp-flow.glass { padding: var(--s5); border-radius: var(--r4, 16px); }
-/* Under 640px the diagram is too dense to read; the numbered list stands alone. */
-@media (max-width: 639px) {
-  .app .lp-flow { display: none; }
+.app .lp-fine { margin: 0; color: var(--muted); font-size: var(--t-sm); }
+.app .lp-sub {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--ink-2);
+  font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.3rem);
+  font-weight: 500;
+  line-height: 1.4;
 }
-.app .lp-flow-box { fill: var(--glass-bg); stroke: currentColor; stroke-width: 1; }
-.app .lp-flow-link { fill: none; stroke: currentColor; stroke-width: 1; }
-.app .lp-flow text { fill: currentColor; font-family: var(--font); }
-.app .lp-flow-step { font-size: 13px; fill: var(--muted); }
-.app .lp-flow-name { font-size: 17px; font-weight: 500; }
+/* On the metal slab (Security) the supporting line sits on the darker palette
+   metals (Blood), so it uses full ink; --ink-2 only clears on the bone zones. */
+.app .lp .lp-chrome .lp-sub { color: var(--ink); }
+.app .lp-sec-head { display: grid; gap: var(--s4); align-content: start; min-width: 0; margin-bottom: clamp(1.75rem, 1.2rem + 2vw, 3rem); }
 
-.app .lp-stages {
+/* ---------- Hero ---------- */
+
+.app .lp-hero { padding-top: var(--s6); padding-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
+.app .lp-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: var(--s10);
+  align-items: center;
+  min-height: min(70svh, 640px);
+}
+.app .lp-hero-copy { display: grid; gap: var(--s6); align-content: center; min-width: 0; }
+
+/* The stage: a chrome pass, the blob and a floating figure, each at its own depth. */
+.app .lp-stage {
+  --sx: 0;
+  --sy: 0;
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  aspect-ratio: 1 / 1.04;
+  justify-self: end;
+  min-width: 0;
+  touch-action: pan-y;
+}
+.app .lp-stage-pass {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  width: 70%;
+  transform: translate3d(calc(var(--sx) * -18px), calc(var(--sy) * -14px), 0);
+}
+.app .lp-stage-blob {
+  position: absolute;
+  left: 0;
+  bottom: 4%;
+  z-index: 3;
+  width: 50%;
+  pointer-events: none;
+  transform: translate3d(calc(var(--sx) * 28px), calc(var(--sy) * 20px), 0);
+  filter: drop-shadow(0 22px 26px rgb(0 0 0 / 0.55));
+}
+.app .lp-stage-blob .ink-blob { display: block; width: 100%; height: auto; }
+.app .lp-squish { display: block; transform-origin: 50% 100%; }
+.app .lp-stage-fig {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  max-width: 62%;
+  transform: translate3d(calc(var(--sx) * -36px), calc(var(--sy) * -24px), 0);
+}
+
+/* The pass: black card, chrome edge, a glint that follows the pointer. */
+.app .lp-pass {
+  --px: 0;
+  --py: 0;
+  --gx: 30%;
+  --gy: 10%;
+  position: relative;
+  margin: 0;
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s5);
+  border: 3px solid transparent;
+  border-radius: var(--r4);
+  background:
+    radial-gradient(90% 70% at var(--gx) var(--gy), rgb(255 255 255 / 0.16), transparent 58%) padding-box,
+    linear-gradient(160deg, #15171b 0%, #0a0b0d 60%, #101216 100%) padding-box,
+    linear-gradient(165deg, var(--gold-hi) 0%, var(--brand-gold) 38%, color-mix(in srgb, var(--gold-lo) 55%, var(--brand-gold)) 50%, var(--gold-hi) 72%, var(--brand-gold) 100%) border-box;
+  box-shadow: 0 34px 60px -26px rgb(0 0 0 / 0.9), 10px 10px 0 rgb(var(--mid-rgb) / 0.3);
+  color: #f0ede6;
+  transform: perspective(900px) rotateX(calc(var(--py) * -10deg)) rotateY(calc(var(--px) * 12deg)) rotate(2deg);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.app .lp-pass-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.app .lp-pass-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold-hi);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.app .lp-pass-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #d6d3cc;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.app .lp-pass-live .signal-dot { width: 7px; height: 7px; animation: none; }
+.app .lp-pass-main { display: grid; gap: 2px; }
+.app .lp-pass-label { color: #a5a7ad; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.app .lp-pass-cash {
+  color: var(--gold-hi);
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 1.3rem + 1.6vw, 2.75rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .app .lp-pass-cash {
+    background-image: var(--lp-chrome-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-bottom: 0.06em;
+  }
+}
+.app .lp-pass-rows { margin: 0; display: grid; gap: 6px; }
+.app .lp-pass-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); padding-top: 6px; border-top: 1px solid rgb(240 237 230 / 0.16); }
+.app .lp-pass-row dt { font-size: 12px; color: #a5a7ad; }
+.app .lp-pass-row dd { margin: 0; font-size: 12px; color: #f0ede6; text-align: right; }
+.app .lp-pass-row dd.lp-pass-neg { color: #ff9a92; }
+.app .lp-pass-row dd.lp-pass-pos { color: #62d6c4; }
+.app .lp-pass-foot { margin: 0; color: #a5a7ad; font-size: 11px; }
+
+/* ---------- Tape ---------- */
+
+.app .lp-tape {
+  position: relative;
+  z-index: 5;
+  margin-top: -2px;
+  padding-block: 20px;
+  overflow: clip;
+  background: #08090b;
+}
+.app .lp-tape-band {
+  margin-inline: -3vw;
+  border-block: 3px solid #0a0a0b;
+  background: var(--metal-fill, linear-gradient(180deg, var(--metal-hi), var(--metal-mid)));
+  color: var(--on-metal);
+  transform: rotate(-1.3deg);
+  overflow: hidden;
+  box-shadow: 0 10px 0 rgb(var(--mid-rgb) / 0.22);
+}
+.app .lp-tape-track { display: flex; width: max-content; }
+.app .lp-tape-run {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .lp-tape-run li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s3);
+  padding: 12px 0 11px var(--s6);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.35rem);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.app .lp-tape-amt { font-family: var(--mono); font-size: 0.8em; font-weight: 500; letter-spacing: 0; }
+.app .lp-tape-star { padding-left: var(--s4); font-size: 0.8em; }
+
+/* ---------- Zones ---------- */
+
+.app .lp .lp-zone {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: clamp(3.75rem, 2.2rem + 6vw, 7rem);
+  color: var(--ink);
+}
+.app .lp .lp-zone > .lp-wrap { position: relative; z-index: 1; }
+
+/* Bone paper with a fine grain. */
+.app .lp .lp-paper {
+  background:
+    radial-gradient(55% 40% at 100% 0%, rgb(var(--mid-rgb, 170 178 189) / 0.14), transparent 70%),
+    var(--bg);
+}
+.app .lp .lp-paper::after,
+.app .lp .lp-chrome::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--grain-img);
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+}
+
+/* Ink zone with a faint plotting grid. */
+.app .lp .lp-inkzone {
+  background:
+    linear-gradient(rgb(var(--mid-rgb) / 0.05) 1px, transparent 1px) 0 0 / 100% 56px,
+    linear-gradient(90deg, rgb(var(--mid-rgb) / 0.05) 1px, transparent 1px) 0 0 / 56px 100%,
+    radial-gradient(60% 50% at 90% 0%, rgb(var(--mid-rgb) / 0.2), transparent 70%),
+    #0b0c0e;
+}
+
+/* Chrome: a polished silver (or palette) slab with a horizon line. */
+.app .lp .lp-chrome {
+  background:
+    linear-gradient(180deg, transparent 36%, rgb(255 255 255 / 0.5) 47%, rgb(10 10 11 / 0.14) 51%, transparent 62%),
+    linear-gradient(180deg, var(--metal-hi) 0%, var(--metal-mid) 100%);
+}
+
+/* Security: black plates riveted onto the chrome. */
+.app .lp .lp-vault {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--s5);
 }
-.app .lp-stage { display: grid; gap: var(--s2); align-content: start; min-width: 0; }
-.app .lp-stage-head { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2); }
-.app .lp-stage-name { font-size: var(--t-base); font-weight: 600; color: var(--ink); }
-.app .lp-stage-body { margin: 0; font-size: var(--t-sm); line-height: 1.55; color: var(--muted); }
-.app .lp-tag {
-  --tint: var(--ink);
-  --tint-strength: var(--tint-neutral);
-  display: inline-flex;
-  align-items: center;
-  min-height: 22px;
-  padding: 0 var(--s2);
-  border-radius: var(--r1);
-  color: var(--ink-2);
-  font-size: var(--t-xs);
-  font-weight: 500;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-.app .lp-tag.is-planned { color: var(--muted); }
-.app .lp-tag.is-live { color: var(--accent); }
-
-/* ---------- 03 Sample data ---------- */
-
-.app .lp-figs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--line);
-  border-block: 1px solid var(--line);
-  min-width: 0;
-}
-.app .lp-fig {
+.app .lp .lp-vault-item {
+  position: relative;
   display: grid;
   gap: var(--s2);
-  align-content: start;
-  min-height: 104px;
+  align-content: end;
   min-width: 0;
-  padding: var(--s4);
-  background: var(--glass-bg);
+  min-height: 168px;
+  padding: var(--s6);
+  border: 2px solid #0a0a0b;
+  border-radius: var(--r4);
+  background: linear-gradient(165deg, #1a1c21 0%, #0a0a0b 70%);
+  color: #f0ede6;
+  box-shadow: 6px 6px 0 rgb(10 10 11 / 0.5);
 }
-.app .lp-fig-label {
-  margin: 0;
-  font-size: var(--t-xs);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+.app .lp .lp-vault-item::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--metal-mid) 55%, var(--gold-lo));
+  box-shadow: 0 0 0 2px #0a0a0b;
 }
-.app .lp-fig-value {
+.app .lp .lp-vault-title {
   margin: 0;
-  min-height: 34px;
+  color: var(--metal-hi);
   font-family: var(--font-display);
-  font-size: clamp(22px, 6vw, 34px);
-  font-weight: 400;
-  line-height: 1.15;
-  color: var(--ink);
-  white-space: nowrap;
+  font-size: clamp(1.15rem, 1rem + 0.5vw, 1.45rem);
+  line-height: 1.05;
+  text-transform: uppercase;
 }
-/* The category name keeps together; the share drops under it when they do not fit. */
-.app .lp-fig-category { white-space: normal; }
-.app .lp-fig-name { white-space: nowrap; }
-.app .lp-fig-share { display: inline-block; white-space: nowrap; margin-left: var(--s2); font-size: var(--t-sm); color: var(--muted); }
-.app .lp-fig-wide { grid-column: 1 / -1; min-height: 0; }
-.app .lp-chart { display: block; width: 100%; height: 104px; }
-.app .lp-bar { fill: var(--ink); fill-opacity: 0.7; }
-.app .lp-baseline { stroke: var(--line); stroke-width: 1; }
-.app .lp-axis {
-  display: flex;
-  justify-content: space-between;
-  margin: var(--s2) 0 0;
-  font-size: var(--t-xs);
-  color: var(--muted);
+.app .lp .lp-vault-body { margin: 0; color: #d6d3cc; font-size: var(--t-sm); line-height: 1.45; }
+
+/* Run it. */
+.app .lp .lp-run-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 4.5vw, 4.5rem);
+  align-items: center;
 }
-
-/* ---------- 04 Security ---------- */
-
-.app .lp-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); max-width: 60ch; }
-.app .lp-line { display: grid; grid-template-columns: var(--s6) minmax(0, 1fr); gap: var(--s3); align-items: baseline; }
-.app .lp-line-num { font-family: var(--font-display); font-size: var(--t-base); line-height: 1.2; color: var(--ink-2); }
-.app .lp-line-body { margin: 0; font-size: var(--t-md); line-height: 1.5; color: var(--ink-2); }
-
-/* ---------- 05 Run it ---------- */
-
-.app .lp-code {
+.app .lp .lp-run-grid .lp-sec-head { margin-bottom: 0; }
+.app .lp .lp-run-terminal { min-width: 0; }
+.app .lp .lp-terminal {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4) var(--s5) var(--s5);
+  border: 2px solid #0a0a0b;
+  border-radius: var(--r4);
+  background: linear-gradient(165deg, #16181c 0%, #0a0a0b 70%);
+  color: #f0ede6;
   font-family: var(--mono);
-  font-size: var(--t-sm);
-  padding: 2px var(--s2);
-  border: 1px solid var(--line);
-  border-radius: var(--r1);
-  background: var(--surface-2);
-  color: var(--ink);
+  box-shadow: 8px 8px 0 var(--metal-mid);
   overflow-wrap: anywhere;
 }
+.app .lp .lp-quick-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding-bottom: var(--s3); border-bottom: 1px solid rgb(240 237 230 / 0.16); }
+.app .lp .lp-quick-dots { display: inline-flex; gap: 6px; }
+.app .lp .lp-quick-dots i { width: 10px; height: 10px; border-radius: 50%; background: #3a3d44; }
+.app .lp .lp-quick-dots i:first-child { background: var(--metal-mid); }
+.app .lp .lp-quick-copy {
+  min-height: 40px;
+  padding: 0 var(--s4);
+  border: 2px solid #0a0a0b;
+  border-radius: var(--r-pill);
+  background: var(--lp-metal);
+  color: var(--on-metal);
+  font: 700 12px / 1 var(--font);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 rgb(240 237 230 / 0.28);
+}
+.app .lp .lp-quick-copy:hover { background: var(--lp-metal-hover); transform: translate(-1px, -1px); }
+.app .lp .lp-quick-copy:active { transform: translate(2px, 2px); box-shadow: none; }
+.app .lp .lp-terminal :focus-visible { outline-color: var(--metal-hi); }
+.app .lp .lp-quick-pre {
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: clamp(0.75rem, 0.7rem + 0.25vw, 0.9rem);
+  line-height: 1.8;
+  color: #f0ede6;
+  background: none;
+  border: 0;
+  white-space: pre;
+}
+.app .lp .lp-quick-pre code { font-family: inherit; }
+.app .lp .lp-quick-status { margin: 0; color: #a5a7ad; font-size: 12px; }
 
-/* Screen-reader-only text that repeats a chart's total. */
-.app .lp-sr {
+/* ---------- Closer ---------- */
+
+.app .lp-closer {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: #08090b;
+  padding-block: clamp(4.5rem, 3rem + 7vw, 9rem);
+}
+.app .lp-closer::before {
+  content: "";
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(55% 90% at 85% 40%, rgb(var(--mid-rgb) / 0.26), transparent 70%),
+    radial-gradient(60% 80% at 8% 110%, rgb(var(--mid-rgb) / 0.14), transparent 70%);
+}
+.app .lp-closer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--grain-img);
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.app .lp-closer-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s10);
+  align-items: center;
+}
+.app .lp-closer-copy { display: grid; gap: var(--s6); min-width: 0; }
+.app .lp-closer-line { font-size: clamp(3rem, 1rem + 7.4vw, 7.2rem); line-height: 0.88; }
+.app .lp-closer-line .lp-goth { display: inline-block; font-size: 1.14em; line-height: 0.9; }
+.app .lp-closer-blob { pointer-events: none; filter: drop-shadow(0 22px 26px rgb(0 0 0 / 0.6)); }
+
+/* ---------- Scroll indicator ---------- */
+
+.app .lp-topthread {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 70;
+  pointer-events: none;
+  background: rgb(10 10 11 / 0.55);
+}
+.app .lp-topthread-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--metal-mid), var(--metal-hi));
+}
+.app .lp-dots { display: none; }
+@media (min-width: 1200px) {
+  .app .lp-dots {
+    position: fixed;
+    right: 16px;
+    top: 50%;
+    z-index: 60;
+    display: grid;
+    gap: 6px;
+    transform: translateY(-50%);
+  }
+  .app .lp-dot {
+    position: relative;
+    display: block;
+    width: 22px;
+    height: 22px;
+    text-decoration: none;
+  }
+  .app .lp-dot::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border: 2px solid #f0ede6;
+    border-radius: 50%;
+    background: #0a0a0b;
+    box-shadow: 0 0 0 1px #0a0a0b;
+  }
+  .app .lp-dot[aria-current]::before { width: 12px; height: 26px; margin: -13px 0 0 -6px; border-radius: 6px; background: var(--metal-mid); border-color: #0a0a0b; box-shadow: 0 0 0 2px #f0ede6; }
+  .app .lp-dot-label {
+    position: absolute;
+    right: calc(100% + 8px);
+    top: 50%;
+    padding: 4px 9px 3px;
+    border: 2px solid #0a0a0b;
+    border-radius: calc(3px * var(--shape-k));
+    background: var(--lp-metal, var(--metal-mid));
+    color: var(--on-metal);
+    font-family: var(--font-display);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-50%) translateX(6px) rotate(-2deg);
+  }
+  .app .lp-dot:hover .lp-dot-label,
+  .app .lp-dot:focus-visible .lp-dot-label { opacity: 1; transform: translateY(-50%) rotate(-2deg); }
 }
 
-/* ---------- Under 768px: 4 columns, label above the content ---------- */
+/* ---------- Motion (transform-only, never gates legibility) ---------- */
+
+@keyframes lp-intro {
+  from { transform: translateY(16px); }
+  to { transform: none; }
+}
+@keyframes lp-tape-run {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes lp-squish {
+  0% { transform: scale(1, 1); }
+  28% { transform: scale(1.16, 0.8); }
+  62% { transform: scale(0.94, 1.08); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes lp-rise {
+  from { transform: translateY(44px) rotate(-1deg); }
+  to { transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app .lp-hero-copy > * { animation: lp-intro 600ms var(--ease-expo) both; }
+  .app .lp-hero-copy > *:nth-child(2) { animation-delay: 50ms; }
+  .app .lp-hero-copy > *:nth-child(3) { animation-delay: 100ms; }
+  .app .lp-hero-copy > *:nth-child(4) { animation-delay: 150ms; }
+  .app .lp-tape-track { animation: lp-tape-run 42s linear infinite; }
+  .app .lp-tape:hover .lp-tape-track { animation-play-state: paused; }
+  .app .lp-squish.is-squish { animation: lp-squish 420ms var(--ease-out-strong) both; }
+  .app .lp-stage-pass,
+  .app .lp-stage-blob,
+  .app .lp-stage-fig { transition: transform 520ms var(--ease-expo); }
+  .app .lp-pass { transition: transform 420ms var(--ease-expo); }
+  .app .lp .lp-btn { transition: transform 160ms var(--ease-out-strong), box-shadow 160ms var(--ease-out-strong), background-color 160ms ease, color 160ms ease; }
+  .app .lp-nav a:not(.lp-btn)::before { transition: transform 320ms var(--ease-expo); }
+  .app .lp .lp-vault-item { transition: transform 260ms var(--ease-expo), box-shadow 260ms var(--ease-expo); }
+  .app .lp .lp-vault-item:hover { transform: translate(-4px, -4px) rotate(-0.8deg); box-shadow: 10px 10px 0 rgb(10 10 11 / 0.5); }
+  .app .lp-dot-label { transition: opacity 160ms ease, transform 220ms var(--ease-expo); }
+  .app .lp .lp-mark { transition: transform 260ms var(--ease-out-strong); }
+  .app .lp .lp-sec-head:hover .lp-mark { transform: rotate(1.5deg) scale(1.04); }
+}
+
+/* Scroll-linked rise: the heading and the interactive cards slide into place as they enter.
+   Transform only, so everything is readable at rest and in browsers without view timelines. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .app .lp .lp-sec-head,
+    .app .lp .lp-vault-item,
+    .app .lp .lp-run-terminal {
+      animation: lp-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .lp-stage-pass,
+  .app .lp-stage-blob,
+  .app .lp-stage-fig { transform: none; }
+  .app .lp-pass { transform: none; will-change: auto; }
+  .app .lp-tape-band { transform: none; }
+  .app .lp-tape-track { width: auto; flex-wrap: wrap; }
+  .app .lp-tape-run + .lp-tape-run { display: none; }
+  .app .lp-tape-run { flex-wrap: wrap; }
+  .app .lp .lp-btn:hover:not(:disabled),
+  .app .lp .lp-btn:active:not(:disabled) { transform: none; }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1099px) {
+  .app .lp .lp-vault { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1023px) {
+  .app .lp-hero-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s8); min-height: 0; }
+  .app .lp-stage { justify-self: center; max-width: 460px; }
+  .app .lp .lp-run-grid { grid-template-columns: minmax(0, 1fr); }
+  .app .lp-closer-inner { grid-template-columns: minmax(0, 1fr); }
+  .app .lp-closer-blob { order: -1; justify-self: start; }
+}
 
 @media (max-width: 767px) {
-  .app .lp {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: var(--s4);
-    padding: 0 var(--s4);
-  }
-  .app .lp-header { padding: var(--s4) 0; }
+  .app .lp-wrap { padding-inline: var(--s4); }
+  .app .lp-header { padding-block: var(--s3); }
   .app .lp-nav { gap: var(--s2) var(--s4); }
-  .app .lp-nav a:not(.lp-nav-signin) { display: none; }
-  .app .lp-section {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: var(--s4);
-    row-gap: var(--s4);
-    padding: var(--s10) 0;
-  }
-  .app .lp-label,
-  .app .lp-content { grid-column: 1 / -1; }
-  .app .lp-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s3); }
-  .app .lp-stages { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
-  .app .lp-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app .lp-nav a:not(.lp-btn) { display: none; }
+  .app .lp-hero { padding-top: var(--s2); }
+  .app .lp-hero-copy { gap: var(--s5); }
+  .app .lp-stage { max-width: 360px; }
+  .app .lp-stage-fig { max-width: 66%; }
+  .app .lp-actions { gap: var(--s3) var(--s5); }
+  .app .lp .lp-btn-primary { padding-inline: var(--s6); }
+  .app .lp .lp-vault { grid-template-columns: minmax(0, 1fr); }
+  .app .lp .lp-vault-item { min-height: 128px; }
+  .app .lp .lp-terminal { padding-inline: var(--s4); box-shadow: 5px 5px 0 var(--metal-mid); }
+  .app .lp-closer-blob .ink-blob { width: 150px; height: auto; }
 }
-
-/* Polish on main's look: bigger serif headline, gold glow behind the dial, firmer CTA. */
-.app .lp-h1 { font-size: clamp(44px, 6vw, 72px); line-height: 1.0; max-width: 14ch; }
-.app .lp-hero-dial { position: relative; }
-.app .lp-hero-dial::before { content: ""; position: absolute; inset: -18%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, var(--wash-gold), transparent 72%); }
-.app .lp-btn-primary { color: var(--accent-ink); font-weight: 600; min-height: 48px; padding-inline: var(--s6); }
-.app .lp-label-text { letter-spacing: 0.1em; }
-
-/* ---------- Design review fixes (contrast, hit areas) ---------- */
-/* Small text on tinted fills needs 4.5:1: use the stronger ink tones, not --muted. */
-.app .lp-tag.is-live { color: var(--accent-hover); }
-.app .lp-tag.is-planned { color: var(--ink-2); }
-.app .shell-badge, .app .shell-search kbd, .app .pill { color: var(--ink-2); }
-/* 44px-class hit areas for inline links and small controls without changing their look. */
-.app .v-link, .app .link-btn, .app .site-footer a, .app .lp-nav a:not(.lp-btn) { position: relative; }
-.app .v-link::after, .app .link-btn::after, .app .site-footer a::after, .app .lp-nav a:not(.lp-btn)::after { content: ""; position: absolute; inset: -12px -8px; }
-.app .v-seg button { min-height: 36px; }

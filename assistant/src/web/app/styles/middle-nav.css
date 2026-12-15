@@ -1,0 +1,404 @@
+/* Rotating middle navigation: the primary wheel of section faces, in real CSS
+   3D, sitting in the obsidian command bar. The current section is an obsidian
+   face in a chrome rim with gloss and a live dot; neighbours are quieter
+   ink faces with their group accent on the icon. The well stays obsidian in
+   both themes (a device on a bench), so its colours are fixed here rather than
+   themed. Only transform and opacity ever animate. */
+
+.app .mid-nav {
+  --mn-obs-1: #272a33;
+  --mn-obs-2: #08090c;
+  --mn-paper: #f0ede6;
+  --mn-paper-dim: #c4c4c0;
+  --mn-idx: #a4a6ab;
+  --mn-face-1: #24272f;
+  --mn-face-2: #121419;
+  --mn-line: rgb(var(--hi-rgb) / 16%);
+  --mn-live: #62d6c4;
+  --mn-ease: var(--spring-snappy, cubic-bezier(0.16, 1, 0.3, 1));
+  --mn-accent: var(--brand-gold);
+  --mn-accent-hi: var(--gold-hi);
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 600px;
+  margin-inline: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ---------- Pod: the glass well the ring sits in ---------- */
+
+.app .mid-nav-pod {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid rgb(var(--hi-rgb) / 20%);
+  border-radius: var(--r-pill);
+  background:
+    linear-gradient(180deg, rgb(32 34 41 / 84%), rgb(8 9 12 / 94%));
+  box-shadow:
+    inset 0 2px 10px rgb(0 0 0 / 58%),
+    inset 0 -1px 0 rgb(var(--warm-rgb) / 8%),
+    0 1px 0 rgb(var(--warm-rgb) / 7%),
+    0 8px 22px -14px rgb(0 0 0 / 80%);
+}
+
+/* Floor reflection: a faint champagne sheen glazed on the bottom lip of the well. */
+.app .mid-nav-pod::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  width: 56%;
+  height: 9px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(50% 60% at 50% 0%, rgb(var(--hi-rgb) / 24%), transparent 78%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Perspective lives on the stage. Its overflow clips the far faces and the mask
+   fades them, so the ring reads as a curved band rather than a full cylinder. */
+.app .mid-nav-stage {
+  position: relative;
+  height: calc(var(--mn-h) + 12px);
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+  overflow: hidden;
+  border-radius: inherit;
+  cursor: grab;
+  touch-action: pan-y;
+  overscroll-behavior-x: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+}
+
+.app .mid-nav-stage[data-dragging] {
+  cursor: grabbing;
+}
+
+.app .mid-nav-ring {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: var(--mn-w);
+  height: var(--mn-h);
+  margin: 0 0 0 calc(var(--mn-w) / -2);
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+  transition: transform 720ms var(--mn-ease);
+  will-change: transform;
+}
+
+/* ---------- Faces ---------- */
+
+.app .mid-face {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: opacity 520ms var(--ease-expo, ease);
+}
+
+.app .mid-face[data-off="1"] { opacity: 0.94; }
+.app .mid-face[data-off="2"] { opacity: 0.62; }
+.app .mid-face[data-off="3"] { opacity: 0.28; }
+
+.app .mid-face[data-group="workspace"] { --mn-accent: #62d6c4; --mn-accent-hi: #8fe7d8; }
+.app .mid-face[data-group="money"] { --mn-accent: var(--gold-hi); --mn-accent-hi: var(--gold-hi); }
+.app .mid-face[data-group="data"] { --mn-accent: var(--brand-gold); --mn-accent-hi: #ece8dc; }
+.app .mid-face[data-group="account"] { --mn-accent: var(--brand-gold); --mn-accent-hi: var(--gold-hi); }
+
+.app .mid-face a {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid var(--mn-line);
+  border-radius: calc(14px * var(--shape-k));
+  background: linear-gradient(165deg, var(--mn-face-1), var(--mn-face-2));
+  box-shadow:
+    inset 0 1px 0 rgb(var(--warm-rgb) / 12%),
+    0 2px 8px rgb(0 0 0 / 42%);
+  color: var(--mn-paper-dim);
+  font-family: var(--font);
+  text-decoration: none;
+  -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+/* Gloss: one static highlight across the top half, the way light sits on a glazed face. */
+.app .mid-face a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgb(var(--warm-rgb) / 22%) 0%, rgb(var(--warm-rgb) / 5%) 34%, transparent 54%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.app .mid-face a:hover {
+  border-color: rgb(var(--hi-rgb) / 42%);
+  color: var(--mn-paper);
+}
+
+.app .mid-face a:focus-visible {
+  outline: 2px solid var(--gold-hi);
+  outline-offset: 2px;
+}
+
+.app .mid-face[data-selected] a {
+  border-color: rgb(var(--hi-rgb) / 46%);
+  color: var(--mn-paper);
+}
+
+.app .mid-face-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--mn-idx);
+}
+
+.app .mid-face-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.app .mid-face-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--mn-accent);
+}
+
+.app .mid-face-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+
+/* The current section: obsidian glass in a champagne rim. Weight, the live dot
+   and the index mark it as well as colour. */
+.app .mid-face[data-active] a {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(165deg, var(--mn-obs-1), var(--mn-obs-2)) padding-box,
+    var(--rim-gold) border-box;
+  box-shadow:
+    inset 0 1px 0 rgb(var(--warm-rgb) / 28%),
+    inset 0 -8px 14px -10px rgb(var(--hi-rgb) / 26%),
+    0 0 0 1px rgb(var(--hi-rgb) / 16%),
+    0 10px 26px -10px rgb(var(--mid-rgb) / 52%),
+    0 2px 8px rgb(0 0 0 / 55%);
+  color: var(--mn-paper);
+}
+
+.app .mid-face[data-active] a::after {
+  opacity: 0.95;
+}
+
+.app .mid-face[data-active] .mid-face-label {
+  font-weight: 600;
+}
+
+.app .mid-face[data-active] .mid-face-meta {
+  color: #d6d3cc;
+}
+
+.app .mid-face[data-active] .mid-face-icon {
+  color: var(--mn-accent-hi);
+}
+
+.app .mid-face-live {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mn-live);
+  box-shadow: 0 0 0 3px rgb(98 214 196 / 22%), 0 0 8px rgb(98 214 196 / 60%);
+}
+
+/* The soft elliptical floor shadow and gold glow under the pod. Static. */
+.app .mid-nav-floor {
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: min(72%, 340px);
+  height: 14px;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(50% 50% at 50% 50%, rgb(0 0 0 / 55%), transparent 100%),
+    radial-gradient(42% 50% at 50% 50%, color-mix(in srgb, var(--brand-gold) 32%, transparent), transparent 100%);
+  filter: blur(1px);
+  pointer-events: none;
+}
+
+/* Compact tier (768 to 1023px): a smaller face with a tighter label. */
+.app .mid-nav[data-tier="compact"] .mid-face a {
+  gap: 2px;
+  padding: 0 9px;
+  border-radius: calc(12px * var(--shape-k));
+}
+
+.app .mid-nav[data-tier="compact"] .mid-face-icon .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.app .mid-nav[data-tier="compact"] .mid-face-main {
+  gap: 4px;
+}
+
+.app .mid-nav[data-tier="compact"] .mid-face-label {
+  font-size: 12px;
+}
+
+.app .mid-nav[data-tier="compact"] .mid-face-meta {
+  font-size: 9.5px;
+}
+
+/* ---------- Flat row: reduced motion ----------
+   The same links as an instant, scrollable row of pills. No 3D, no transitions. */
+
+.app .mid-nav[data-flat] .mid-nav-pod {
+  border-radius: var(--r-pill);
+}
+
+.app .mid-nav[data-flat] .mid-nav-pod::after {
+  display: none;
+}
+
+.app .mid-nav[data-flat] .mid-nav-stage {
+  height: auto;
+  perspective: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  cursor: auto;
+  touch-action: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%);
+}
+
+.app .mid-nav[data-flat] .mid-nav-stage::-webkit-scrollbar {
+  display: none;
+}
+
+.app .mid-nav[data-flat] .mid-nav-ring {
+  position: relative;
+  top: auto;
+  left: auto;
+  display: flex;
+  gap: 2px;
+  width: max-content;
+  height: auto;
+  margin: 0;
+  padding: 6px 12px;
+  transform: none;
+  transform-style: flat;
+  transition: none;
+  will-change: auto;
+}
+
+.app .mid-nav[data-flat] .mid-face {
+  position: relative;
+  inset: auto;
+  flex: none;
+  height: 36px;
+  opacity: 1;
+  transition: none;
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+}
+
+.app .mid-nav[data-flat] .mid-face a {
+  position: relative;
+  inset: auto;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  height: 100%;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  transition: none;
+}
+
+.app .mid-nav[data-flat] .mid-face a::after,
+.app .mid-nav[data-flat] .mid-face-meta,
+.app .mid-nav[data-flat] .mid-nav-floor,
+.app .mid-nav[data-flat] .mid-nav-pod::after {
+  display: none;
+}
+
+.app .mid-nav[data-flat] .mid-face a:hover {
+  border-color: rgb(var(--hi-rgb) / 26%);
+}
+
+.app .mid-nav[data-flat] .mid-face[data-selected] a {
+  border-color: rgb(var(--hi-rgb) / 44%);
+}
+
+.app .mid-nav[data-flat] .mid-face[data-active] a {
+  border-color: transparent;
+  background:
+    linear-gradient(165deg, var(--mn-obs-1), var(--mn-obs-2)) padding-box,
+    var(--rim-gold) border-box;
+  box-shadow: 0 6px 16px -8px rgb(var(--mid-rgb) / 50%);
+}
+
+.app .mid-nav[data-flat] .mid-face-main {
+  gap: 6px;
+}
+
+.app .mid-nav[data-flat][data-tier="compact"] .mid-face-icon {
+  display: grid;
+}
+
+.app .mid-nav[data-flat][data-tier="compact"] .mid-face-icon .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.app .mid-nav[data-flat][data-tier="compact"] .mid-face-label {
+  font-size: 12px;
+}
+
+/* Belt and braces: if the script has not flagged the preference yet, the CSS
+   still stops the motion. */
+@media (prefers-reduced-motion: reduce) {
+  .app .mid-nav-ring,
+  .app .mid-face,
+  .app .mid-face a {
+    transition: none;
+  }
+}

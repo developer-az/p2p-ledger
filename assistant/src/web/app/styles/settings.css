@@ -474,3 +474,88 @@
     min-height: 44px;
   }
 }
+
+.app .profile-form {
+  display: grid;
+  gap: var(--s3);
+  margin-top: var(--s3);
+}
+
+.app .profile-form > label {
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  font-weight: 500;
+}
+
+.app .profile-form > input {
+  min-height: 44px;
+}
+
+.app .studio {
+  display: grid;
+  gap: var(--s4);
+  align-items: start;
+}
+
+.app .studio-preview {
+  display: grid;
+  justify-items: center;
+  padding: var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r3);
+  background: var(--surface-2);
+}
+
+.app .studio-fields {
+  display: grid;
+  gap: var(--s4);
+}
+
+.app .studio-choice {
+  min-height: 44px;
+}
+
+.app .studio-faces {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+  max-width: 360px;
+}
+
+.app .studio-face {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--s1);
+  min-height: 44px;
+  padding: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  color: var(--ink);
+  font-size: var(--t-sm);
+  cursor: pointer;
+}
+
+.app .studio-face:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.app .studio-face input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.app .studio-face:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@container (min-width: 640px) {
+  .app .studio {
+    grid-template-columns: 160px minmax(0, 1fr);
+  }
+}

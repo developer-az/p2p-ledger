@@ -106,7 +106,10 @@ function jsonHeaders(cookie?: string, lastIp = 10): Record<string, string> {
     'x-forwarded-for': testIp(lastIp || ipCounter++),
     'user-agent': USER_AGENT,
   };
-  if (cookie) headers.cookie = cookie;
+  if (cookie) {
+    headers.cookie = cookie;
+    headers.origin = 'http://localhost';
+  }
   return headers;
 }
 

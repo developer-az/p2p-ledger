@@ -34,7 +34,8 @@ export function ActivityTab({ data, onOpen }: { data: WalletData | null; onOpen:
   return (
     <div className="v-view">
       <header className="v-head">
-        <h1 className="v-title">Transactions</h1>
+        <p className="ph-kicker">Ledger · every entry</p>
+        <h1 className="v-title"><em className="ph-accent">Transactions</em></h1>
         <p className="v-sub">Logged spending, income and ledger entries.</p>
       </header>
 

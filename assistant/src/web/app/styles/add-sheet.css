@@ -1,0 +1,1041 @@
+/* New-transaction sheet ("Ink & Bullion"): an obsidian glass dialog with a gold hairline in the dark
+   theme, warm paper with the same gold in the light theme. Everything reads theme tokens, so both
+   themes are the same design, not a dark one with a light fallback. */
+
+/* ---------- Panel ---------- */
+
+.app .app-sheet-panel.as-panel {
+  /* Champagne focus ring and halo in both themes (the app default is cobalt on paper). */
+  --focus-ring: var(--brand-gold);
+  --focus-halo: color-mix(in srgb, var(--brand-gold) 26%, transparent);
+  /* Small mono labels sit on cream or obsidian with a gold wash behind them: mixed toward ink so they
+     stay above 4.5:1 on the worst part of the panel in both themes. */
+  --as-muted: color-mix(in srgb, var(--muted) 78%, var(--ink));
+  --as-gold: color-mix(in srgb, var(--gold-ink) 80%, var(--ink));
+  position: relative;
+  width: min(580px, 100%);
+  max-height: min(94vh, 900px);
+  padding: 22px 24px 0;
+  border: 1px solid var(--rim-line);
+  border-radius: calc(26px * var(--shape-k));
+  background:
+    radial-gradient(90% 46% at 88% -8%, color-mix(in srgb, var(--brand-gold) 20%, transparent), transparent 70%),
+    radial-gradient(70% 40% at 0% 100%, color-mix(in srgb, var(--brand-gold) 8%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--surface) 96%, var(--brand-gold)), var(--surface));
+  box-shadow:
+    inset 0 1px 0 var(--specular),
+    0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent),
+    0 40px 90px -34px rgb(0 0 0 / 0.62),
+    0 0 70px -28px color-mix(in srgb, var(--brand-gold) 62%, transparent);
+  animation: as-rise 360ms var(--ease-expo) both;
+  scrollbar-width: thin;
+}
+
+.app .as-panel .app-sheet-head {
+  margin-bottom: 14px;
+}
+
+.app .as-panel .app-sheet-head h2 {
+  font: 400 clamp(26px, 3.4vw, 32px) / 1.05 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.app .as-panel .app-sheet-sub {
+  margin-top: 6px;
+  color: var(--as-gold);
+  font: 500 11px / 1 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.app .as-panel .app-sheet-head .btn-quiet {
+  border-color: var(--line);
+  border-radius: 50%;
+}
+
+.app .as-panel :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.app .as-form {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 0;
+}
+
+/* The app-wide form rules (base.css) box every input in a form and give it a focus outline. The amount
+   and search fields sit inside their own framed wells, so the well shows focus and the input stays bare. */
+.app .as-form .as-amount-input,
+.app .as-form .as-search-input,
+.app .as-form .as-amount-input:focus-visible,
+.app .as-form .as-search-input:focus-visible {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ---------- Mode control + mascot ---------- */
+
+.app .as-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.app .as-seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(250px, calc(100% - 92px));
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.18);
+}
+
+.app .as-seg-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: var(--r-pill);
+  background: var(--metal-fill);
+  box-shadow: inset 0 1px 0 rgb(var(--warm-rgb) / 0.7), 0 6px 16px -6px color-mix(in srgb, var(--brand-gold) 70%, transparent);
+  transition: transform 300ms var(--ease-expo);
+}
+
+.app .as-seg[data-mode="got"] .as-seg-thumb {
+  transform: translateX(100%);
+}
+
+.app .as-seg button {
+  position: relative;
+  z-index: 1;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--as-muted);
+  font: 500 14px / 1 var(--font);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: color 200ms var(--ease);
+}
+
+.app .as-seg button[aria-checked="true"] {
+  color: var(--on-metal);
+  font-weight: 600;
+}
+
+.app .as-seg button:not([aria-checked="true"]):hover:not(:disabled) {
+  color: var(--ink);
+}
+
+.app .as-blob {
+  position: absolute;
+  right: 0;
+  bottom: -40px;
+  display: grid;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.35));
+}
+
+/* ---------- Amount ---------- */
+
+.app .as-amount {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 30px 16px 22px;
+  overflow: hidden;
+  border: 1px solid var(--rim-line-soft);
+  border-radius: calc(22px * var(--shape-k));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ink) 6%, transparent), color-mix(in srgb, var(--ink) 1.5%, transparent));
+  box-shadow: inset 0 1px 0 var(--specular-soft);
+  transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+
+.app .as-amount:focus-within {
+  border-color: var(--rim-line);
+  box-shadow: inset 0 1px 0 var(--specular-soft), 0 0 0 4px var(--focus-halo), 0 0 40px -14px color-mix(in srgb, var(--brand-gold) 60%, transparent);
+}
+
+.app .as-amount-sign {
+  position: relative;
+  color: var(--as-gold);
+  font: 400 clamp(26px, 5vw, 34px) / 1 var(--font-display);
+  font-style: normal;
+  transform: translateY(-6px);
+}
+
+.app .as-form.is-got .as-amount-sign {
+  color: var(--pos-ink);
+}
+
+.app .as-amount-input {
+  position: relative;
+  box-sizing: content-box;
+  min-width: 1ch;
+  max-width: calc(100% - 56px);
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  caret-color: var(--brand-gold);
+  font: 400 clamp(42px, 9vw, 58px) / 1 var(--font-display);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+
+.app .as-amount-input::placeholder {
+  color: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+.app .as-amount-glint {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(46% 70% at 50% 58%, color-mix(in srgb, var(--brand-gold) 34%, transparent), transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  animation: as-glint 480ms ease-out;
+}
+
+.app .as-amount-line {
+  position: absolute;
+  right: 12%;
+  bottom: 0;
+  left: 12%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--brand-gold), transparent);
+  opacity: 0;
+  transform: scaleX(0.3);
+  transition: opacity 260ms var(--ease), transform 420ms var(--ease-expo);
+}
+
+.app .as-amount:focus-within .as-amount-line {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.app .as-amount.is-shaking {
+  animation: as-shake 450ms ease-in-out;
+}
+
+.app .as-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: -4px;
+}
+
+.app .as-prompt {
+  margin: 0;
+  color: var(--as-muted);
+  font: 400 16px / 1.1 var(--font-display);
+}
+
+.app .as-quick-chips {
+  display: flex;
+  gap: 6px;
+}
+
+.app .as-quick-chip {
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--ink-2);
+  font: 500 12px / 1 var(--mono);
+  cursor: pointer;
+  transition: border-color 160ms var(--ease), color 160ms var(--ease), transform 160ms var(--ease-out-strong), background-color 160ms var(--ease);
+}
+
+.app .as-quick-chip:hover:not(:disabled) {
+  border-color: var(--rim-line);
+  background: color-mix(in srgb, var(--brand-gold) 12%, transparent);
+  color: var(--ink);
+}
+
+.app .as-quick-chip:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* ---------- Kicker + sections ---------- */
+
+.app .as-kicker {
+  margin: 0 0 9px;
+  color: var(--as-muted);
+  font: 500 11px / 1 var(--mono);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.app .as-section {
+  min-width: 0;
+}
+
+/* ---------- Repeat chips ---------- */
+
+.app .as-again {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.app .as-again .as-kicker {
+  margin: 0 4px 0 0;
+}
+
+.app .as-again-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  color: var(--ink-2);
+  font: 500 13px / 1 var(--font);
+  cursor: pointer;
+  transition: border-color 160ms var(--ease), background-color 160ms var(--ease), transform 160ms var(--ease-out-strong);
+}
+
+.app .as-again-chip b {
+  color: var(--as-muted);
+  font: 500 11px / 1 var(--mono);
+}
+
+.app .as-again-chip:hover:not(:disabled) {
+  border-color: var(--rim-line);
+  background: color-mix(in srgb, var(--brand-gold) 12%, transparent);
+}
+
+.app .as-again-chip:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* ---------- Place search ---------- */
+
+.app .as-place {
+  position: relative;
+}
+
+.app .as-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 10px 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: calc(18px * var(--shape-k));
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  color: var(--as-muted);
+  transition: border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+
+.app .as-search:focus-within {
+  border-color: var(--rim-line);
+  box-shadow: 0 0 0 4px var(--focus-halo);
+  color: var(--as-gold);
+}
+
+.app .as-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: 400 15px / 1.2 var(--font);
+}
+
+.app .as-search-input::placeholder {
+  color: var(--as-muted);
+}
+
+.app .as-search-clear {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--as-muted);
+  cursor: pointer;
+}
+
+.app .as-options {
+  margin: 8px 0 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--rim-line-soft);
+  border-radius: calc(18px * var(--shape-k));
+  background: color-mix(in srgb, var(--surface-2) 94%, transparent);
+  box-shadow: var(--elev-2);
+  animation: as-pop 200ms var(--ease-expo) both;
+}
+
+.app .as-options[hidden] {
+  display: none;
+}
+
+.app .as-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: calc(13px * var(--shape-k));
+  cursor: pointer;
+  transition: background-color 120ms var(--ease);
+}
+
+.app .as-option.is-active {
+  background: color-mix(in srgb, var(--brand-gold) 15%, transparent);
+  box-shadow: inset 0 0 0 1px var(--rim-line-soft);
+}
+
+.app .as-option-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.app .as-option-name {
+  overflow: hidden;
+  color: var(--ink);
+  font: 500 15px / 1.15 var(--font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app .as-option-name mark {
+  background: none;
+  color: var(--as-gold);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--brand-gold) 70%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.app .as-option-sub {
+  color: var(--as-muted);
+  font: 500 10.5px / 1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.app .as-option-key {
+  min-width: 24px;
+  padding: 3px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: calc(6px * var(--shape-k));
+  color: var(--as-muted);
+  font: 500 11px / 1 var(--mono);
+  text-align: center;
+  opacity: 0;
+}
+
+.app .as-option.is-active .as-option-key {
+  opacity: 1;
+}
+
+.app .as-written-tile {
+  --cat: var(--brand-gold);
+}
+
+/* ---------- Selected place ---------- */
+
+.app .as-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--rim-line);
+  border-radius: calc(18px * var(--shape-k));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--brand-gold) 14%, transparent), color-mix(in srgb, var(--brand-gold) 5%, transparent));
+  box-shadow: inset 0 1px 0 var(--specular-soft), 0 0 34px -16px color-mix(in srgb, var(--brand-gold) 70%, transparent);
+  animation: as-pop 260ms var(--ease-expo) both;
+}
+
+.app .as-chip-main {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.app .as-chip-main b {
+  overflow: hidden;
+  font: 400 22px / 1 var(--font-display);
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app .as-chip-main span {
+  color: var(--as-gold);
+  font: 500 10.5px / 1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.app .as-chip-x {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: none;
+  color: var(--as-muted);
+  cursor: pointer;
+  transition: color 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+.app .as-chip-x:hover:not(:disabled) {
+  border-color: var(--rim-line);
+  color: var(--ink);
+}
+
+/* ---------- Popular places ---------- */
+
+.app .as-places {
+  display: grid;
+  gap: 14px;
+}
+
+.app .as-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app .as-grid.is-scroll {
+  max-height: 252px;
+  padding-right: 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.app .as-place-tile {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 8px 2px 7px;
+  border: 1px solid transparent;
+  border-radius: calc(16px * var(--shape-k));
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: transform 180ms var(--ease-out-strong), border-color 180ms var(--ease), background-color 180ms var(--ease);
+}
+
+.app .as-place-tile .mt {
+  transition: transform 220ms var(--ease-expo), box-shadow 220ms var(--ease);
+}
+
+.app .as-place-tile:hover:not(:disabled) {
+  border-color: var(--rim-line-soft);
+  background: color-mix(in srgb, var(--brand-gold) 9%, transparent);
+  color: var(--ink);
+}
+
+.app .as-place-tile:hover:not(:disabled) .mt {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.app .as-place-tile:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.app .as-place-label {
+  max-width: 100%;
+  overflow: hidden;
+  font: 500 12px / 1.1 var(--font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app .as-more {
+  display: block;
+  margin: 8px auto 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--as-gold);
+  font: 500 11px / 1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.app .as-more:hover {
+  background: color-mix(in srgb, var(--brand-gold) 10%, transparent);
+}
+
+/* ---------- Categories ---------- */
+
+.app .as-cats {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.app .as-cat {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: calc(14px * var(--shape-k));
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+  color: var(--ink-2);
+  font: 500 11px / 1 var(--font);
+  cursor: pointer;
+  transition: border-color 160ms var(--ease), background-color 160ms var(--ease), transform 160ms var(--ease-out-strong);
+}
+
+.app .as-cat > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app .as-cat-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: calc(10px * var(--shape-k));
+  background: color-mix(in srgb, var(--cat) 20%, var(--surface));
+  color: color-mix(in srgb, var(--cat) 80%, var(--ink));
+}
+
+.app .as-cat:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--cat) 55%, var(--line));
+}
+
+.app .as-cat:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.app .as-cat.is-picked {
+  border-color: var(--cat);
+  background: color-mix(in srgb, var(--cat) 14%, transparent);
+  color: var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cat) 18%, transparent);
+}
+
+.app .as-cat[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+/* ---------- Income sources ---------- */
+
+.app .as-sources {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.app .as-source {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 4px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: calc(18px * var(--shape-k));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--pos) 8%, transparent), transparent 70%),
+    color-mix(in srgb, var(--ink) 3%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 160ms var(--ease), box-shadow 200ms var(--ease), transform 160ms var(--ease-out-strong);
+}
+
+.app .as-source-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: calc(15px * var(--shape-k));
+  background: color-mix(in srgb, var(--pos) 18%, var(--surface));
+  color: var(--pos-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pos) 32%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+
+.app .as-source-label {
+  font: 600 13px / 1.1 var(--font);
+}
+
+.app .as-source-hint {
+  color: var(--as-muted);
+  font: 500 9.5px / 1.2 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.app .as-source:hover:not(:disabled) {
+  border-color: var(--rim-line);
+  box-shadow: 0 10px 26px -16px color-mix(in srgb, var(--brand-gold) 70%, transparent);
+}
+
+.app .as-source:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.app .as-source.is-picked {
+  border-color: var(--brand-gold);
+  box-shadow: 0 0 0 3px var(--focus-halo), 0 10px 26px -16px color-mix(in srgb, var(--brand-gold) 80%, transparent);
+}
+
+.app .as-source.is-default {
+  border-style: dashed;
+  border-color: var(--rim-line);
+}
+
+/* ---------- Note, error, hold ---------- */
+
+.app .as-note-toggle {
+  justify-self: center;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--as-muted);
+  font: 500 12px / 1 var(--mono);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.app .as-note-toggle:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+}
+
+.app .as-note {
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: calc(14px * var(--shape-k));
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  color: var(--ink);
+  font: 400 15px / 1 var(--font);
+}
+
+.app .as-note:focus {
+  border-color: var(--rim-line);
+  outline: 0;
+  box-shadow: 0 0 0 4px var(--focus-halo);
+}
+
+.app .as-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--neg) 40%, transparent);
+  border-radius: calc(12px * var(--shape-k));
+  background: var(--neg-soft);
+  color: var(--neg-ink);
+  font: 500 13px / 1.3 var(--font);
+}
+
+.app .as-hold {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--warn) 50%, transparent);
+  border-radius: calc(18px * var(--shape-k));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--warn) 12%, transparent), transparent),
+    var(--warn-soft);
+  color: var(--ink);
+  box-shadow: 0 0 30px -16px var(--warn);
+  /* The sticky footer is hidden while the hold shows, so the card needs its own bottom inset. */
+  margin-bottom: 20px;
+}
+
+.app .as-hold-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: calc(12px * var(--shape-k));
+  background: color-mix(in srgb, var(--warn) 24%, transparent);
+  color: var(--warn-ink);
+}
+
+.app .as-hold h3 {
+  margin: 0 0 4px;
+  font: 400 22px / 1.1 var(--font-display);
+}
+
+.app .as-hold p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.app .as-hold-actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.app .as-ghost-btn,
+.app .as-solid-btn {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
+  font: 600 14px / 1 var(--font);
+  cursor: pointer;
+}
+
+.app .as-ghost-btn {
+  border: 1px solid var(--line-strong);
+  background: none;
+  color: var(--ink);
+}
+
+.app .as-solid-btn {
+  border: 1px solid var(--metal-edge);
+  background: var(--metal-fill);
+  color: var(--on-metal);
+  box-shadow: inset 0 1px 0 rgb(var(--warm-rgb) / 0.7);
+}
+
+/* ---------- Gold CTA ---------- */
+
+.app .as-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: grid;
+  gap: 10px;
+  margin: 14px -24px 0;
+  padding: 14px 24px calc(18px + env(safe-area-inset-bottom));
+  /* Opaque: scrolled tiles are cut off cleanly at the footer edge and never show through it. */
+  border-top: 1px solid var(--rim-line-soft);
+  background: var(--surface);
+  box-shadow: 0 -14px 22px -12px color-mix(in srgb, var(--surface) 92%, transparent), 0 -1px 0 var(--surface);
+}
+
+.app .as-cta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 28px;
+  overflow: hidden;
+  border: 1px solid var(--metal-edge);
+  border-radius: calc(18px * var(--shape-k));
+  background: var(--metal-fill);
+  color: var(--on-metal);
+  font: 600 16px / 1 var(--font);
+  letter-spacing: 0.005em;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgb(var(--warm-rgb) / 0.78),
+    inset 0 -1px 0 rgb(0 0 0 / 0.26),
+    0 14px 34px -12px color-mix(in srgb, var(--brand-gold) 78%, transparent);
+  transition: transform 200ms var(--ease-out-strong), filter 200ms var(--ease), box-shadow 200ms var(--ease), opacity 200ms var(--ease);
+}
+
+/* Not ready yet: a quieter glow, but the label keeps full contrast. */
+.app .as-cta[data-ready="false"] {
+  filter: saturate(0.7);
+  box-shadow: inset 0 1px 0 rgb(var(--warm-rgb) / 0.6), inset 0 -1px 0 rgb(0 0 0 / 0.26);
+}
+
+.app .as-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 36%, rgb(255 255 255 / 0.55) 50%, transparent 64%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.app .as-cta:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.app .as-cta:hover:not(:disabled)::after {
+  transform: translateX(120%);
+  transition: transform 700ms var(--ease-expo);
+}
+
+.app .as-cta:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.app .as-cta:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.app .as-cta .icon {
+  transition: transform 220ms var(--ease-out-strong);
+}
+
+.app .as-cta:hover:not(:disabled) .icon {
+  transform: translateX(3px);
+}
+
+.app .as-privacy {
+  margin: 0;
+  color: var(--as-muted);
+  font: 500 11px / 1 var(--mono);
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+/* ---------- Light theme: paper, with the same gold ---------- */
+
+:root[data-theme="light"] .app .app-sheet-panel.as-panel {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 0 0 1px color-mix(in srgb, var(--ink) 5%, transparent),
+    0 36px 80px -34px rgb(10 10 11 / 0.42),
+    0 0 60px -30px color-mix(in srgb, var(--brand-gold) 70%, transparent);
+}
+
+:root[data-theme="light"] .app .as-seg {
+  box-shadow: inset 0 1px 2px rgb(10 10 11 / 0.12);
+}
+
+:root[data-theme="light"] .app .as-option-name mark {
+  color: var(--as-gold);
+}
+
+/* ---------- Narrow screens: a bottom sheet with the CTA pinned ---------- */
+
+@media (max-width: 639px) {
+  .app .app-sheet-panel.as-panel {
+    width: 100%;
+    max-height: 94vh;
+    padding: 18px 16px 0;
+    border-radius: calc(24px * var(--shape-k)) calc(24px * var(--shape-k)) 0 0;
+  }
+
+  .app .as-foot {
+    margin: 14px -16px 0;
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .app .as-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .app .as-cats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .app .as-sources {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .app .as-source-hint {
+    display: none;
+  }
+
+  .app .as-blob {
+    right: -4px;
+    bottom: -34px;
+    transform: scale(0.84);
+    transform-origin: right bottom;
+  }
+
+  .app .as-amount {
+    padding-top: 28px;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes as-rise {
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes as-pop {
+  from { opacity: 0; transform: translateY(-4px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes as-glint {
+  0% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+@keyframes as-shake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-9px); }
+  36% { transform: translateX(8px); }
+  54% { transform: translateX(-5px); }
+  72% { transform: translateX(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .as-panel,
+  .app .as-panel *,
+  .app .as-panel *::before,
+  .app .as-panel *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .app .as-amount-glint {
+    display: none;
+  }
+}

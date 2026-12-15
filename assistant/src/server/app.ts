@@ -30,6 +30,25 @@ import { buildCashForecast, buildMonthlyReport, buildRiskAlerts, normalizeTransa
 import { InMemoryAlertDismissalStore, type AlertDismissalStore } from './alert-store.js';
 import { buildSubscriptionReport } from './subscriptions.js';
 import {
+  InMemoryFinancialContextStore,
+  MAX_EMERGENCY_TARGET_MONTHS,
+  PAY_CADENCES,
+  HABIT_STRICTNESS,
+  FINANCE_COMFORT,
+  PRIMARY_FOCUSES,
+  type FinancialContextStore,
+} from './financial-context.js';
+import {
+  GoalNotFoundError,
+  GOAL_CATEGORIES,
+  InMemorySavingsGoalStore,
+  MAX_GOAL_PRIORITY,
+  MAX_GOAL_TITLE_LENGTH,
+  type SavingsGoalStore,
+} from './goals.js';
+import { buildFinancialIntelligence } from './financial-intelligence.js';
+import { assessHabitGuardrail } from './habit-guardrails.js';
+import {
   InMemorySubscriptionTrackerStore,
   type SubscriptionTrackerStore,
 } from './subscription-tracker.js';
@@ -75,7 +94,7 @@ import { providerFromEnv } from './providers/index.js';
 import { MAX_MINOR_UI } from './money.js';
 import { LlmGuard, trimHistory } from './llm-guard.js';
 import { API_HEADERS, securityHeaders } from './security-headers.js';
-import { createMailer, passwordResetEmail, type Mailer } from './mailer.js';
+import { createMailer, newDeviceLoginEmail, passwordResetEmail, type Mailer } from './mailer.js';
 import { requireStepUp } from './step-up.js';
 import {
   WebAuthnError,
@@ -89,7 +108,7 @@ import { isBreachedPassword } from './breached-password.js';
 import { LoginThrottle } from './login-throttle.js';
 import { createSecurityStateStore, type ChallengePurpose, type SecurityStateStore } from './security-state.js';
 import { retryAfterSeconds } from './rate-limit.js';
-import { InMemoryRateLimitStore, durableLimiter, type RateLimitStore } from './rate-limit-store.js';
+import { InMemoryRateLimitStore, createRateLimitStore, durableLimiter, type RateLimitStore } from './rate-limit-store.js';
 import { SETTLE_RAILS, type SettleRail } from './payment-requests.js';
 import {
   EmailTakenError,
@@ -105,10 +124,14 @@ import {
   hashSessionToken,
   ipPrefix,
   newSessionToken,
+  parseAvatarConfig,
   verifyPassword,
+  AVATAR_MODES,
+  AVATAR_TOKEN,
   type AuditInput,
   type AuditType,
   type AuthStore,
+  type AvatarConfig,
   type PasskeyRecord,
 } from './auth.js';
 import {
@@ -164,6 +187,51 @@ const passkeyRegisterBody = z.object({
 });
 const passkeyLoginBody = z.object({ credential: passkeyCredential });
 const deleteAccountBody = z.object({ confirm: z.literal('DELETE') });
+const avatarConfigBody = z.object({
+  mode: z.enum(AVATAR_MODES),
+  presetId: z.string().regex(AVATAR_TOKEN),
+  paletteId: z.string().regex(AVATAR_TOKEN),
+  frameStyle: z.string().regex(AVATAR_TOKEN),
+  statusBadge: z.string().regex(AVATAR_TOKEN).nullable(),
+}).strict();
+const profilePatchBody = z.object({
+  displayName: displayNameField.optional(),
+  avatarConfig: avatarConfigBody.optional(),
+}).strict();
+const categoryCapValue = z.number().int().min(0).max(MAX_MINOR_UI).nullable();
+const contextPatchBody = z.object({
+  payCadence: z.enum(PAY_CADENCES).optional(),
+  nextPayday: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  monthlyFixedBillsMinor: z.number().int().min(0).max(MAX_MINOR_UI).optional(),
+  emergencyTargetMonths: z.number().int().min(0).max(MAX_EMERGENCY_TARGET_MONTHS).optional(),
+  habitStrictness: z.enum(HABIT_STRICTNESS).optional(),
+  financeComfort: z.enum(FINANCE_COMFORT).optional(),
+  primaryFocus: z.enum(PRIMARY_FOCUSES).optional(),
+  categoryCaps: z.object({
+    dining: categoryCapValue.optional(),
+    groceries: categoryCapValue.optional(),
+    transport: categoryCapValue.optional(),
+    entertainment: categoryCapValue.optional(),
+    housing: categoryCapValue.optional(),
+    shopping: categoryCapValue.optional(),
+    health: categoryCapValue.optional(),
+    other: categoryCapValue.optional(),
+  }).strict().optional(),
+}).strict();
+const goalWriteBody = z.object({
+  title: z.string().trim().min(1).max(MAX_GOAL_TITLE_LENGTH).optional(),
+  category: z.enum(GOAL_CATEGORIES).optional(),
+  targetMinor: z.number().int().positive().max(MAX_MINOR_UI).optional(),
+  savedMinor: z.number().int().min(0).max(MAX_MINOR_UI).optional(),
+  monthlyContributionMinor: z.number().int().min(0).max(MAX_MINOR_UI).optional(),
+  targetDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  priority: z.number().int().min(0).max(MAX_GOAL_PRIORITY).optional(),
+  archived: z.boolean().optional(),
+}).strict();
+const habitCheckBody = z.object({
+  amountMinor: z.number().int().positive().max(MAX_MINOR_UI),
+  category: z.enum(SPEND_CATEGORIES),
+}).strict();
 
 const depositBody = z.object({ amountMinor: z.number().int().positive().max(MAX_MINOR_UI) });
 const transferBody = z.object({
@@ -339,10 +407,39 @@ async function importTransactions(
 
 /** How long /wake waits on the ledger before answering "still asleep". */
 const WAKE_PROBE_TIMEOUT_MS = 9_000;
+/** Bootstrap must not sit on Render's cold start. One probe, then paint. */
+const BOOTSTRAP_PROBE_MS = 800;
+/** A ledger that already answered stays cached so the next paint does not probe again. */
+const BOOTSTRAP_CACHE_MS = 30_000;
 
 /** Sign-in second-factor challenge lifetime and the step-up window. */
 const MFA_CHALLENGE_TTL_MS = 5 * 60_000;
 const STEP_UP_MS = 10 * 60_000;
+/** P2P transfers at or above this amount need a fresh step-up. $250. */
+const HIGH_VALUE_TRANSFER_MINOR = 25_000;
+
+function weekStartUtc(at: Date): number {
+  const day = Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate());
+  const offset = (new Date(day).getUTCDay() + 6) % 7;
+  return day - offset * 86_400_000;
+}
+
+function firstForwardedHop(value: string | undefined): string | undefined {
+  const hop = value?.split(',')[0]?.trim();
+  return hop ? hop : undefined;
+}
+
+/**
+ * Client address for rate limits and audit prefixes.
+ * Prefer the platform header a client cannot spoof, then the proxy's real-ip,
+ * and only then the leftmost x-forwarded-for hop.
+ */
+export function clientIpFromHeaders(header: (name: string) => string | undefined): string {
+  return firstForwardedHop(header('x-vercel-forwarded-for'))
+    ?? firstForwardedHop(header('x-real-ip'))
+    ?? firstForwardedHop(header('x-forwarded-for'))
+    ?? 'local';
+}
 const PASSKEY_CHALLENGE_TTL_MS = 5 * 60_000;
 
 /**
@@ -410,6 +507,10 @@ export function createApp(deps: {
   llmGuard?: LlmGuard;
   /** Shared hit counters. Production passes Postgres so limits span instances; tests default to memory. */
   rateLimitStore?: RateLimitStore;
+  /** Payday, caps, and habit mode. Tests use memory; production passes Postgres. */
+  financialContext?: FinancialContextStore;
+  /** Savings goals. Tests use memory; production passes Postgres with the field cipher. */
+  savingsGoals?: SavingsGoalStore;
   /** Shared lockout and challenge rows. Defaults to Postgres when auth is Postgres. */
   securityState?: SecurityStateStore;
   /** 32-byte AES key that encrypts stored TOTP secrets. Defaults to MFA_ENCRYPTION_KEY. */
@@ -423,6 +524,8 @@ export function createApp(deps: {
   const now = deps.now ?? (() => new Date());
   const mfaKey = resolveMfaKey(deps.mfaKey);
   const personalFinance = deps.personalFinance ?? new InMemoryPersonalFinanceStore();
+  const financialContext = deps.financialContext ?? new InMemoryFinancialContextStore();
+  const savingsGoals = deps.savingsGoals ?? new InMemorySavingsGoalStore(deps.dataKeys);
   const imports = deps.imports ?? new InMemoryImportStore();
   const enrichment = deps.enrichment ?? new InMemoryEnrichmentStore(now);
   const alertDismissals = deps.alertDismissals ?? new InMemoryAlertDismissalStore();
@@ -587,18 +690,21 @@ export function createApp(deps: {
       const origin = c.req.header('Origin');
       const allowed = new Set([new URL(c.req.url).origin]);
       if (appUrl) allowed.add(new URL(appUrl).origin);
-      if (c.req.header('Sec-Fetch-Site') === 'cross-site' || (origin && !allowed.has(origin)))
+      const cookieSession = Boolean(getCookie(c, SESSION_COOKIE));
+      const missingOrigin = cookieSession && !origin;
+      if (c.req.header('Sec-Fetch-Site') === 'cross-site' || missingOrigin || (origin && !allowed.has(origin)))
         return c.json({ error: 'cross_origin' }, 403);
     }
     await next();
   });
-  const rateLimitStore = deps.rateLimitStore ?? new InMemoryRateLimitStore();
+  const rateLimitStore = deps.rateLimitStore
+    ?? (process.env.NODE_ENV === 'production' ? createRateLimitStore() : new InMemoryRateLimitStore());
   const allowChat = durableLimiter(rateLimitStore, 'chat', 20, 60_000);
   const allowSeed = durableLimiter(rateLimitStore, 'seed', 3, 60_000);
   const allowWrite = durableLimiter(rateLimitStore, 'write', 40, 60_000);
   const allowProof = durableLimiter(rateLimitStore, 'proof', 12, 60_000);
   const clientIp = (c: { req: { header(name: string): string | undefined } }) =>
-    c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+    clientIpFromHeaders((name) => c.req.header(name));
   // Per-process sign-in counters (see login-throttle.ts). IPs get 20 free
   // failures because one address can legitimately try several accounts.
   const threatNow = () => now().getTime();
@@ -619,7 +725,7 @@ export function createApp(deps: {
   };
   /** Coarse request metadata, shared with sessions so audit rows line up. */
   const auditMeta = (c: Context) => ({
-    ipPrefix: ipPrefix(c.req.header('x-forwarded-for')),
+    ipPrefix: ipPrefix(clientIp(c)),
     device: deviceLabel(c.req.header('user-agent')),
   });
   /**
@@ -687,20 +793,113 @@ export function createApp(deps: {
   });
 
   /**
+   * Live flag and, when accounts are persistent, whether signup can provision.
+   * Both run together and give up at 800ms. A cold Render ledger used to block
+   * first paint for ~22s (2s health probe, then assertReady's 20s HTTP timeout).
+   * Only a confirmed-up result is cached. Timeouts stay uncached so the client's
+   * readiness poll can flip signupAvailable once the process is actually listening.
+   */
+  let bootstrapProbeCache: { live: boolean; signupReady: boolean | null; until: number } | null = null;
+  const probeBootstrapLedger = async (): Promise<{ live: boolean; signupReady: boolean | null }> => {
+    const nowMs = Date.now();
+    if (bootstrapProbeCache && nowMs < bootstrapProbeCache.until) {
+      return { live: bootstrapProbeCache.live, signupReady: bootstrapProbeCache.signupReady };
+    }
+    const signupRequired = Boolean(auth.persistent && deps.javaWorkflows);
+    // A holder, not separate lets: closures assign these, and TypeScript would
+    // otherwise keep the initial `false | null` and reject a later `=== true`.
+    const probe: { live: boolean; signupReady: boolean | null; liveSettled: boolean; signupSettled: boolean } = {
+      live: false,
+      signupReady: signupRequired ? false : null,
+      liveSettled: false,
+      signupSettled: !signupRequired,
+    };
+    let closed = false;
+    const pending = new Promise<void>((resolve) => {
+      const finish = () => {
+        if (probe.liveSettled && probe.signupSettled) resolve();
+      };
+      const liveTask = (async (): Promise<boolean> => {
+        if (deps.javaWorkflows) return deps.javaWorkflows.ping(BOOTSTRAP_PROBE_MS);
+        if (deps.isLiveLedgerUp) return deps.isLiveLedgerUp();
+        return false;
+      })();
+      liveTask.then(
+        (value) => {
+          if (closed) return;
+          probe.live = value;
+          probe.liveSettled = true;
+          finish();
+        },
+        () => {
+          if (closed) return;
+          probe.liveSettled = true;
+          finish();
+        },
+      );
+      if (!signupRequired || !deps.javaWorkflows) return;
+      const signupTask = (async (): Promise<boolean> => {
+        await auth.findByEmail('readiness-probe@invalid.local');
+        await deps.javaWorkflows!.probeReady(BOOTSTRAP_PROBE_MS);
+        return true;
+      })();
+      signupTask.then(
+        (value) => {
+          if (closed) return;
+          probe.signupReady = value;
+          probe.signupSettled = true;
+          finish();
+        },
+        () => {
+          if (closed) return;
+          probe.signupSettled = true;
+          finish();
+        },
+      );
+    });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      pending,
+      new Promise<void>((resolve) => {
+        timer = setTimeout(() => {
+          closed = true;
+          resolve();
+        }, BOOTSTRAP_PROBE_MS);
+      }),
+    ]);
+    if (timer) clearTimeout(timer);
+    closed = true;
+    const reportedLive = probe.live || probe.signupReady === true;
+    if (probe.liveSettled && probe.signupSettled && reportedLive && probe.signupReady !== false) {
+      bootstrapProbeCache = {
+        live: reportedLive,
+        signupReady: probe.signupReady,
+        until: Date.now() + BOOTSTRAP_CACHE_MS,
+      };
+    }
+    return { live: reportedLive, signupReady: probe.signupReady };
+  };
+
+  /**
    * Cheap wake trigger. Render's free tier sleeps the ledger after ~15 idle
    * minutes and takes 30-60s to come back. The client fires this on first paint
-   * so the ledger starts booting while the landing page renders. It probes,
-   * gives up after 9s, and never returns 5xx: a cold ledger is not an error.
+   * so the ledger starts booting while the landing page renders. It probes
+   * /v1/ping when the Java client is wired (no database), gives up after 9s,
+   * and never returns 5xx: a cold ledger is not an error.
    */
   app.get('/wake', async (c) => {
     c.header('Cache-Control', 'no-store');
-    if (!deps.isLiveLedgerUp) return c.json({ awake: false, configured: false });
+    const configured = Boolean(deps.javaWorkflows || deps.isLiveLedgerUp);
+    if (!configured) return c.json({ awake: false, configured: false });
     const started = Date.now();
     let awake = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
+      const probe = deps.javaWorkflows
+        ? deps.javaWorkflows.ping(WAKE_PROBE_TIMEOUT_MS)
+        : deps.isLiveLedgerUp!();
       awake = await Promise.race([
-        deps.isLiveLedgerUp(),
+        probe,
         new Promise<boolean>((resolve) => { timer = setTimeout(() => resolve(false), WAKE_PROBE_TIMEOUT_MS); }),
       ]);
     } catch {
@@ -713,17 +912,11 @@ export function createApp(deps: {
 
   app.get('/bootstrap', async (c) => {
     const practice = deps.practice.bootstrap();
-    let live = false;
-    let auditCapabilities = false;
-    if (deps.isLiveLedgerUp) {
-      live = await Promise.race([
-        deps.isLiveLedgerUp(),
-        new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 2_000)),
-      ]);
-      if (live && deps.liveLedger) {
-        auditCapabilities = true;
-      }
-    }
+    const probed = await probeBootstrapLedger();
+    const live = probed.live;
+    const auditCapabilities = Boolean(
+      deps.liveLedger && (probed.signupReady === true || (probed.signupReady === null && live)),
+    );
     let chat: {
       provider: string;
       configured: boolean;
@@ -742,11 +935,11 @@ export function createApp(deps: {
     let unavailableReason: string | undefined;
     if (production && !auth.persistent) unavailableReason = 'Accounts are not connected on this deployment. You can explore the sample without signing up.';
     else if (auth.persistent && deps.javaWorkflows) {
-      try {
-        await auth.findByEmail('readiness-probe@invalid.local');
-        await deps.javaWorkflows.assertReady();
-        signupAvailable = true;
-      } catch { signupAvailable = false; unavailableReason = 'Account creation is unavailable. You can try signing in to an existing account or explore the sample.'; }
+      if (probed.signupReady === true) signupAvailable = true;
+      else {
+        signupAvailable = false;
+        unavailableReason = 'Account creation is unavailable. You can try signing in to an existing account or explore the sample.';
+      }
     } else if (production) unavailableReason = 'Account services are not connected on this deployment. The sample is available.';
     return c.json({
       live,
@@ -777,10 +970,19 @@ export function createApp(deps: {
     const token = newSessionToken();
     const createdAt = now();
     const expires = new Date(createdAt.getTime() + SESSION_ABSOLUTE_MS);
+    const meta = auditMeta(c as Context);
+    let unfamiliar = false;
+    try {
+      const prior = await auth.listSessions(userId);
+      unfamiliar = prior.length > 0 && !prior.some((session) =>
+        session.device === meta.device && session.ipPrefix === meta.ipPrefix);
+    } catch (error) {
+      console.error('[audit] new device check failed', (error as Error).message);
+    }
     await auth.saveSession(hashSessionToken(token), userId, expires, {
       createdAt,
-      device: deviceLabel(c.req.header('user-agent')),
-      ipPrefix: ipPrefix(c.req.header('x-forwarded-for')),
+      device: meta.device,
+      ipPrefix: meta.ipPrefix,
     });
     setCookie(c, SESSION_COOKIE, token, {
       httpOnly: true,
@@ -789,7 +991,24 @@ export function createApp(deps: {
       maxAge: SESSION_MAX_AGE_SEC,
       secure: true,
     });
+    if (!unfamiliar) return;
+    await audit(c as Context, userId, 'new_device_login');
+    if (!mailer.delivers) return;
+    try {
+      const signedIn = await auth.findById(userId);
+      if (signedIn) {
+        await mailer.send(newDeviceLoginEmail(signedIn.email, signedIn.displayName, meta.device, meta.ipPrefix));
+      }
+    } catch (error) {
+      console.error('[mail] new device notice failed', (error as Error).message);
+    }
   };
+
+  const publicUser = (user: { email: string; displayName: string; avatarConfig?: AvatarConfig | null }) => ({
+    email: user.email,
+    displayName: user.displayName,
+    avatarConfig: parseAvatarConfig(user.avatarConfig),
+  });
 
   installGoogleAuth(app, auth, issueSession, async (email, displayName, password) => {
     if (!deps.javaWorkflows || !auth.persistent) throw new Error('Account services unavailable');
@@ -859,7 +1078,7 @@ export function createApp(deps: {
     const account = { id: user.accountId, ownerId: user.ownerId };
     await issueSession(c, userId);
     return c.json({
-      user: { email, displayName },
+      user: publicUser(user),
       account: { id: account.id, owner: account.ownerId },
     }, 201);
   });
@@ -902,7 +1121,7 @@ export function createApp(deps: {
     await issueSession(c, user.id);
     await audit(c, user.id, 'login');
     return c.json({
-      user: { email: user.email, displayName: user.displayName },
+      user: publicUser(user),
       account: { id: user.accountId, owner: user.ownerId },
     });
   });
@@ -913,9 +1132,30 @@ export function createApp(deps: {
     const user = await auth.userForToken(hashSessionToken(token), now());
     if (!user) return c.json({ user: null });
     return c.json({
-      user: { email: user.email, displayName: user.displayName },
+      user: publicUser(user),
       account: { id: user.accountId, owner: user.ownerId },
     });
+  });
+
+  app.patch('/auth/profile', async (c) => {
+    if (!await allowWrite(clientIp(c))) return c.json({ error: 'Too many requests' }, 429);
+    const user = await sessionUser(c);
+    if (!user) return c.json({ error: 'Sign in first.' }, 401);
+    const denied = await requireStepUp(c, auth, now);
+    if (denied) return denied;
+    const parsed = profilePatchBody.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      if (issue?.path[0] === 'displayName') return c.json({ error: issue.message ?? 'Use your name, not a handle.' }, 400);
+      return c.json({ error: 'Invalid profile' }, 400);
+    }
+    const displayName = parsed.data.displayName?.replace(/\s+/g, ' ');
+    const updated = await auth.updateProfile(user.id, {
+      ...(displayName !== undefined ? { displayName } : {}),
+      ...(parsed.data.avatarConfig !== undefined ? { avatarConfig: parsed.data.avatarConfig } : {}),
+    });
+    if (!updated) return c.json({ error: 'Sign in first.' }, 401);
+    return c.json({ displayName: updated.displayName, avatarConfig: parseAvatarConfig(updated.avatarConfig) });
   });
 
   app.get('/auth/sessions', async (c) => {
@@ -1151,6 +1391,8 @@ export function createApp(deps: {
     await deps.dataKeys?.shred(user.accountId);
     await deps.dataKeys?.shred(user.id);
     await personalFinance.deleteAll(user.accountId);
+    await financialContext.deleteAll(user.accountId);
+    await savingsGoals.deleteAll(user.accountId);
     await imports.deleteAll(user.accountId);
     await alertDismissals.deleteAll(user.accountId);
     await deps.spendLogs.deleteAll?.(user.accountId);
@@ -1176,6 +1418,17 @@ export function createApp(deps: {
     const token = getCookie(c, SESSION_COOKIE);
     if (token) await auth.deleteSession(hashSessionToken(token));
     deleteCookie(c, SESSION_COOKIE, { path: '/', secure: true, httpOnly: true, sameSite: 'Lax' });
+    return c.json({ ok: true });
+  });
+
+  app.post('/auth/logout-all', async (c) => {
+    const user = await sessionUser(c);
+    if (!user) return c.json({ error: 'Sign in first.' }, 401);
+    const denied = await requireStepUp(c, auth, now);
+    if (denied) return denied;
+    await auth.deleteSessionsForUser(user.id);
+    deleteCookie(c, SESSION_COOKIE, { path: '/', secure: true, httpOnly: true, sameSite: 'Lax' });
+    await audit(c, user.id, 'session_revoked', { all: true });
     return c.json({ ok: true });
   });
 
@@ -1556,7 +1809,7 @@ export function createApp(deps: {
       }
       await issueSession(c, user.id);
       return c.json({
-        user: { email: user.email, displayName: user.displayName },
+        user: publicUser(user),
         account: { id: user.accountId, owner: user.ownerId },
       });
     } catch (error) {
@@ -1764,6 +2017,10 @@ export function createApp(deps: {
     if (!parsed.success) return c.json({ error: 'Invalid body', issues: parsed.error.issues }, 400);
     const denied = await walletAccessError(c, parsed.data.sourceAccountId);
     if (denied) return denied;
+    if (parsed.data.amountMinor >= HIGH_VALUE_TRANSFER_MINOR) {
+      const stepped = await requireStepUp(c, auth, now);
+      if (stepped) return stepped;
+    }
     const key = c.req.header('Idempotency-Key') ?? randomUUID();
     try {
       const transfer = await deps.ledger.transfer(parsed.data, key);
@@ -1899,6 +2156,10 @@ export function createApp(deps: {
     const denied = await walletAccessError(c, parsed.data.accountId);
     if (denied) return denied;
     if (request.payerAccountId !== parsed.data.accountId) return c.json({ error: 'Only the person asked can pay this' }, 403);
+    if (request.amountMinor >= HIGH_VALUE_TRANSFER_MINOR) {
+      const stepped = await requireStepUp(c, auth, now);
+      if (stepped) return stepped;
+    }
     if (deps.javaWorkflows && !deps.ledger.isPracticeAccount(request.payerAccountId)) {
       const result = await deps.javaWorkflows.pay(request.id, parsed.data.accountId,
         c.req.header('Idempotency-Key') ?? `request-${request.id}-${request.declinedAttempts}`);
@@ -2370,6 +2631,163 @@ export function createApp(deps: {
     return c.json(await buildHabitsHome(deps.spendLogs, accountId, now(), account.currency, profile.periodStart));
   });
 
+  const userAccount = async (c: Context): Promise<{ accountId: string; currency: string } | Response> => {
+    const parsedId = z.string().uuid().safeParse(c.req.param('id'));
+    if (!parsedId.success) return c.json({ error: 'Invalid account id' }, 400);
+    const accountId = parsedId.data;
+    const account = await deps.ledger.getAccount(accountId);
+    if (!account || account.type !== 'USER') return c.json({ error: 'Account not found' }, 404);
+    return { accountId, currency: account.currency };
+  };
+  const isResponse = (value: { accountId: string; currency: string } | Response): value is Response =>
+    value instanceof Response;
+  const storeError = (c: Context, error: unknown): Response => {
+    if (error instanceof GoalNotFoundError) return c.json({ error: 'Goal not found' }, 404);
+    if (error instanceof Error && !('code' in error)) return c.json({ error: error.message }, 400);
+    throw error;
+  };
+
+  app.get('/accounts/:id/context', async (c) => {
+    const loaded = await userAccount(c);
+    if (isResponse(loaded)) return loaded;
+    return c.json(await financialContext.get(loaded.accountId, now()));
+  });
+
+  app.patch('/accounts/:id/context', async (c) => {
+    if (!await allowWrite(clientIp(c))) return c.json({ error: 'Too many requests' }, 429);
+    const loaded = await userAccount(c);
+    if (isResponse(loaded)) return loaded;
+    const parsed = contextPatchBody.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: 'Invalid body', issues: parsed.error.issues }, 400);
+    try {
+      return c.json(await financialContext.update(loaded.accountId, parsed.data, now()));
+    } catch (error) {
+      return storeError(c, error);
+    }
+  });
+
+  app.get('/accounts/:id/goals', async (c) => {
+    const loaded = await userAccount(c);
+    if (isResponse(loaded)) return loaded;
+    const includeArchived = c.req.query('includeArchived') === '1';
+    return c.json({ goals: await savingsGoals.list(loaded.accountId, { includeArchived }) });
+  });
+
+  app.post('/accounts/:id/goals', async (c) => {
+    if (!await allowWrite(clientIp(c))) return c.json({ error: 'Too many requests' }, 429);
+    const loaded = await userAccount(c);
+    if (isResponse(loaded)) return loaded;
+    const parsed = goalWriteBody.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success || parsed.data.title === undefined || parsed.data.category === undefined || parsed.data.targetMinor === undefined) {
+      return c.json({ error: 'Invalid body', issues: parsed.success ? undefined : parsed.error.issues }, 400);
+    }
+    try {
+      const goal = await savingsGoals.create(loaded.accountId, {
+        title: parsed.data.title,
+        category: parsed.data.category,
+        targetMinor: parsed.data.targetMinor,
+        savedMinor: parsed.data.savedMinor,
+        monthlyContributionMinor: parsed.data.monthlyContributionMinor,
+        targetDate: parsed.data.targetDate,
+        priority: parsed.data.priority,
+      }, now());
+      return c.json(goal, 201);
+    } catch (error) {
+      return storeError(c, error);
+    }
+  });
+
+  app.patch('/accounts/:id/goals/:goalId', async (c) => {
+    if (!await allowWrite(clientIp(c))) return c.json({ error: 'Too many requests' }, 429);
+    const loaded = await userAccount(c);
+    if (isResponse(loaded)) return loaded;
+    if (!z.string().uuid().safeParse(c.req.param('goalId')).success) return c.json({ error: 'Invalid goal id' }, 400);
+    const parsed = goalWriteBody.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: 'Invalid body', issues: parsed.error.issues }, 400);
+    try {
+      return c.json(await savingsGoals.update(loaded.accountId, c.req.param('goalId'), parsed.data, now()));
+    } catch (error) {
+      return storeError(c, error);
+    }
+  });
+
+  app.delete('/accounts/:id/goals/:goalId', async (c) => {
+    if (!await allowWrite(clientIp(c))) return c.json({ error: 'Too many requests' }, 429);
+    const loaded = await userAccount(c);
+    if (isResponse(loaded)) return loaded;
+    const goalId = c.req.param('goalId');
+    if (!z.string().uuid().safeParse(goalId).success) return c.json({ error: 'Invalid goal id' }, 400);
+    try {
+      await savingsGoals.archive(loaded.accountId, goalId, now());
+      return c.json({ ok: true });
+    } catch (error) {
+      return storeError(c, error);
+    }
+  });
+
+  app.get('/accounts/:id/intelligence', async (c) => {
+    const loaded = await userAccount(c);
+    if (isResponse(loaded)) return loaded;
+    await ensurePracticeDemoSeeded(loaded.accountId);
+    const at = now();
+    const profile = await personalFinance.getProfile(loaded.accountId, loaded.currency, at);
+    const [spends, incomes, goals, context, marks] = await Promise.all([
+      deps.spendLogs.list(loaded.accountId, { limit: 500 }),
+      personalFinance.listIncome(loaded.accountId, { limit: 500 }),
+      savingsGoals.list(loaded.accountId),
+      financialContext.get(loaded.accountId, at),
+      subscriptionMarks.list(loaded.accountId),
+    ]);
+    const subscriptions = buildSubscriptionReport(spends, at, marks);
+    const recurring = subscriptions.streams.map((stream) => ({
+      label: stream.serviceName ?? stream.merchant,
+      amountMinor: stream.amountMinor,
+      nextAt: stream.nextChargeAt,
+      monthlyMinor: stream.monthlyMinor,
+    }));
+    return c.json(buildFinancialIntelligence({
+      profile, spends, incomes, goals, context, now: at, recurring,
+    }));
+  });
+
+  app.post('/accounts/:id/habits/check', async (c) => {
+    if (!await allowWrite(clientIp(c))) return c.json({ error: 'Too many requests' }, 429);
+    const loaded = await userAccount(c);
+    if (isResponse(loaded)) return loaded;
+    const parsed = habitCheckBody.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: 'Invalid body', issues: parsed.error.issues }, 400);
+    const at = now();
+    const [context, spends, goals, profile] = await Promise.all([
+      financialContext.get(loaded.accountId, at),
+      deps.spendLogs.list(loaded.accountId, { limit: 500 }),
+      savingsGoals.list(loaded.accountId),
+      personalFinance.getProfile(loaded.accountId, loaded.currency, at),
+    ]);
+    const start = weekStartUtc(at);
+    const spentThisWeekByCategory: Partial<Record<(typeof SPEND_CATEGORIES)[number], number>> = {};
+    for (const spend of spends) {
+      const when = Date.parse(spend.occurredAt);
+      if (!Number.isFinite(when) || when < start) continue;
+      spentThisWeekByCategory[spend.category] = (spentThisWeekByCategory[spend.category] ?? 0) + spend.amountMinor;
+    }
+    const goal = goals.find((row) => row.monthlyContributionMinor > 0) ?? goals[0];
+    try {
+      const habitImpact = assessHabitGuardrail({
+        strictness: context.habitStrictness,
+        weeklyCaps: context.categoryCaps,
+        spentThisWeekByCategory,
+        proposed: { amountMinor: parsed.data.amountMinor, category: parsed.data.category },
+        weeklyBudgetMinor: profile.weeklyBudgetMinor,
+        monthlyContributionMinor: goal?.monthlyContributionMinor ?? null,
+        goalTitle: goal?.title ?? null,
+        currency: loaded.currency,
+      });
+      return c.json({ habitImpact });
+    } catch (error) {
+      return storeError(c, error);
+    }
+  });
+
   app.patch('/accounts/:id/finance', async (c) => {
     if (!await allowWrite(clientIp(c))) return c.json({ error: 'Too many requests' }, 429);
     const accountId = c.req.param('id');
@@ -2677,7 +3095,17 @@ export function createApp(deps: {
         messages,
         produce: async () => {
           const peers = await listPeers(deps.ledger, accountId);
-          return runAssistant({ provider, ledger: deps.ledger, spendLogs: deps.spendLogs, accountId, messages, peers, now, finance: chatFinance, deadlineAt });
+          let coaching: { habitStrictness: 'gentle' | 'balanced' | 'strict'; financeComfort: 'plain' | 'detailed' } | undefined;
+          try {
+            const context = await financialContext.get(accountId, now());
+            coaching = { habitStrictness: context.habitStrictness, financeComfort: context.financeComfort };
+          } catch (error) {
+            console.error('[chat] financial context unavailable', (error as Error).message);
+          }
+          return runAssistant({
+            provider, ledger: deps.ledger, spendLogs: deps.spendLogs, accountId, messages, peers, now,
+            finance: chatFinance, financialContext, goals: savingsGoals, coaching, deadlineAt,
+          });
         },
         degrade,
       });

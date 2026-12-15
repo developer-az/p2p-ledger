@@ -1,0 +1,118 @@
+/* HeroBackdrop: the CSS fallback is always painted; the WebGL canvas fades in over it.
+   Dark values are literal on purpose: the backdrop is obsidian in both themes. */
+
+.hb {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #08090b;
+}
+
+.hb-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 70% at 78% 62%, rgb(var(--mid-rgb, 184 191 202) / 0.2), transparent 70%),
+    radial-gradient(45% 55% at 92% 18%, rgb(var(--mid-rgb, 184 191 202) / 0.14), transparent 70%),
+    radial-gradient(70% 80% at 12% 100%, rgb(40 42 48 / 0.5), transparent 70%),
+    linear-gradient(160deg, #0d0e11 0%, #08090b 60%, #0a0a0b 100%);
+}
+
+.hb-fallback::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain-img);
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+}
+
+.hb-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.6s var(--ease-in-out, ease-in-out);
+}
+.hb[data-state="ready"] .hb-canvas { opacity: 1; }
+.hb--quiet[data-state="ready"] .hb-canvas { opacity: 0.8; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-canvas { transition: none; }
+}
+
+/* Dark scope: the obsidian token set, always. Used by the landing hero, terminal and closing band (.lp-dark)
+   and the sign-in aside (.ink-dark), so they stay obsidian even when the page theme is light. */
+
+.app .lp-dark,
+.app .ink-dark {
+  --bg: #0f1012;
+  --surface: #16171a;
+  --surface-2: #1c1d21;
+  --surface-3: #24262b;
+  --line: #2a2c31;
+  --line-strong: #3a3d44;
+  --ink: #f0ede6;
+  --ink-2: #d4d4d1;
+  --muted: #a0a3aa;
+  --faint: #8f939b;
+  --accent: #d4d9e1;
+  --accent-hover: #eef1f5;
+  --accent-ink: #0a0a0b;
+  --brand-gold: #b8bfca;
+  --gold-hi: #f1f4f8;
+  --gold-lo: #6c7480;
+  --gold-ink: #e4e8ee;
+  --metal-hi: #f4f6f9;
+  --metal-mid: #b4bbc6;
+  --on-metal: #0a0a0b;
+  --hi-rgb: 241 244 248;
+  --mid-rgb: 184 191 202;
+  --warm-rgb: 240 244 250;
+  --neg: #ff7a70;
+  --pos: #4cc38a;
+  --signal: #62d6c4;
+  --depth-0: #08090b;
+  --specular: rgb(240 244 250 / 34%);
+  --specular-soft: rgb(240 244 250 / 11%);
+  --rim-line: color-mix(in srgb, var(--brand-gold) 58%, transparent);
+  --rim-line-soft: color-mix(in srgb, var(--brand-gold) 26%, transparent);
+  --glass-bg: color-mix(in srgb, var(--surface) 42%, transparent);
+  --glass-border: color-mix(in srgb, #fff 12%, transparent);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 14%);
+  --glass-inner: inset 0 0 0 1px rgb(255 255 255 / 7%);
+  --glass-shadow: var(--glass-edge), var(--glass-inner), 0 10px 28px -12px rgb(0 0 0 / 55%);
+  --glass-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 22%), var(--glass-inner), 0 12px 30px -12px rgb(0 0 0 / 62%);
+  --glass-sheen-tint: linear-gradient(135deg, rgb(255 255 255 / 6%) 0%, transparent 42%, transparent 68%, rgb(255 255 255 / 3%) 100%);
+  --ink-blob-floor: rgb(184 191 202 / 30%);
+  --elev-2: inset 0 1px 0 rgb(255 255 255 / 6%), 0 8px 20px -8px rgb(0 0 0 / 60%);
+  --glow-gold: 0 0 0 1px var(--rim-line-soft), 0 12px 48px -12px color-mix(in srgb, var(--brand-gold) 46%, transparent);
+  color: var(--ink);
+  color-scheme: dark;
+}
+
+/* The always-dark scope follows the chosen palette too, with the dark-theme metals. */
+:root[data-palette="acid"] .app :is(.lp-dark, .ink-dark) {
+  --accent: #c8ff3d; --accent-hover: #daff72; --accent-ink: #0a0a0b;
+  --brand-gold: #c8ff3d; --gold-hi: #e9ff9a; --gold-lo: #6c9400; --gold-ink: #e9ff9a;
+  --metal-hi: #e4ff8f; --metal-mid: #bff02a; --on-metal: #0a0a0b;
+  --hi-rgb: 233 255 154; --mid-rgb: 200 255 61; --warm-rgb: 245 255 214;
+  --ink-blob-floor: rgb(200 255 61 / 30%);
+}
+:root[data-palette="blood"] .app :is(.lp-dark, .ink-dark) {
+  --accent: #ff5a54; --accent-hover: #ff7e78; --accent-ink: #0a0a0b;
+  --brand-gold: #ff5a54; --gold-hi: #ff9e98; --gold-lo: #9c1c1f; --gold-ink: #ff9e98;
+  --metal-hi: #ffb0aa; --metal-mid: #f0463f; --on-metal: #0a0a0b;
+  --hi-rgb: 255 158 152; --mid-rgb: 255 90 84; --warm-rgb: 255 232 230;
+  --ink-blob-floor: rgb(255 90 84 / 30%);
+}
+:root[data-palette="bullion"] .app :is(.lp-dark, .ink-dark) {
+  --accent: #d9bf86; --accent-hover: #ecd7a3; --accent-ink: #0a0a0b;
+  --brand-gold: #c8a96a; --gold-hi: #f0dcae; --gold-lo: #8a6e38; --gold-ink: #f0dcae;
+  --metal-hi: #f4e3b8; --metal-mid: #cfae6c; --on-metal: #17110a;
+  --hi-rgb: 240 220 174; --mid-rgb: 200 169 106; --warm-rgb: 255 244 220;
+  --ink-blob-floor: rgb(200 169 106 / 30%);
+}

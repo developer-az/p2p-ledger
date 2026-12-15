@@ -56,7 +56,7 @@ interface StepCopy {
 }
 
 const STEP_COPY: Record<BootStepId, StepCopy> = {
-  server: { label: 'Connecting to Settle' },
+  server: { label: 'Connecting to P2P Ledger' },
   ledger: {
     label: 'Waking the ledger service',
     hint: 'Free hosting sleeps when idle; the first load can take up to a minute.',

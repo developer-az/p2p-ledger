@@ -6,8 +6,8 @@ import { OpenRouterProvider } from '../src/server/providers/openrouter.js';
 
 describe('normalizeOpenRouterModel', () => {
   it('maps deprecated Gemini 2.0 slugs to current OpenRouter default', () => {
-    expect(normalizeOpenRouterModel('google/gemini-2.0-flash-001')).toBe('google/gemini-2.5-flash-lite');
-    expect(normalizeOpenRouterModel('google/gemini-2.0-flash-lite-001')).toBe('google/gemini-2.5-flash-lite');
+    expect(normalizeOpenRouterModel('google/gemini-2.0-flash-001')).toBe('openrouter/free');
+    expect(normalizeOpenRouterModel('google/gemini-2.0-flash-lite-001')).toBe('openrouter/free');
   });
 });
 

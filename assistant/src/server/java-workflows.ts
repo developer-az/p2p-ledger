@@ -15,6 +15,49 @@ export class JavaWorkflows {
     this.readyUntil = Date.now() + 30_000;
   }
 
+  private endpoint(path: string): string {
+    return this.baseUrl.replace(/\/$/, '') + path;
+  }
+
+  /**
+   * Container liveness. Uses the caller's deadline instead of the 20s workflow
+   * timeout, and hits /v1/ping so a cold pool cannot hold the probe.
+   */
+  async ping(timeoutMs = 800): Promise<boolean> {
+    try {
+      const res = await fetch(this.endpoint('/v1/ping'), {
+        method: 'GET',
+        headers: { Accept: 'application/json', 'X-Ledger-Key': this.apiKey },
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Same workflow-version check as assertReady, with a short deadline.
+   * Bootstrap calls this so a sleeping Render service cannot block first paint.
+   */
+  async probeReady(timeoutMs = 800): Promise<void> {
+    if (Date.now() < this.readyUntil) return;
+    let res: Response;
+    try {
+      res = await fetch(this.endpoint('/v1/capabilities'), {
+        method: 'GET',
+        headers: { Accept: 'application/json', 'X-Ledger-Key': this.apiKey },
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch {
+      throw new LedgerError(503, 'Your wallet connection is unavailable. Try again shortly.');
+    }
+    if (!res.ok) throw new LedgerError(503, 'Your wallet connection is unavailable. Try again shortly.');
+    const capabilities = await res.json() as { workflows?: number };
+    if (capabilities.workflows !== 2) throw new LedgerError(503, 'Your wallet connection is being updated. Try again shortly.');
+    this.readyUntil = Date.now() + 30_000;
+  }
+
   async request<T>(method: string, path: string, body?: unknown, key?: string): Promise<T> {
     let res: Response;
     try { res = await fetch(this.baseUrl.replace(/\/$/, '') + path, {

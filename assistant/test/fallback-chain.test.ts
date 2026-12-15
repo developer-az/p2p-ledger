@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FallbackChainProvider } from '../src/server/providers/fallback-chain.js';
+import { resetProviderCooldowns } from '../src/server/providers/retry.js';
 import type { AgentRequest, AgentResult, LlmProvider } from '../src/server/providers/types.js';
 
 class StubProvider implements LlmProvider {
@@ -24,6 +25,8 @@ const req: AgentRequest = {
 };
 
 describe('FallbackChainProvider', () => {
+  afterEach(() => { resetProviderCooldowns(); });
+
   it('uses primary when it succeeds', async () => {
     const primary = new StubProvider('gemini', 'flash', async () => ok);
     const secondary = new StubProvider('openrouter', 'or', async () => ({ answer: 'no', toolCalls: [], truncated: false }));

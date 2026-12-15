@@ -1,5 +1,17 @@
 import { DEFAULT_OPENROUTER_MODEL, normalizeOpenRouterModel, openRouterModelCandidates } from './openrouter-models.js';
-import { isModelMissing, isModelOutage, isPolicyBlocked, retryableStatus, retryDelayMs } from './retry.js';
+import {
+  errorStatus,
+  isCoolingDown,
+  isModelMissing,
+  isModelOutage,
+  isPolicyBlocked,
+  isToolSchemaError,
+  modelScope,
+  noteFailure,
+  OPENROUTER_POLICY_SCOPE,
+  retryableStatus,
+  retryDelayMs,
+} from './retry.js';
 import { attemptTimeoutMs, canRetryAfter, deadlineError, timedExecute, type AgentRequest, type AgentResult, type LlmProvider, type ToolCallRecord } from './types.js';
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
@@ -93,14 +105,25 @@ export class OpenRouterProvider implements LlmProvider {
   }
 
   /**
-   * Sends the request, walking the candidate models when a slug has no usable endpoint.
-   * A guardrail / data-policy rejection applies to the whole account, so it stops the
-   * walk immediately and lets the FallbackChain reach Gemini. A plain model-not-found
-   * 404 is permanent for that slug only, so the next candidate is tried; transient
-   * 429/5xx keep the usual single retry before the error escapes.
+   * Walks candidate models when a slug 404s, 402s, or rejects tools.
+   * A guardrail / data-policy rejection applies to the whole account, so it stops
+   * the walk and lets the FallbackChain reach Gemini. A 429 does not retry the
+   * same slug. Cooled models are skipped with no request.
    */
   private async complete(body: Record<string, unknown>, deadlineAt?: number): Promise<{ choices?: { message?: OpenAIChatMessage }[] }> {
-    const candidates = openRouterModelCandidates(String(body.model ?? this.model));
+    if (isCoolingDown(OPENROUTER_POLICY_SCOPE)) {
+      const cooling = new Error('OpenRouter is cooling down after a policy block') as Error & { status?: number };
+      cooling.status = 403;
+      throw cooling;
+    }
+    const candidates = openRouterModelCandidates(String(body.model ?? this.model)).filter(
+      (model) => !isCoolingDown(modelScope('openrouter', model)),
+    );
+    if (candidates.length === 0) {
+      const cooling = new Error('OpenRouter models are cooling down') as Error & { status?: number };
+      cooling.status = 429;
+      throw cooling;
+    }
     let lastError: Error | undefined;
     for (const model of candidates) {
       try {
@@ -108,10 +131,14 @@ export class OpenRouterProvider implements LlmProvider {
         this.lastModel = model;
         return data;
       } catch (error) {
+        noteFailure(modelScope('openrouter', model), error);
         // Account-level policy block: no other slug can succeed, so stop walking.
-        if (isPolicyBlocked(error)) throw error;
+        if (isPolicyBlocked(error)) {
+          noteFailure(OPENROUTER_POLICY_SCOPE, error);
+          throw error;
+        }
         lastError = error as Error;
-        if (!isModelMissing(error) || isModelOutage(error)) throw error;
+        if (!shouldTryNextModel(error)) throw error;
       }
     }
     throw lastError ?? new Error(`OpenRouter: no usable model in ${candidates.join(', ')}`);
@@ -130,7 +157,8 @@ export class OpenRouterProvider implements LlmProvider {
       const err = new Error(`OpenRouter ${res.status}: ${text.slice(0, 400)}`) as Error & { status?: number };
       err.status = res.status;
       const status = retryableStatus(err);
-      if (attempt >= 2 || status === undefined || !isModelOutage(err)) throw err;
+      // A 429 has already spent the bucket. Retrying this slug only burns more quota.
+      if (attempt >= 2 || status === undefined || status === 429 || !isModelOutage(err)) throw err;
       const delay = retryDelayMs(err, attempt, 15_000);
       if (!canRetryAfter(deadlineAt, delay)) throw err;
       await new Promise((r) => setTimeout(r, delay));
@@ -187,4 +215,12 @@ function timeoutError(timeoutMs: number): Error & { status?: number } {
 function isAbortError(error: unknown): boolean {
   const name = (error as { name?: string }).name;
   return name === 'AbortError' || name === 'TimeoutError';
+}
+
+/** Next slug can help. A policy block, a 429, and a plain 400 cannot. */
+function shouldTryNextModel(error: unknown): boolean {
+  if (isPolicyBlocked(error)) return false;
+  if (isToolSchemaError(error)) return true;
+  if (errorStatus(error) === 402) return true;
+  return isModelMissing(error) && !isModelOutage(error);
 }

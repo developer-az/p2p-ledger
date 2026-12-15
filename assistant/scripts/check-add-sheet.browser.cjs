@@ -12,7 +12,7 @@ async page => {
  if(!await page.getByRole('radio',{name:'I got paid'}).isDisabled()) throw Error('Mode can change during save');
  await page.keyboard.press('Escape');
  if(!await page.getByRole('dialog').isVisible()) throw Error('Pending save dismissed');
- await page.locator('.add-form').evaluate(form=>form.requestSubmit());
+ await page.locator('.as-form').evaluate(form=>form.requestSubmit());
  release();
  await page.getByRole('button',{name:'Undo',exact:true}).waitFor();
  await page.getByRole('button',{name:'Undo',exact:true}).click();

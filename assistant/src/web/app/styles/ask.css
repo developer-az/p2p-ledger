@@ -103,6 +103,7 @@
 }
 
 .app .chat-user {
+  align-items: flex-end;
   justify-content: flex-end;
 }
 

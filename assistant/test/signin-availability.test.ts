@@ -41,7 +41,7 @@ describe('sign-in page availability copy', () => {
 describe('sign-in page layout', () => {
   it('titles each mode and links to the other one', () => {
     const signin = render('signin', true);
-    expect(signin).toContain('Sign in to Settle');
+    expect(signin).toContain('Sign in to P2P Ledger');
     expect(signin).toContain('href="/signup"');
     const create = render('create', true);
     expect(create).toContain('Create your account');

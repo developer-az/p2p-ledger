@@ -18,22 +18,6 @@
   letter-spacing: -0.01em;
 }
 
-.app .card-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s3);
-  margin-bottom: var(--s4);
-}
-
-.app .card-head h2 {
-  margin: 0;
-  color: var(--ink);
-  font-size: var(--t-md);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
 /* ---------- Glass ----------
    Smoked-crystal material for static surfaces only: the shell, panels, dialogs,
    the tour rail, the sign-in aside and the landing figure cells. Never on an
@@ -83,12 +67,9 @@
 .app .v-chip,
 .app .lp-btn,
 .app .lp-tag,
-.app .shell-badge,
-.app .shell-new,
 .app .shell-item[aria-current="page"],
 .app .set-tab[aria-current="page"],
 .app .v-seg button[aria-pressed="true"],
-.app .add-switch button[aria-checked="true"],
 .app .palette-row[aria-selected="true"],
 .app .palette-panel kbd,
 .app .shortcut-panel kbd,
@@ -126,7 +107,6 @@
   .shell-item[aria-current="page"],
   .set-tab[aria-current="page"],
   .v-seg button[aria-pressed="true"],
-  .add-switch button[aria-checked="true"],
   .palette-row[aria-selected="true"],
   kbd,
   .planned-tag,
@@ -149,7 +129,6 @@
 .app .palette-panel.glass,
 .app .shortcut-panel.glass,
 .app .app-sheet-panel.glass,
-.app .tour-rail.glass,
 .app .signin-aside.glass,
 .app .lp-fig.glass,
 .app .lp-flow.glass {
@@ -294,6 +273,10 @@
   box-shadow: var(--glass-shadow-hover);
 }
 
+.app .btn-44 {
+  min-height: 44px;
+}
+
 .app .btn-primary {
   --tint: var(--accent);
   --tint-strength: var(--tint-accent);
@@ -426,13 +409,6 @@
   color: var(--neg-ink);
 }
 
-.app .pill.pill-warn {
-  --tint: var(--warn);
-  --tint-strength: var(--tint-state);
-  border-color: var(--warn);
-  color: var(--warn-ink);
-}
-
 /* ---------- Notices ---------- */
 
 .app .notice {
@@ -447,6 +423,35 @@
 .app .notice-warn {
   border-color: var(--warn);
   background: var(--warn-soft);
+}
+
+/* Quiet inline status chip for a sleeping live ledger. Never a full-width
+   amber bar; hidden entirely for the practice/sample household. */
+.app .ledger-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 var(--s4);
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.02em;
+  line-height: 1.55;
+  scroll-margin-top: 88px;
+}
+
+.app .ledger-chip-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warn);
 }
 
 .app .notice-bad {
@@ -506,10 +511,212 @@
   top: var(--s3);
 }
 
-.app :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* Premium focus: a 2px ring set off the control, cobalt on stone paper and
+   champagne on obsidian. Inputs add a soft halo; buttons keep their own
+   shadow, so the halo is not painted over them. */
+.app :focus-visible,
+.app-preloader :focus-visible {
+  outline: 2px solid var(--focus-ring, var(--accent));
+  outline-offset: 3px;
 }
+
+.app :is(input, textarea, select):focus-visible,
+.app .input:focus-visible {
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px var(--focus-halo, transparent);
+}
+
+/* ---------- Ink & Bullion utilities ----------
+   Opt-in classes for the redesign. None of them change an existing element. */
+
+/* Type: display serif, tight kerning. */
+.app :is(.t-display, .t-h1, .t-h2, .t-figure),
+.app-preloader :is(.t-display, .t-h1, .t-h2, .t-figure) {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 1;
+  text-wrap: balance;
+}
+
+.t-display { font-size: var(--t-display); line-height: var(--lh-display); letter-spacing: var(--track-display); }
+.t-h1 { font-size: var(--t-h1); line-height: var(--lh-heading); letter-spacing: var(--track-heading); }
+.t-h2 { font-size: var(--t-h2); line-height: var(--lh-heading); letter-spacing: var(--track-heading); }
+.t-figure { font-size: var(--t-figure); line-height: 1; letter-spacing: -0.02em; }
+
+/* Figures: tabular, lining numerals so columns of money line up. `.fig` is the
+   mono figure, `.fig-serif` the display one. */
+.app :is(.fig, .fig-serif, .tnum),
+.app-preloader :is(.fig, .fig-serif, .tnum) {
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  white-space: nowrap;
+}
+
+.app .fig,
+.app-preloader .fig {
+  font-family: var(--mono);
+  letter-spacing: -0.01em;
+}
+
+.app .fig-serif,
+.app-preloader .fig-serif {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* Eyebrow in mono caps, for labels over a figure. */
+.app .eyebrow-mono {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+
+/* Surface layers: --depth-* with the matching elevation. */
+.app .layer-1 { background: var(--depth-2); box-shadow: var(--elev-1); }
+.app .layer-2 { background: var(--depth-2); box-shadow: var(--elev-2); }
+.app .layer-3 { background: var(--depth-3); box-shadow: var(--elev-3); }
+.app .layer-4 { background: var(--depth-3); box-shadow: var(--elev-4); }
+
+/* Gold rim: a one-pixel champagne gradient edge drawn as a masked ring, so it
+   follows any radius. Put it on a positioned element. */
+.rim-gold {
+  position: relative;
+}
+
+.rim-gold::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--rim-gold);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* Specular: a top-left champagne highlight, for hero cards and the dial. */
+.specular {
+  background-image: radial-gradient(120% 90% at 12% 0%, var(--specular-soft), transparent 60%);
+}
+
+/* Film grain over a surface. Parent needs `position: relative`. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background-image: var(--grain-img);
+  background-size: 160px 160px;
+  mix-blend-mode: soft-light;
+  opacity: var(--grain-opacity);
+  pointer-events: none;
+}
+
+/* Live signal dot: the cool state colour, pulsing once a few seconds. */
+.signal-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 3px var(--signal-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signal-dot { animation: signal-pulse 2.8s var(--ease-in-out) infinite; }
+}
+
+@keyframes signal-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--signal-soft); }
+  50% { box-shadow: 0 0 0 6px transparent; }
+}
+
+/* ---------- Display utilities + role tints ----------
+   Opt-in utilities. They change no existing element and work in both themes and in
+   any fixed tonal zone that restates the tokens. Display utilities use the active
+   display face (Archivo Black, --font-display); body copy stays in Plex Sans.
+   Tints carry meaning, not decoration: .tint-gold money, .tint-cool intelligence or
+   live state, .tint-rose spend or alert, .tint-paper a light paper card. */
+
+/* Display emphasis for a word or phrase inside a heading. */
+.app .hl-italic,
+.app-preloader .hl-italic {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* Metal gradient text with a solid AA colour as fallback. */
+.app .hl-gold-text,
+.app-preloader .hl-gold-text {
+  color: var(--gold-ink, var(--brand-gold));
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .app .hl-gold-text,
+  .app-preloader .hl-gold-text {
+    background-image: var(--grad-gold, linear-gradient(100deg, var(--gold-hi), var(--brand-gold)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+/* Plex Sans medium standfirst under a display headline. */
+.app .hl-sub,
+.app-preloader .hl-sub {
+  margin: 0;
+  max-width: 54ch;
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: clamp(1.0625rem, 0.98rem + 0.3vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+/* Oversized outline numeral. Decorative: mark it aria-hidden. */
+.app .ghost-num,
+.app-preloader .ghost-num {
+  font-family: var(--font-display);
+  font-size: var(--ghost-size, clamp(5.5rem, 2rem + 13vw, 13rem));
+  font-style: normal;
+  font-weight: 400;
+  line-height: 0.74;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--ghost-stroke, color-mix(in srgb, var(--brand-gold) 62%, transparent));
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Large display pull-quote. */
+.app .hl-pull,
+.app-preloader .hl-pull {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 1.25rem + 2.5vw, 3.4rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Role-tinted cards. Transparent colour mixes over --tint-ground (set it in a tonal
+   zone) so the same classes read on obsidian, bronze, slate and paper. */
+
+.app { font-kerning: normal; text-rendering: optimizeLegibility; }
 
 @media (max-width: 900px) {
   .app .main {

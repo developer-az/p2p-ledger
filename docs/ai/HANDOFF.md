@@ -1,5 +1,24 @@
 # Engineering Handoff (latest)
 
+## Session: README + attribution cleanup (2026-12-15)
+
+Rewrote `README.md` to the publish-ready template and removed the remaining agent trailer from `main` history.
+
+### README
+- New order: title and three linked shields badges, value sentence, single emoji nav line, Demo (GIF TODO then `settle-landing.png` hero at 820), What it is table, feature sections (Landing, Overview, Transactions with Add a spend subsection, Insights, Subscriptions, Forecast, Alerts, Ask, Imports, Rules, Reports, Settings), Quick start, Visualizations, API with endpoint table, Development, Privacy, License. One HTML comment block at the end lists 9 TODO captures (demo.gif plus transactions, forecast, alerts, ask, imports, rules, reports, settings).
+- Honest facts: no `LICENSE` file, no tags or releases. License line reads "All rights reserved — built by Anthony Zhou (https://github.com/developer-az)." Release badge says none.
+- Re-verified facts used: assistant `1370 passed, 14 skipped` across 131 passed files and 1 skipped file (HANDOFF + CI); contracts `npm test` 12 passed (run locally); 60 entries in `assistant/src/web/app/merchants/catalog.ts` (not 55); 4 palettes in `appearance.ts`; 11 `APP_SECTIONS` and 7 `SETTINGS_TABS` in `router.ts`; React 19 / Vite 8, Spring Boot 4.2.0 / Java 21, Solc 0.8.39 / Hardhat 3.23.0.
+- Verification script `C:\Users\Az040\AppData\Local\Temp\opencode\verify-readme.mjs`: all checks passed (images exist, anchors resolve, 3 badges, emoji only on nav line, 9 TODO captures in shot list, no bracket placeholders, 54 endpoint routes present in `app.ts`, cited workflow secrets exist).
+- Committed as `docs: publish-ready README` (no trailers).
+
+### Attribution cleanup
+- Pre-rewrite enumeration on `main`: only `966a4f66905cc534bcd06ed564e5c8f1964f8faa` matched (`Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`); no `Claude-Session`, Cursor or other agent trailers existed, and no human/dependabot `Co-Authored-By` lines existed, so the repo script `scripts/strip-commit-trailers.py` applied unchanged.
+- Backup mirror before rewrite: `C:\Users\Az040\AppData\Local\Temp\opencode\p2p-ledger-backup.git` (mirror of remote main at `6c4cb88`, 279 commits).
+- Rewrite: `git filter-branch -f --msg-filter "python C:/Users/Az040/Projects/p2p-ledger/scripts/strip-commit-trailers.py" main` (absolute script path needed on Windows). Tree hash unchanged `b58986a4abadd2a2c22639f8365dad9b529713c3`; commit count unchanged 280; post-rewrite `main` HEAD `d15f5f9d5ab4952d44acc66e8a43da25d22175f5`. All trailer greps and full-body scan return nothing. Merge commit `337cb79` keeps its message mentioning branch `claude/remake-habits` (a branch name, not a trailer).
+- Push: `git push --force-with-lease origin main` succeeded (`6c4cb88...d15f5f9`, fast-forwarded by force update). `refs/original/*` deleted locally after push.
+- CI on `d15f5f9d5ab4952d44acc66e8a43da25d22175f5`: all success — assistant CI (#49674372791), security (#49674372639), ledger-service CI (#49674372765), Contract and Java chain integration (#49674372630).
+- Leftover: remote branches untouched, including `claude/project-thread-8lyl1h`, `claude/project-thread-vp5slk`, `claude/remake-habits`, `cursor/flowing-account-ui`, `cursor/real-ledger-operations-ddf6`, `cursor/stussy-punch-card-1265`.
+
 ## Session: commit main + dependency PR cleanup (2026-12-15)
 
 Committed the Ink & Chrome redesign and prior working-tree work to `main`, pushed to origin, and resolved the four open dependency PRs (#74, #76, #78, #79) directly on main.

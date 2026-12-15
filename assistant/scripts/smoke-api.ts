@@ -8,6 +8,8 @@ import {
 } from '../src/server/practice-ledger.js';
 
 const base = (process.env.ASSISTANT_URL ?? process.argv[2] ?? '').replace(/\/$/, '');
+/** Cookie-authenticated writes must carry a same-origin Origin header (CSRF guard). */
+const origin = base ? new URL(base).origin : '';
 /** The practice persona was renamed Alex → Anthony; a deployment from before the rename still says alex. */
 const PRACTICE_OWNER = new Set(['anthony', 'alex']);
 const timeoutMs = Number(process.env.SMOKE_TIMEOUT_MS ?? '25000');
@@ -111,7 +113,7 @@ const checks: Check[] = [
       // A practice-only deployment (no live ledger) still answers 201.
       const { res } = await fetchJson('/api/accounts', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Origin: origin },
         body: JSON.stringify({ ownerId: `smoke-anon-${Date.now()}`, currency: 'USD' }),
       });
       if (res.status !== 403 && res.status !== 201) throw new Error(`status ${res.status}`);
@@ -137,7 +139,7 @@ const checks: Check[] = [
       if (!email || !password) return 'skipped: set SMOKE_EMAIL and SMOKE_PASSWORD for a registered smoke account';
       const login = await fetchJson('/api/auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Origin: origin },
         body: JSON.stringify({ email, password }),
       });
       if (login.res.status !== 200) throw new Error(`login ${login.res.status}`);
@@ -157,7 +159,7 @@ const checks: Check[] = [
       if (practiceBleed) {
         throw new Error(`live wallet must not list practice peers: ${JSON.stringify(json)}`);
       }
-      await fetchJson('/api/auth/logout', { method: 'POST', headers: { cookie } }).catch(() => undefined);
+      await fetchJson('/api/auth/logout', { method: 'POST', headers: { cookie, Origin: origin } }).catch(() => undefined);
     },
   },
   {
@@ -187,7 +189,7 @@ const checks: Check[] = [
       if (!email || !password) return 'skipped: set SMOKE_EMAIL and SMOKE_PASSWORD for a registered smoke account';
       const login = await fetchJson('/api/auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Origin: origin },
         body: JSON.stringify({ email, password }),
       });
       if (login.res.status !== 200) throw new Error(`login ${login.res.status}`);
@@ -199,7 +201,7 @@ const checks: Check[] = [
 
       const { res, json } = await fetchJson(`/api/accounts/${id}/deposits`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', cookie },
+        headers: { 'Content-Type': 'application/json', cookie, Origin: origin },
         body: JSON.stringify({ amountMinor: 1, memo: 'smoke' }),
       });
       if (res.status !== 201) throw new Error(`status ${res.status} body ${JSON.stringify(json)}`);
@@ -207,7 +209,7 @@ const checks: Check[] = [
       if (row.kind !== 'DEPOSIT' || row.status !== 'COMPLETED') {
         throw new Error(`unexpected transfer ${JSON.stringify(json)}`);
       }
-      await fetchJson('/api/auth/logout', { method: 'POST', headers: { cookie } }).catch(() => undefined);
+      await fetchJson('/api/auth/logout', { method: 'POST', headers: { cookie, Origin: origin } }).catch(() => undefined);
     },
   },
 ];

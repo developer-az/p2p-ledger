@@ -11,7 +11,7 @@ Committed the Ink & Chrome redesign and prior working-tree work to `main`, pushe
 - **Maven group (PR #74):** Spring Boot 4.2.0, AWS SDK 2.59.7, Maven wrapper 3.10.2 (15/15 checks green) merged via PR.
 
 ### Verification
-- `assistant`: `npx tsc --noEmit` exit 0; full vitest `--maxWorkers=2` 131 passed / 1 skipped, 1370 passed / 14 skipped; `npm run build` exit 0; `npm run check:bundle` PASS (largest 217.8/300 kB, total 911.8/980 kB); `npm audit` 0 vulnerabilities.
+- `assistant`: `npx tsc --noEmit` exit 0; full vitest `--maxWorkers=2` 131 passed / 1 skipped, 1370 passed / 14 skipped; `npm run build` exit 0; `npm run check:bundle` PASS (largest 217.8/300 kB, total 911.8/980 kB); `npm audit` 0 vulnerabilities. Fixed the optional production API smoke script to send the same-origin `Origin` header on cookie-authenticated writes (login/logout/deposit), which the CSRF guard now requires; the first main CI run failed on this smoke check only.
 - `contracts`: `npm run build` compiles with Solidity 0.8.39; `npm test` 12 passed; `npm audit` 0 vulnerabilities.
 
 ## Session: Round 5 - polish and consistency pass (2026-12-15)

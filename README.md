@@ -1,221 +1,312 @@
-<h1 align="center">p2p-ledger</h1>
+# p2p-ledger
 
-<p align="center">
-  <em>Double-entry peer-to-peer payments where the ledger can prove itself.<br>
-  Java and PostgreSQL underneath, a TypeScript product on top, an LLM that answers without touching money.</em>
-</p>
+[![Latest release: none](https://img.shields.io/badge/latest%20release-none-6b7280)](https://github.com/developer-az/p2p-ledger/releases/latest) [![GitHub stars](https://img.shields.io/github/stars/developer-az/p2p-ledger?label=stars)](https://github.com/developer-az/p2p-ledger/stargazers) [![License: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-6b7280)](README.md#license)
 
-<p align="center">
-  <a href="https://ledger.anthony-zhou.com"><strong>Live demo</strong></a>
-  ·
-  <a href="docs/API.md">API</a>
-  ·
-  <a href="docs/ARCHITECTURE.md">Architecture</a>
-  ·
-  <a href="docs/BRIEFING.md">Ops briefing</a>
-  ·
-  <a href="docs/SECURITY.md">Security</a>
-</p>
+**A private spending workspace on top of a double-entry ledger where every figure comes from records you can inspect** — open the public sample household, log a spend in two taps, or run the React, Hono, Java and Postgres stack yourself.
 
-<p align="center">
-  <a href="https://github.com/developer-az/p2p-ledger/actions/workflows/ledger-ci.yml"><img src="https://github.com/developer-az/p2p-ledger/actions/workflows/ledger-ci.yml/badge.svg" alt="ledger CI"></a>
-  <a href="https://github.com/developer-az/p2p-ledger/actions/workflows/assistant-ci.yml"><img src="https://github.com/developer-az/p2p-ledger/actions/workflows/assistant-ci.yml/badge.svg" alt="assistant CI"></a>
-  <a href="https://github.com/developer-az/p2p-ledger/actions/workflows/contracts-ci.yml"><img src="https://github.com/developer-az/p2p-ledger/actions/workflows/contracts-ci.yml/badge.svg" alt="contracts CI"></a>
-  <img alt="Java 21" src="https://img.shields.io/badge/Java-21-1b1b1b">
-  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-17-336791">
-  <img alt="GraalVM native" src="https://img.shields.io/badge/GraalVM-native-1b1b1b">
-</p>
+🚀 **[Live demo](https://ledger.anthony-zhou.com)** · 🧭 **[What it is](#what-it-is)**
 
-<p align="center">
-  <img src="docs/images/settle-landing.png" alt="The Settle landing page: 'Transaction intelligence you run yourself', the five-stage pipeline, and the sample household entry point" width="880">
-</p>
-<p align="center"><sub><strong>Settle</strong>, the app on top of the ledger: import a statement, reconcile it against a double-entry ledger, resolve merchants, detect recurring charges, and forecast the next 90 days — all from records you can open. Demo only, no real money. The original terminal lives at <code>/ops</code>.</sub></p>
+## Demo
 
-<p align="center">
-  <a href="#overview">Overview</a> ·
-  <a href="#live-surfaces">Live surfaces</a> ·
-  <a href="#the-settle-experience">Settle</a> ·
-  <a href="#terminal-ui">Terminal</a> ·
-  <a href="#system-context">Architecture</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#engineering-notes">Engineering notes</a>
-</p>
+_TODO: record docs/images/demo.gif at 640px wide and replace this line._
 
----
+<p align="center"><img src="docs/images/settle-landing.png" width="820" alt="Settle landing page with the Explore the sample household, Sign in and View the source actions above the five-stage Import to Forecast pipeline"></p>
+
+## What it is
+
+| Component | What it gives you |
+|---|---|
+| **Settle app** | A React 19 and Vite 8 workspace where you log spends, import statements and read patterns, subscriptions and a 90-day forecast built from your own records. |
+| **Assistant API** | A Hono server under `/api` that keeps sessions, serves the UI and delegates money and spending workflows to the Java service. |
+| **ledger-service** | A Spring Boot 4.2 service on Java 21 and PostgreSQL that stores double-entry accounts, idempotent transfers, fraud checks and outbox events in one transaction. |
+| **Attestation registry** | A Solidity 0.8.39 contract built with Hardhat 3.23.0 that lets a relayer anchor salted SHA-256 receipts for completed Java transfers. |
+| **Practice demo** | A fixed sample household seeded in memory so visitors can explore every view without signing in or touching persistent wallets. |
+
+## Landing page
+
+The public page opens with **Know what's safe to spend.**, the actions **Explore the sample household**, **Sign in** and **View the source**, and the note **Sample data only. Nothing here is real money.** The sample is practice data, so signing in is optional for the tour.
+
+- **Five-stage story** — **Follow one purchase.** walks Coffee, Apple, Netflix or Rent through **Import**, **Reconcile**, **Resolve**, **Detect** and **Forecast**, with before and after cards and a **Replay** button.
+- **What-if lab** — **What if?** has **Spend less** and **New bill** sliders, a **30d / 60d / 90d** horizon switch, **Low point**, **Day N** and **Runway** readouts, plus **Ask the ledger** chips answered from the sample forecast.
+- **Security and run panels** — **Locked down.** lists **Hashed passwords**, **Append-only books**, **2FA and passkeys** and **Encrypted notes**; **Run it yourself.** shows Docker Compose commands and marks one-command self-host as **Planned · M8**.
 
 ## Overview
 
-| | |
-|---|---|
-| **Problem** | P2P money needs one source of truth: correct balances under concurrency, safe retries, auditable history, explainable declines. |
-| **Approach** | `ledger-service` (Spring Boot + PostgreSQL) is the system of record. `assistant` is the product: a consumer **Settle** app with an overview (net position, cash, cards, weekly pace), **two-tap spend logging**, CSV/OFX **imports** with merchant **rules**, **Insights** over your own records, **subscription detection**, a 90-day **forecast**, and read-only **LLM tools**. P2P endpoints remain in the API and `/ops`, but the consumer app is focused on spending habits. |
-| **Scope** | End-to-end portfolio system: Docker, native-image CI, Render + Vercel deploy path, k6 load tests, integration tests. Not a licensed bank — [SECURITY.md](docs/SECURITY.md). |
+Signed-in home shows **Your wallet** as a stack of passes for **Left this week**, **Cash**, **On cards** and **Net position**, a mood line, **Next pass**, and a **Practice wallet** stamp on the sample household.
 
-## Java workflows and chain receipts
+<p align="center"><img src="docs/images/settle-overview.png" width="280" alt="Overview with the Net position, Cash, On cards and Left this week figures, a recent transactions list and This month top categories"></p>
 
-Live bill splits, payment-request settlement, spending records and expense CSV import now run in `ledger-service`. Paying a request locks it and commits its status, ledger entries, retry result and event together; a racing cancel or external-settlement action cannot leave the request book disagreeing with the money movement. TypeScript keeps the UI, session authorization, read-only assistant and practice fixtures.
+- **Wallet passes** — Click or use the arrow keys to bring a pass forward; **Cash** and **Net position** show a 30-day sparkline once two points exist, and cards are marked **Owed on cards · not linked to a bank**.
+- **Recent and monthly** — **Recent moments** previews eight rows with **View all**; **This month** compares the last 30 days; **Top categories** lists up to five categories with bars and **Open Insights**.
+- **Ask from home** — The search bar uses the example question **Where did most of my money go this month?** and sends it to **Ask**; quick chips include **What stands out about my spending this month?** and **Can I afford $50 this week?**.
+- **Starting point** — A new wallet shows **Set your starting point** to add cash on hand, a weekly spending pace and optional card debt stored as a typed amount, not a bank link.
 
-In **Imports**, upload a CSV or OFX statement, map its columns, and review every row before it reaches Transactions. Java validates the complete file before committing. Reimporting the same file skips duplicates; a stable `transactionId` also detects overlaps across statements. Expense logs do not move money, and **Rules** turns the resulting descriptors into one visible merchant → category decision. See [Java workflows and rollout](docs/JAVA-WORKFLOWS.md).
+## Transactions
 
-The optional **Solidity registry** records immutable receipts for completed Java transfers. The Java relay checks the deployed bytecode and chain IDs, bounds gas and retries, and waits for finalized contract storage. Activity can download the receipt for independent verification. This is an attestation integration; funding remains simulated. Setup, tests, deployment roles and release boundaries: [contracts/README.md](contracts/README.md).
+**Transactions** shows **Logged spending, income and ledger entries.** with filters **Everything**, **Spending**, **Money in**, **Ledger** and **Declined**, a **Search a name or note** field, day totals and row detail sheets.
 
-Live workflows require the same random 32+ character `LEDGER_API_KEY` on Java and the assistant server. Docker Compose requires it too; provide it through the shell or a local ignored root `.env`. Keep it server-side and never use a `VITE_` prefix. Roll out the Java migrations before the matching BFF changes.
+_TODO: capture docs/images/transactions.png at 1440x900 (shown at 280px wide)._
 
-## Live surfaces
+### Add a spend
 
-| Surface | URL / config |
-|---------|----------------|
-| **Assistant** (UI + `/api`) | [ledger.anthony-zhou.com](https://ledger.anthony-zhou.com) · alias [p2p-ledger-pi.vercel.app](https://p2p-ledger-pi.vercel.app) |
-| **Ledger API** | Render service → Vercel `LEDGER_URL` |
+**New transaction** opens a sheet titled **Add a spend** or **Add money in** with **Spent** and **Got paid** modes, a large amount field, **+$5**, **+$10** and **+$20** quick chips, a **Where?** type-ahead, **Frequent for you** and **Popular places** tiles, category tiles for all eight categories, **+ Add a note**, and a sticky **Add spend · $X** or **Add income · $X** button.
 
-**Try it:** open the live app and choose **Explore the sample household** — a fixed, synthetic household seeded on read, with no sign-in and nothing written to your own records (or **F2 ONBOARD** in `/ops` when a live ledger is attached). The five-step tour covers Overview, Transactions, Insights, the command palette and appearance settings, then steps out of the way. Sign in to start your own wallet: set cash, cards and a weekly pace once, then log a spend in two taps. Setup: [DEVELOPMENT.md](docs/DEVELOPMENT.md) · Troubleshooting: [BRIEFING.md](docs/BRIEFING.md).
+- **60 places** — The browser catalogue in `assistant/src/web/app/merchants/catalog.ts` has 60 entries across dining, groceries, shopping, transport, entertainment, health, housing and other; search matches names, aliases and typos and returns at most six suggestions in the sheet.
+- **Two taps** — A tap on a place or category with an amount saves at once; without an amount it selects the place and focuses the amount field. **Again** repeats a recent spend in one tap, and saving shows a toast with **Undo**.
+- **Habit hold** — When the server habit check asks for confirmation, the sheet pauses with **Not now** or **Log this spend** before recording the entry.
+- **Privacy line** — The sheet states **Only you see this. It never moves money.**; logged spends are separate from ledger transfers.
 
-## The Settle experience
+## Insights
 
-| Section | What it answers |
-|---------|-----------------|
-| **Overview** | What is my net position, what is left this week, what did I just spend, and where did this month go? |
-| **Transactions** | Every payment, logged spend and imported row in date order — filter by kind, search a name or note, open a row for detail. |
-| **Insights** | Weekly pace, month to date, an eight-week spending calendar, the daily trend, categories, weekday rhythm, and a card payoff plan. |
-| **Subscriptions** | Which charges recur, what they cost a month and a year, which one raised its price, and which are trials or near-duplicates. |
-| **Forecast** | Cash out to 90 days, the low point, and the assumptions under the line. |
-| **Ask** | Read-only questions about your records; the assistant cannot move money. |
-| **Imports, Rules, Reports** | CSV/OFX statements with column mapping and dedupe; merchant → category rules with a preview; month-over-month reports. |
+**Insights** is **Patterns · last 30 days** and **Built only from what you log, with no bank feed.** It stacks **Weekly pace**, **Month to date**, **Spending calendar**, **Daily spending**, **How big a day runs**, **Where it went**, **Spending by weekday**, **Try this week**, **What stands out** and **Payoff plan** when cards carry a balance.
 
-<p align="center">
-  <img src="docs/images/settle-overview.png" width="405" alt="Settle's Overview: net position, cash, cards and weekly plan, a recent transactions list, this month's total and top categories">
-  <img src="docs/images/settle-insights.png" width="405" alt="Settle's Insights: weekly pace, month to date, a 30-day trend and the eight-week spending calendar">
-</p>
-<p align="center"><sub><strong>Overview</strong> — four numbers, the recent list, and where the month went. <strong>Insights</strong> — the pace you set, the month so far, and the days you actually spent.</sub></p>
+<p align="center"><img src="docs/images/settle-insights.png" width="280" alt="Insights with the Weekly pace ring, Month to date totals and the eight-week spending calendar"> <img src="docs/images/settle-insights-phone.png" width="215" alt="Insights on a phone with the Weekly pace ring and Month to date totals"></p>
 
-<p align="center">
-  <img src="docs/images/settle-subscriptions.png" width="405" alt="Settle's Subscriptions: monthly run-rate, a year at that pace, active streams with a price-rise flag, and possible subscriptions">
-  <img src="docs/images/settle-insights-phone.png" width="220" alt="Settle on a phone: the weekly pace and month-to-date figures">
-</p>
-<p align="center"><sub><strong>Subscriptions</strong> finds the recurring charges in what you log and flags a price rise. The same figures hold up on a phone.</sub></p>
+- **Weekly pace** — A progress ring shows money **left** against **of $X this week** and compares with the same point last week; **Edit plan** opens the weekly plan step.
+- **Month to date** — **Logged out**, **Income logged this month** and **Heading toward** sit above the cumulative spend chart with a dashed projection to month end, **Day N of M** and active days.
+- **Spending calendar** — An eight-week heatmap with five intensity levels, **Biggest day**, **Active days** and **On an active day**; click a day to read its count and total.
+- **Charts and categories** — Daily bars with a 7-day average line, a spend distribution histogram once at least five days have spending, a category share strip, category movers against the previous 30 days, weekday bars over eight weeks and up to six categories in the list.
+- **Payoff plan** — A weekly payment slider starts at $10 in $5 steps and reports weeks to a zero balance with the note **Interest is not modeled.**
 
-The design rules: **three numbers to start** (net position, cash, cards — with the weekly plan beside them), **two taps to log** (amount + category, with recent repeats and undo), and **no mixing** between user logs and ledger transfers. Imported rows are statement facts; logged spends are yours; habit totals never pretend to be a bank feed.
+## Subscriptions
 
-**The sample is a guided tour, not a sandbox.** It loads a believable personal history — statements, logs, subscriptions, a peer transfer — and opens a five-step rail: overview figures, the transactions list, the insight charts, the command palette, appearance settings. Each step points at a real anchor and the route follows along. **Guided tour** in the account menu reopens it; **Exit sample** leaves the demo.
+**Subscriptions** is **Recurring charges** found in what you log, with figures for **Monthly run-rate**, **A year of this**, **Active streams** and **Needs a look**.
 
-**Your wallet is isolated from the demo.** Creating an account opens a new ledger account that **starts empty** — no simulated deposit, no fake first payment. The setup sheet collects your own cash, cards, and weekly pace, and the account starts with no spend logs, no sample household, and no tour progress. In live mode the wallet persists in PostgreSQL; in practice mode it lives in memory.
+<p align="center"><img src="docs/images/settle-subscriptions.png" width="280" alt="Subscriptions with monthly run-rate figures, Active streams rows carrying price-rise flags and Possible subscriptions"></p>
 
+- **Active streams** — Rows show cadence, amount, **Last** and **Next** dates, a price-history sparkline, annual cost and **Mark to cancel** or **Keep it**; marked rows show **Cancel before <date> to avoid the next charge.**
+- **Flags** — **Price up N%**, **Trial → paid** and **Marked to cancel** labels call out changes; cadence reads **Every week**, **Every month**, **Every quarter** or **Every year**.
+- **Possible subscriptions** — Unconfirmed candidates are tagged **Not counted** with reasons **One charge so far**, **Trial charge followed by a full-price charge** or **A pattern that is not confirmed yet**; duplicates raise **Two streams look like one service** or **Some services appear twice**.
 
-## Terminal UI
+## Forecast
 
-`/ops` keeps the original engineering console. It signs in against a live wallet,
-so it is not part of the sample household tour.
+**Forecast** is **Outlook · 90 days** — **Cash out to 90 days, built from your logs and recurring charges.** A **30d / 60d / 90d** switch changes the horizon, with figures for **Cash today** and **In 30/60/90 days**.
 
-| Pane | Purpose |
-|------|---------|
-| **SNAPSHOT** | Balance, 30-day in/out, peers, the **bank dock** (ACH IN/OUT, +DEP) and exports. |
-| **ACTIVITY** | Logged spends, income and ledger transfers in one feed; open a row for ledger detail. |
-| **ASK** | Read-only questions about the wallet, plus the company-wide integrity check. |
+_TODO: capture docs/images/forecast.png at 1440x900 (shown at 280px wide)._
 
-Shortcuts: **F1** help · **F2** demo/onboard · **F3** ledger integrity. The same commands work from the CMD bar:
-`pay sam 10 lunch`, `split 50 sam dinner`, `bank in`, `log 15 groceries`.
+- **Cash line** — A single projected balance line marks **Today**, the end value, **Low point**, dashed runway date, planned income markers and recurring bill markers; a **Low point** pill sits beside the chart title.
+- **Summary strip** — **Change over N days**, **Low point** and **Runway** show either **Below $0 on <date>** or **Above $0 through day N**; the footnote states one scenario is drawn and no confidence range is estimated.
+- **Assumptions** — **Monthly pace** lists **Planned income**, **Recurring outflows** and **Other spend**; **Recurring outflows** shows up to five streams with **Every N days · next <date>**.
 
-```mermaid
-flowchart LR
-  UI[Terminal UI] --> API[Hono /api]
-  API --> PG[(PostgreSQL)]
-  API --> LLM[Gemini / OpenRouter]
-  subgraph ledger["ledger-service"]
-    PG
-  end
-```
+## Alerts
 
-### Simulated bank (same ledger)
+**Alerts** is **Watchlist · server rules** — **Rules evaluated on the server from your logs, plan and recurring charges.** Counts show **Open**, **High** and **Medium**, with **Refresh** and **Dismiss** actions.
 
-`bank-sim` models ACH-style flows without a second database: each corridor **opens a counterparty wallet**, posts deposits/transfers, then leaves the peer in **PEERS** as history. Accounts start empty at signup; **`/api/bank/welcome`** ($500 + one inbound corridor) is an explicit simulator action (ops console), never called by registration.
+_TODO: capture docs/images/alerts.png at 1440x900 (shown at 280px wide)._
 
-## System context
+- **Four server rules** — Alerts cover **Low projected balance**, **Unusual large spend**, **Weekly plan overspend** and **Upcoming large charge**; the empty state reads **Nothing needs attention**.
+- **Dismissals persist** — **Dismiss** posts to `POST /api/accounts/:id/alerts/:alertId/dismiss` and the dismissed alert leaves the list.
 
-```mermaid
-flowchart LR
-  subgraph client["Browser"]
-    UI[React]
-  end
-  subgraph vercel["assistant · Vercel"]
-    API[Hono /api]
-    LLM[Gemini / OpenRouter]
-  end
-  subgraph render["ledger-service · Render"]
-    JVM[Spring Boot native]
-  end
-  subgraph data["Data & events"]
-    PG[(PostgreSQL)]
-    Q[[SQS / Kafka]]
-  end
-  UI --> API
-  API --> JVM
-  API --> LLM
-  JVM --> PG
-  JVM --> Q
-```
+## Ask
 
-| Component | Role | Stack |
-|-----------|------|--------|
-| **ledger-service** | Accounts, transfers, fraud, outbox | Java 21, Spring Boot 4, GraalVM native |
-| **assistant** | UI, BFF, chat tools | React, Vite, Hono, TypeScript |
-| **CI/CD** | Test, image, deploy | GitHub Actions, Render, Vercel |
+**Ask** is **Conversation · read-only** with **What do you want to know?** and four suggested prompts: **Why was my payment declined?**, **How much did I spend this week?**, **Where did most of my money go this month?** and **Can I afford a $60 night out this week?**
 
-Transfer path: idempotency → row locks (PK order) → fraud + balance → double-entry + outbox in one transaction. [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+_TODO: capture docs/images/ask.png at 1440x900 (shown at 280px wide)._
+
+- **Read-only tools** — Replies list the checked sources such as **your balance**, **your recent payments**, **what you logged**, **your spending summary** and **your weekly pace**; the assistant has no tool that moves money.
+- **Fallbacks and cache** — Without model credentials the server answers from deterministic ledger tools and labels it **The AI model was unavailable, so this answer came straight from your records.**; a repeated question can show **Repeated question — served from the guard cache, no model call.**
+- **Debounce and limits** — The client folds a double send into one request and swallows an identical repeat inside 600ms; the server applies a 20-per-minute chat limiter plus **LlmGuard** cache and daily budget.
+
+## Imports
+
+**Imports** is **Statements · CSV & OFX** with steps **Choose a file**, **Map the columns**, a **Saved column mapping**, and **Check and import** or **Import this statement**. The drop zone accepts CSV, OFX and QFX up to 2 MB and keeps the file in the request.
+
+_TODO: capture docs/images/imports.png at 1440x900 (shown at 280px wide)._
+
+- **Preview and history** — CSV files get column mapping, saved presets, a preview before commit, a result record with **Quality gates**, **Previous imports** history and **Recent imported transactions**.
+- **Java expense CSV** — `POST /api/accounts/:id/spends/import` accepts `date,amount` headers with optional `category,note,transactionId`, up to 1 MB and 2,000 rows, rejects the entire file on a bad row, and deduplicates on a stable `transactionId` or file content plus row number.
+- **No money movement** — Imported rows and expense logs never change ledger balances; full rows stay in Postgres through Java and Flyway.
+
+## Rules
+
+**Rules** is **Merchant cascade** — **Clean the statement text, resolve the merchant, then apply one visible category source.** Figures show **Active rules**, **Merchants matched**, **Auto-categorized** and **Needs a merchant**; **New rule** previews impact before saving.
+
+_TODO: capture docs/images/rules.png at 1440x900 (shown at 280px wide)._
+
+- **Five-step cascade** — **Your correction**, **Your active rule**, **Merchant default**, **Keyword fallback** and **Unresolved**; rules are versioned and the newest active version wins over defaults and keywords.
+- **Preview counts** — The preview sheet is titled **Preview rule** or **Apply rule to past spends** and reports **Matching spends**, **Categories touched** and **Left alone (already corrected)**.
+- **Merchant catalogue** — The account catalogue learns aliases from corrections and the page lists the first eight known merchants; the browser spend sheet uses its own 60-place catalogue.
+
+## Reports
+
+**Reports** is **Monthly close** — **A monthly close from your logged income and spending.** Month arrows switch **Previous month** and **Next month**, and **Download CSV** exports the selected month.
+
+_TODO: capture docs/images/reports.png at 1440x900 (shown at 280px wide)._
+
+- **Monthly totals** — **Income**, **Spend**, **Net** and **Logged rows** for the month, followed by **Month over month** comparisons **Against <previous month>**.
+- **Breakdowns** — **By category** and **Top merchants** tables, backed by `GET /api/accounts/:id/reports/monthly` and `GET /api/accounts/:id/reports/monthly.csv`.
+
+## Settings
+
+**Settings** has seven tabs: **Profile**, **Security**, **Data & privacy**, **Integrations**, **Categories & rules**, **Appearance** and **Balances & budget**.
+
+_TODO: capture docs/images/settings.png at 1440x900 (shown at 280px wide)._
+
+- **Appearance** — **Theme** offers **System**, **Light** and **Dark**; **Colour scheme** offers four palettes **Chrome**, **Acid**, **Blood** and **Bullion**; **Shape** offers **Sharp**, **Soft** and **Round**; **Surface** offers **Matte**, **Glass** and **Outline**; **Density** offers **Comfortable** and **Compact**; all with a live preview and **Reset appearance**.
+- **Security and privacy** — **Two-factor** TOTP setup and recovery codes, passkeys, signed-in sessions with revoke, the audit log, step-up confirmation, account export and account deletion.
+- **Pre-paint preferences** — Palette, shape and surface are stored in localStorage keys `settle-palette`, `settle-shape` and `settle-surface` and applied by `public/theme-init.js` before first paint.
 
 ## Quick start
 
-Prerequisites: **Node 22+**, **Docker** (live ledger), **Java 21** + `./mvnw` (ledger tests). [DEVELOPMENT.md](docs/DEVELOPMENT.md).
+```bash
+# Hosted option — no setup, no account needed for the sample
+# Open https://ledger.anthony-zhou.com and choose "Explore the sample household"
+```
+
+Local run prerequisites: **Node.js 22 or newer** for `assistant/` (`engines` in `assistant/package.json`), **Node.js 24 or newer** for `contracts/`, **Java 21** and the bundled Maven wrapper `./mvnw` for `ledger-service/`, and **Docker Desktop** for the live stack and Testcontainers tests.
+
+1. Install the assistant dependencies and create a local env file: `cd assistant && cp .env.example .env.local && npm install`.
+2. From the repo root, start the practice UI with `npm run dev`; open **http://localhost:5173**. Practice mode uses the in-memory ledger and needs no Docker or LLM key.
+3. For the full stack with PostgreSQL, Kafka and the Java ledger, run `npm run dev:stack` from the repo root and open **http://localhost:5173** after the ledger becomes healthy.
+
+Building from source:
 
 ```bash
-# Practice UI only (in-memory ledger) — first time setup in assistant/
-cd assistant && cp .env.example .env.local && npm install
-npm run dev              # from repo root, or: cd assistant && npm run dev
+# assistant: typecheck, tests, production bundle
+cd assistant && npm install && npm run build
 
-# Live ledger + terminal (recommended)
-npm run dev:stack        # from repo root, or: cd assistant && npm run dev:stack
+# contracts: compile Solidity 0.8.39 artifacts (Node 24+)
+cd contracts && npm ci --ignore-scripts && npm run build
 
-# Tests
+# ledger-service: unit and Testcontainers integration tests (Java 21, Docker)
 cd ledger-service && ./mvnw verify
-cd assistant && npm test && npm run build
 ```
 
-Smoke the deployed app: `cd assistant && npm run smoke:api -- https://p2p-ledger-pi.vercel.app`
+Release and update mechanics run through GitHub Actions. `ledger-ci.yml` tests and packages `ledger-service`, compiles the GraalVM native image, pushes to GHCR and requests a Render deploy using secrets `RENDER_API_KEY` and `LEDGER_API_KEY` (with variables `RENDER_SERVICE_ID` and `LEDGER_URL`). `assistant-ci.yml` runs typecheck, Vitest, Vite build, the bundle budget check and an optional production smoke using `SMOKE_EMAIL` and `SMOKE_PASSWORD`, while `contracts-ci.yml` runs contract tests, Java chain integration and Slither, `security.yml` runs gitleaks, npm audit and CodeQL, `keep-warm.yml` pings health every 10 minutes, and `assistant-eval.yml` is manual and uses `GEMINI_API_KEY`. No GitHub release or tagged version is published; updates ship by pushing `main`.
 
-## Assistant API
+## Visualizations
 
-Browser → **`/api/*` only**. Live traffic uses `ledger-service` when healthy; otherwise **practice** mode. Notable routes: `/api/peers`, `/api/peer-ledger`, `/api/bank/*`, `/api/demo` (live seed), `/api/demo/practice` (guided practice seed), `/api/chat` (read-only tools). OpenAPI: [assistant/openapi.yaml](assistant/openapi.yaml).
+Charts in `assistant/src/web/app/charts/` and Insights follow one rule: tokens only with no hex literals, one honest scenario with no fake confidence bands, motion limited to transform, opacity and stroke-dashoffset only under `prefers-reduced-motion: no-preference`, and every interactive plot pairs a keyboard/pointer readout with an aria-hidden tooltip and a visually hidden data table.
 
-**Quality:** 80+ Vitest tests in CI; optional Gemini evals via Actions ([GITHUB.md](docs/GITHUB.md)).
+- **CashProjectionChart** — Forecast's **Cash line** draws one projected balance line for the chosen 30, 60 or 90 day horizon with a zero line, hatched below-zero region, runway marker, planned income triangles, recurring bill markers, **Today** and end labels and the low point.
+- **MonthPaceChart** — Month-to-date cumulative spend with a dashed straight-line projection to month end and the previous-30-day reference, scrubbable by day.
+- **CategoryMoversChart** — Diverging bars for the biggest category changes against the previous 30 days.
+- **DailyTrendChart** — Daily spend bars for thirty days with a 7-day average line, peak label, selected-day readout and keyboard scrubbing.
+- **SpendDistributionChart** — Histogram of daily spend ranges across days with spending, shown once at least five days have spending, with median and mean markers.
+- **CategoryShareStrip** — Horizontal share bar of spending by category with per-category totals on hover.
+- **Sparkline** — Small accessible trend line (`role="img"` with first, last, low and high in its label) used on wallet passes, transaction figures and subscription price history.
+- **Insights calendar and weekday bars** — An eight-week heatmap with five intensity levels and selectable days, plus eight-week average bars by weekday that highlight the peak day.
 
-## Deployment
+## API
 
+```bash
+# Health check against the local dev server
+curl -s http://127.0.0.1:5173/api/health
+
+# Seed and open the guided practice household
+curl -s -X POST http://127.0.0.1:5173/api/demo/practice
+
+# Read an account view (use focusAccountId from the response above)
+curl -s "http://127.0.0.1:5173/api/accounts?id=YOUR_ACCOUNT_ID"
 ```
-GitHub Actions → tests → native image → GHCR → Render
-Vercel (assistant/) → LEDGER_URL, GEMINI_API_KEY / OPENROUTER_*
-PostgreSQL (Supabase) · SQS FIFO optional (infra/aws)
+
+By default the assistant runs on the in-memory practice ledger; with `LEDGER_URL` set and the Java service healthy it forwards live reads and writes through `ledger-service` using the server-only `X-Ledger-Key` header.
+
+All API responses set `Cache-Control: no-store`; writes (`POST`, `PUT`, `PATCH`, `DELETE`) return `403 cross_origin` when `Sec-Fetch-Site: cross-site`, the `Origin` does not match, or a cookie-authenticated write omits `Origin`, sessions use the httpOnly `__Host-settle_session` cookie, and per-IP sliding windows return `429` at **20 chat requests/min**, **40 writes/min**, **3 seed requests/min**, **12 proof requests/min** and **5 password-reset attempts/min** (with `Retry-After` on chat, login and MFA routes).
+
+| Endpoint | Description |
+|---|---|
+| **GET** `/api/health` | Liveness probe returning `{"status":"ok"}`. |
+| **GET** `/api/ready` | Readiness check: returns **200** only when identity storage is persistent and Java workflows report ready, otherwise **503**. |
+| **GET** `/api/bootstrap` | Live ledger reachability, practice fixture metadata and chat configuration. |
+| **POST** `/api/auth/register` | Create an account with `email`, `password` and `displayName`; sets the session cookie. |
+| **POST** `/api/auth/login` | Sign in with `email` and `password`; sets the session cookie, or returns an MFA challenge. |
+| **GET** `/api/auth/session` | Current signed-in account, or `{ "user": null }`. |
+| **POST** `/api/auth/logout` | Clear the current session cookie. |
+| **PATCH** `/api/auth/profile` | Update **displayName** or **avatarConfig** after step-up confirmation. |
+| **GET** `/api/accounts?id=` | Wallet view with balance, recent activity and spending profiles for an authorized account. |
+| **GET** `/api/accounts?owner=` | Resolve account IDs by owner handle. |
+| **POST** `/api/accounts` | Create a user wallet. |
+| **GET** `/api/accounts/:id/forecast` | 90-day cash forecast built from logs and recurring charges, with 30/60/90-day milestones. |
+| **GET** `/api/accounts/:id/alerts` | Server-evaluated risk alerts for the account. |
+| **POST** `/api/accounts/:id/alerts/:alertId/dismiss` | Dismiss one alert for the account. |
+| **GET** `/api/accounts/:id/reports/monthly` | Monthly income, spend, net, category and merchant report. |
+| **GET** `/api/accounts/:id/reports/monthly.csv` | Download the monthly report as CSV. |
+| **GET** `/api/peers?accountId=` | Counterparties from transfer history for the send UI. |
+| **GET** `/api/peer-ledger?accountId=&peerAccountId=` | Bilateral transfer activity with one peer. |
+| **POST** `/api/accounts/:id/deposits` | Deposit funds through the ledger or practice ledger; honors `Idempotency-Key`. |
+| **POST** `/api/transfers` | Send money; honors `Idempotency-Key` and returns the stored result on replay. |
+| **POST** `/api/requests` | Create an atomic split or payment request; honors `Idempotency-Key`. |
+| **GET** `/api/requests` | List incoming and outgoing payment requests. |
+| **POST** `/api/requests/:id/pay` | Pay a request as the payer; honors `Idempotency-Key`. |
+| **POST** `/api/requests/:id/decline` or `/cancel` | Decline as payer or cancel as requester. |
+| **POST** `/api/requests/:id/settle` | Record an external settlement as the requester without sending a second in-app payment. |
+| **GET** `/api/transfers/:id/receipt?accountId=` | Chain receipt status and proof for a transfer participant. |
+| **POST** `/api/accounts/:id/imports/preview` | Preview a statement import with column mapping before commit. |
+| **POST** `/api/accounts/:id/imports` | Commit a statement import with deduplication. |
+| **GET** `/api/accounts/:id/imports` | List previous statement imports. |
+| **GET** `/api/accounts/:id/imports/presets` | List saved column-mapping presets. |
+| **POST** `/api/accounts/:id/imports/presets` | Save a column-mapping preset. |
+| **POST** `/api/accounts/:id/spends` | Log a spend with amount, category and optional note; never moves ledger money. |
+| **DELETE** `/api/accounts/:id/spends/:spendId` | Remove a logged spend. |
+| **POST** `/api/accounts/:id/spends/import` | All-or-nothing CSV expense import with `date,amount` headers and optional `category,note,transactionId`. |
+| **GET** `/api/accounts/:id/rules` | List rules, recent spends and account merchant catalogue. |
+| **POST** `/api/accounts/:id/rules/preview` | Preview how many past spends a rule would change. |
+| **POST** `/api/accounts/:id/rules` | Create a rule. |
+| **PATCH** `/api/accounts/:id/rules/:ruleId` | Edit a rule as a new version. |
+| **DELETE** `/api/accounts/:id/rules/:ruleId` | Delete a rule. |
+| **POST** `/api/accounts/:id/rules/:ruleId/apply` | Apply an active rule to matching past spends. |
+| **POST** `/api/accounts/:id/merchants/corrections` | Record a merchant correction and learn an alias. |
+| **GET** `/api/accounts/:id/habits` | Habit check data for the account. |
+| **POST** `/api/accounts/:id/habits/check` | Ask whether a spend should pause for confirmation. |
+| **GET** `/api/accounts/:id/goals` | List savings goals. |
+| **POST** `/api/accounts/:id/goals` | Create a savings goal. |
+| **GET** `/api/accounts/:id/intelligence` | Server-generated spending notes for the account. |
+| **GET** `/api/accounts/:id/entries` | Ledger entries for the account. |
+| **GET** `/api/accounts/:id/statement.txt` | Downloadable plain-text account statement. |
+| **POST** `/api/demo/practice` | Seed the guided in-memory practice household and return accounts and `focusAccountId`. |
+| **POST** `/api/demo` | Seed the live demo household; returns **503** when no live ledger is running. |
+| **GET** `/api/bank/status` | Simulated bank corridor metadata. |
+| **POST** `/api/bank/welcome` | Simulated opening deposit and inbound corridor for an account. |
+| **POST** `/api/bank/inbound` or `/outbound` | Simulated corridor transfer with a new counterparty peer. |
+| **GET** `/api/integrity` | Balance audit snapshot or honest partial result. |
+| **GET** `/api/trail` | Recent ledger trail for the ops surface. |
+| **POST** `/api/chat` | Read-only assistant reply with ledger tools bound to an authorized `accountId`. |
+
+## Development
+
+```bash
+cd assistant
+npm install
+npm test                # Vitest: 1370 passed, 14 skipped; 131 passed files and 1 skipped file
+npm run build           # tsc --noEmit && vite build
+npm run dev             # http://localhost:5173
+
+cd ../contracts
+npm test                # node --test: 12 passed
+
+cd ../ledger-service
+./mvnw verify           # Java 21; Docker required for Testcontainers
 ```
 
-Checklist: [GITHUB.md](docs/GITHUB.md).
+Assistant tests never call a live LLM; `test/setup.ts` clears provider keys.
 
-## Repository map
+- `assistant/` — **React 19 + Vite 8 + Hono** UI and `/api` BFF, Vitest suite, `assistant/openapi.yaml` and `assistant/vercel.json`.
+- `ledger-service/` — **Spring Boot 4.2 / Java 21** double-entry ledger with Flyway migrations, Maven wrapper and native-image profile.
+- `contracts/` — **Solidity 0.8.39 / Hardhat 3.23.0** attestation registry, verification CLI and Java chain integration test.
+- `docs/` — deep dives in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/API.md](docs/API.md), [docs/JAVA-WORKFLOWS.md](docs/JAVA-WORKFLOWS.md), [docs/DESIGN.md](docs/DESIGN.md), [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/GITHUB.md](docs/GITHUB.md) and [docs/SECURITY.md](docs/SECURITY.md); contract runbook in [contracts/README.md](contracts/README.md).
+- `infra/aws/` and `loadtest/` — Terraform for the SQS event sink and k6 load scripts.
+- `.github/workflows/` — CI, security, keep-warm and manual eval workflows.
 
-| Path | Contents |
-|------|----------|
-| `ledger-service/` | Java ledger, migrations, native build |
-| `assistant/` | Terminal UI, Hono API, evals |
-| `infra/aws/` | SQS, IAM, budget alarm |
-| `loadtest/` | k6 |
-| `docs/` | Architecture, API, briefing, images |
+## Privacy
 
-## Roadmap
+- **Data needed** — Email, password and display name create an account; passwords are stored as salted **scrypt** hashes, MFA secrets are AES-GCM encrypted, and per-user data keys use envelope encryption with AES-256-GCM. The sample household is memory-only practice data and needs no account.
+- **Secrets stay server-side** — `LEDGER_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `MFA_ENCRYPTION_KEY` and `DATA_KEK` live in server environment variables or gitignored `.env.local` files, never in `VITE_` variables; `.env.example` contains local defaults and empty placeholders only, and the session cookie is httpOnly with `SameSite=Lax`.
+- **Caching and rate limits** — API responses send `Cache-Control: no-store`; per-IP limits reject bursts with **429** (`20` chat/min, `40` writes/min, `3` seeds/min), repeated Ask questions can be served from the **LlmGuard** cache with no model call, and cross-origin or mismatched `Origin` writes return **403**.
 
-- [x] Ledger core, fraud, outbox, native CI/CD
-- [x] Terminal UI, bank sim, peers, LLM tools, evals
-- [x] Ops briefing and README figures
-- [ ] Owner prefix search (Java)
-- [ ] OAuth / session-bound wallets
-- [x] On-chain attestation registry — local chain and integration test; no public deployment yet ([contracts](contracts/README.md), [notes](docs/P2P-SOLIDITY-AND-SCALE.md))
+## License
 
-## Engineering notes
+All rights reserved — built by Anthony Zhou (https://github.com/developer-az).
 
-Native image ~3.6s cold start vs ~144s JVM on 0.1 CPU (see [ARCHITECTURE.md](docs/ARCHITECTURE.md)). Load tests drove in-flight limits and GraalVM-native event-sink wiring. Metrics are reproducible from scripts in-repo.
+<!--
+README capture TODO list:
+- docs/images/demo.gif — 640px wide (record about 1280x800, 8-12s loop) — landing hero with "Know what's safe to spend." and "Explore the sample household", then Overview wallet passes, Add a spend sheet and Insights charts.
+- docs/images/transactions.png — 1440x900 capture, shown at 280px wide — Transactions view with the Everything, Spending, Money in, Ledger and Declined filters, search field, rows and day totals.
+- docs/images/forecast.png — 1440x900 capture, shown at 280px wide — Forecast view with 30d/60d/90d switch, Cash today and In 30/60/90 days figures, Cash line chart, Monthly pace and Recurring outflows.
+- docs/images/alerts.png — 1440x900 capture, shown at 280px wide — Alerts view with Open, High and Medium counts, alert rows with rule labels and Dismiss buttons.
+- docs/images/ask.png — 1440x900 capture, shown at 280px wide — Ask view with Conversation read-only heading, four suggested prompts and a reply listing checked sources.
+- docs/images/imports.png — 1440x900 capture, shown at 280px wide — Imports view with Choose a file, Map the columns, Check and import and Previous imports.
+- docs/images/rules.png — 1440x900 capture, shown at 280px wide — Rules view with Active rules, Merchants matched, Auto-categorized, Needs a merchant figures and the merchant cascade panel.
+- docs/images/reports.png — 1440x900 capture, shown at 280px wide — Reports view with month navigation, Download CSV, Income/Spend/Net/Logged rows figures, By category and Top merchants.
+- docs/images/settings.png — 1440x900 capture, shown at 280px wide — Settings Appearance tab with Theme, Colour scheme showing four palettes, Shape, Surface, Density tiles and Reset appearance.
+-->

@@ -19,7 +19,7 @@
 
     <properties>
         <java.version>21</java.version>
-        <aws-sdk.version>2.59.7</aws-sdk.version>
+        <aws-sdk.version>2.60.4</aws-sdk.version>
     </properties>
 
     <dependencies>

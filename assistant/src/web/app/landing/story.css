@@ -46,8 +46,39 @@
   pointer-events: none;
   transform: translateX(calc(var(--stage, 0) * 100%));
 }
+.app .lp .pipe-rider-spin { display: block; }
 .app .lp .pipe-rider-blob { display: block; width: 62px; margin-bottom: -6px; }
 .app .lp .pipe-rider-blob .ink-blob { display: block; width: 100%; height: auto; }
+.app .lp .pipe-rider-fx {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.app .lp .pipe-spark {
+  position: absolute;
+  display: block;
+  color: var(--ink);
+  fill: currentColor;
+  opacity: 0.95;
+  transform: rotate(var(--r, 0deg));
+}
+.app .lp .pipe-spark-a { --r: 8deg; width: 18px; height: 18px; left: 22px; top: -30px; }
+.app .lp .pipe-spark-b { --r: -12deg; width: 12px; height: 12px; left: -42px; top: -24px; color: var(--signal); }
+.app .lp .pipe-spark-c { --r: 18deg; width: 10px; height: 10px; left: 30px; top: 8px; }
+.app .lp .pipe-ring {
+  position: absolute;
+  left: -30px;
+  top: -30px;
+  width: 60px;
+  height: 60px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.6);
+}
 
 .app .lp .pipe-tabs {
   display: grid;
@@ -189,11 +220,29 @@
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }
 }
+@keyframes pipe-resolve-roll {
+  from { transform: rotate(-360deg) scale(0.72); }
+  68% { transform: rotate(10deg) scale(1.1); }
+  to { transform: none; }
+}
+@keyframes pipe-spark {
+  0%, 100% { opacity: 0.5; transform: rotate(var(--r, 0deg)) scale(0.55); }
+  50% { opacity: 1; transform: rotate(calc(var(--r, 0deg) + 28deg)) scale(1.12); }
+}
+@keyframes pipe-ring {
+  from { opacity: 0.85; transform: scale(0.55); }
+  to { opacity: 0; transform: scale(1.7); }
+}
 @media (prefers-reduced-motion: no-preference) {
   .app .lp .pipe-panel-in { animation: pipe-panel-in 380ms var(--ease-expo) both; }
   .app .lp .pipe-panel-in .pipe-pane-after { animation: pipe-pop 460ms var(--ease-out-strong) 120ms both; }
   .app .lp .pipe-rider { transition: transform 720ms var(--spring-snappy, var(--ease-expo)); }
   .app .lp .pipe-rider-blob { animation: pipe-hop 1.1s var(--ease-in-out) infinite; }
+  .app .lp .pipe-rider.is-resolve .pipe-rider-spin { animation: pipe-resolve-roll 840ms var(--ease-out-strong) both; }
+  .app .lp .pipe-rider.is-resolve .pipe-ring { animation: pipe-ring 720ms var(--ease-out-strong) both; }
+  .app .lp .pipe-rider.is-resolve .pipe-spark { animation: pipe-spark 1.7s var(--ease-in-out) infinite; }
+  .app .lp .pipe-rider.is-resolve .pipe-spark-b { animation-delay: 0.3s; }
+  .app .lp .pipe-rider.is-resolve .pipe-spark-c { animation-delay: 0.62s; }
   .app .lp .pipe-tab,
   .app .lp .pipe-pick,
   .app .lp .pipe-ctl,
@@ -537,6 +586,10 @@
   .app .lp .pipe-rail { padding-top: 48px; }
   .app .lp .pipe-rider { height: 48px; }
   .app .lp .pipe-rider-blob { width: 44px; }
+  .app .lp .pipe-spark-a { width: 14px; height: 14px; left: 16px; top: -23px; }
+  .app .lp .pipe-spark-b { width: 10px; height: 10px; left: -31px; top: -18px; }
+  .app .lp .pipe-spark-c { width: 8px; height: 8px; left: 22px; top: 4px; }
+  .app .lp .pipe-ring { left: -22px; top: -22px; width: 44px; height: 44px; }
   .app .lp .pipe-tab { min-height: 48px; padding-inline: 2px; }
   .app .lp .pipe-tab-name { font-size: 9.5px; letter-spacing: 0; }
   .app .lp .pipe-specimen { grid-template-columns: minmax(0, 1fr); }

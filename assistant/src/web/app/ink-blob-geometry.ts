@@ -233,10 +233,11 @@ export const POSES: Record<InkMood, Pose> = {
     tendrils: [T(-10, 14, 5, 0.2, 0.2), T(195, 12, 4.5, -0.2, 0.2), T(-84, 50, 5.4, 1.0, 0.25, 0.85), NONE(-60)],
   },
   pointing: {
-    sx: 0.98, sy: 1, lift: 0, tilt: 5, amp: 0.04, speed: 0.6, crest: 0, hop: 0, hot: 0,
+    sx: 0.94, sy: 1.05, lift: -1, tilt: 8, amp: 0.04, speed: 0.65, crest: 0, hop: 0, hot: 0,
     ...EYES_OPEN,
-    lidTop: 0.05, lookX: 0.9, lookY: 0.1,
-    tendrils: [T(-12, 46, 9, -0.55, 0.22, 0.9), T(200, 14, 5, -0.2, 0.2), NONE(-100), NONE(-60)],
+    eyeScale: 0.98, eyeSpread: 1.04, lidTop: 0.18, lidBot: 0.25, slant: 5, pupil: 0.92,
+    lookX: 0.95, lookY: 0.05,
+    tendrils: [T(-24, 16, 6.5, 0.4, 0.3), T(204, 15, 5.5, -0.4, 0.3), NONE(-100), NONE(-60)],
   },
   happy: {
     sx: 1.07, sy: 0.94, lift: 0, tilt: 0, amp: 0.065, speed: 0.9, crest: 0, hop: 5, hot: 0,

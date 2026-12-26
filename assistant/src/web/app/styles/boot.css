@@ -101,7 +101,7 @@
   max-width: none;
 }
 
-/* ---------- Emblem stage: dial, rings, orbit, mascot ---------- */
+/* ---------- Mascot stage: rings, orbit, mascot ---------- */
 
 .app-preloader .loader-stage {
   grid-area: stage;
@@ -115,25 +115,6 @@
 
 .app-preloader .loader-stage > * {
   grid-area: 1 / 1;
-}
-
-/* The engine-turned dial is the plate the blob rises out of. */
-.app-preloader .loader-dial {
-  width: 156px;
-  height: 156px;
-  opacity: 0.32;
-  animation:
-    loader-dial-in 900ms var(--ease-expo, ease) both,
-    loader-dial-turn 64s linear 900ms infinite;
-}
-
-@keyframes loader-dial-in {
-  from { opacity: 0; transform: scale(0.8) rotate(-24deg); }
-  to { opacity: 0.32; transform: scale(1) rotate(0); }
-}
-
-@keyframes loader-dial-turn {
-  to { transform: rotate(360deg); }
 }
 
 /* Liquid rings: ripples leaving the blob. */
@@ -447,7 +428,6 @@
   .app-preloader .loader-head { justify-items: start; gap: var(--s1); }
   .app-preloader .loader-title { font-size: 1.5rem; }
   .app-preloader .loader-stage { width: 148px; height: 140px; }
-  .app-preloader .loader-dial { width: 132px; height: 132px; }
   .app-preloader .loader-orbit { width: 140px; height: 140px; }
   .app-preloader .loader-blob { width: 112px; height: auto; }
   .app-preloader .boot-step { padding-block: var(--s2); }
@@ -463,7 +443,6 @@
   }
 
   .app-preloader .loader-stage { width: 150px; height: 140px; }
-  .app-preloader .loader-dial { width: 132px; height: 132px; }
   .app-preloader .loader-orbit { width: 140px; height: 140px; }
   .app-preloader .loader-blob { width: 112px; height: auto; }
 }
@@ -487,7 +466,6 @@
     display: none;
   }
 
-  .app-preloader .loader-dial { opacity: 0.32; animation: none; }
   .app-preloader .loader-blob,
   .app .boot-card .boot-card-mascot .ink-blob { animation: none; }
   .app-preloader .boot-step,

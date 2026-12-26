@@ -1,5 +1,30 @@
 # Engineering Handoff (latest)
 
+## Session: Mascot emblem across the product (2026-12-26, same branch / PR #88)
+
+Replaced the blackletter-L coin with the InkBlob mascot as the one emblem everywhere, made it lighter/cleaner, and updated every icon, social card and loader surface. Landing page markup and styles were left untouched; only the shared emblem it renders changed.
+
+### Shipped
+- **BrandMark (`BrandMark.tsx`):** now draws the InkBlob mascot (rounded ink blob, two ivory eyes, side nubs, gloss) on a warm pearl-champagne coin with a soft metal rim, inner hairline and small glint. Uses `useId` for unique gradient ids; fixed warm colours read on the dark bar and on bone/light surfaces. `BrandWordmark` unchanged. Every inline usage (landing header, HeroPass, app bar/drawer, sign-in, auth headers, footer) picks it up automatically.
+- **App icons / social:** new `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` (mascot on a rounded pearl tile) and `og-image.png` (light warm social card with the coin mascot, no old Settle copy). Generated from SVG/HTML at exact sizes; `site.webmanifest` paths unchanged.
+- **Old dial removed:** deleted `BrandDial.tsx`, `brand-dial.ts`, `test/brand-dial.test.ts`; Preloader shows the mascot alone with rings/orbit (`.loader-dial` CSS removed); static boot veil in `index.html` no longer draws the guilloché dial (mascot + name already there).
+- **Docs / tests:** `docs/DESIGN.md` Brand mark section rewritten for the mascot coin; new `test/brand-mark.test.ts` (3 tests: mascot coin SSR, wordmark lockup, mascot icon/social asset guard).
+
+### Gates (from `assistant/`)
+- `tsc --noEmit`: exit 0.
+- Targeted: `brand-mark` + landing/signin tests — 4 files, 48 passed.
+- Full Vitest (`NODE_ENV=test`): 131 passed | 1 skipped files; 1372 passed | 14 skipped.
+- `npm run build`: exit 0. `npm run check:bundle`: PASS, largest 219.7 kB / 300 kB, total 920.1 kB / 980 kB.
+
+### Browser evidence (own Vite :5310, stopped at close; 0 console errors)
+- New coin emblem in landing header, app top bar, sign-in top, mobile header and drawer; new icons at 32/192/512 and apple-touch; new 1200×630 og-image; static boot veil (JS disabled) shows mascot only; React preloader delay shows mascot + rings/orbit only.
+- Screenshots: temp opencode folder `r42-emblem.png` (prototype), `r43-icon.png`, `r44` assets are the committed PNGs, `r45-*` (in-context brand), `r46-preloader.png`, `r47-veil.png`.
+
+### Leftovers
+- `overview.css` keeps the faint concentric guilloché rings as card texture (not an emblem/wording mark).
+- `site.webmanifest` background/theme colour still `#f2efe7` (matches the bone paper; icon tile itself is the new pearl palette).
+- Landing homepage layout/CSS untouched; its header/pass marks changed only because they share `BrandMark`.
+
 ## Session: Demo realism + clearer navigation (2026-12-25, continued on `fix/landing-logo-chart-polish` / PR #88)
 
 Made the sample household realistic (no all-red demo charts), fixed report colors, and made navigation/commands discoverable without reading instructions. Follows the landing/logo/chart commits on the same branch.

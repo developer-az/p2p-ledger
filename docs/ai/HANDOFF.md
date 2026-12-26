@@ -1,5 +1,31 @@
 # Engineering Handoff (latest)
 
+## Session: Demo realism + clearer navigation (2026-12-25, continued on `fix/landing-logo-chart-polish` / PR #88)
+
+Made the sample household realistic (no all-red demo charts), fixed report colors, and made navigation/commands discoverable without reading instructions. Follows the landing/logo/chart commits on the same branch.
+
+### Shipped
+- **Demo history (`demo-habits.ts`):** Anthony now has 3 monthly paydays (`incomeDaysAgo: [17, 47, 77]`, all note `Salary`) and a filled prior 30 days plus older history (rent on day 20 + 50 only, groceries, dining, fun, shopping, transport, health). The previous 30-day spend is $2,316.92 vs $2,374.51 now; category movers are 3 up (Shopping +44%, Dining +22%, Fun +11%) and 3 down (Transport −62%, Groceries −6%, Health −8%); month over month is Income 0%, Spend −1%, Net +1%; forecast finds recurring income $4,200/mo and rent $1,450/mo, projects $5,127 → $3,407 low → $11,247 at day 90. Subscriptions stays the 5 real services (Equinox Gym, Netflix, Adobe Creative Cloud, Spotify, iCloud+); prior rent/groceries notes were varied so they don't become fake subscriptions or recurring streams. Hulu trial moved to day 44 (23-day gap) so forecast no longer treats the $1 trial + $17.99 charge as a $9.50/month recurring bill. `demo-seed-income.test.ts` now expects 3 paydays and no duplicates; new regression test in `demo-sample-household.test.ts` guards mixed movers, recurring income, positive low, 5 real streams and sane report deltas.
+- **Reports bars (`ReportsView.tsx`):** spend bars now use each category's token colour (`categoryMeta(row.key).color`) instead of every row being `--cat-dining` rust; income stays green. `.report-bar-out` fallback is `--cat-other`.
+- **Command launcher visibility:** top-bar search pill label is `Search or jump to…` with a bright chrome `⌘K` keycap (dark ink, metallic gradient, shadow); keycap remains visible at 768–1279 where the label drops; under 768 the bar keeps the search icon and the mobile drawer gets a full-width `Search or jump to…` row with its own keycap that closes the drawer and opens the palette. Palette placeholder is `Search transactions or jump to a page…`, group label `Pages & actions`; shortcut-sheet labels updated to match (`Search or jump to a page`).
+- **Intuitive navigation:** top bar gets a visible `?` shortcut button at ≥1100 (also in the mobile drawer footer); account menu gains `Keyboard shortcuts ?`. The rotating wheel gets plain `‹` / `›` previous/next buttons that navigate directly (hidden under reduced motion) and a hover title explaining drag/scroll/arrows. Mobile panel/drawer search entry stays available.
+- **Tests:** new `demo-sample-household` regression; `demo-seed-income` update. Existing shortcut/palette/middle-nav tests pass.
+
+### Gates (from `assistant/`)
+- `tsc --noEmit`: exit 0.
+- Full Vitest (`NODE_ENV=test NODE_OPTIONS=--max-old-space-size=8192 npx vitest run --maxWorkers=2`): 131 passed | 1 skipped files; 1373 passed | 14 skipped.
+- `npm run build`: exit 0. `npm run check:bundle`: PASS, largest 219.7 kB / 300 kB, total 920.1 kB / 980 kB.
+
+### Browser evidence (own Vite :5310, stopped at close; 0 console errors)
+- 1440×900: top bar shows `Search or jump to…` + chrome `⌘K`, `?` help, wheel `‹ ›`; chevron navigates Overview → Transactions; palette opens with `Pages & actions`; account menu Keyboard shortcuts opens the sheet; Reports bars use 8 distinct category colours; Insights movers 3 red / 3 green; Forecast grows with planned income; Reports month-over-month 0% / −1% / +1%.
+- 1280/1024/768: no horizontal overflow; search shows icon + `⌘K` at 1024/768; help button hidden below 1100 (account menu item remains). 390×844 touch: drawer shows `Search or jump to… ⌘K`, tapping it closes the drawer and opens the palette; overflow 0.
+- Screenshots: temp opencode folder `r38-*`, `r39-*`, `r40-*` (top bars, palette, help, menu, reports light/dark key attempt, insights, forecast, mobile drawer/palette). `assistant/.env.local` removed again; no scratch files in repo.
+
+### Leftovers
+- App icons/boot-veil dial still use the old guilloché mark.
+- The 3D wheel remains the primary desktop nav, now backed by chevrons, the `Search or jump to…` palette launcher and the account-menu shortcut sheet.
+- The dark-theme Reports screenshot in `r40` was taken after setting the wrong localStorage key, so it still shows light; category bar colours are token-driven and covered by resolved CSS checks.
+
 ## Session: Landing polish — logo, pipeline rider, zone seams, lab chart (2026-12-25)
 
 Replaced the muddy watch-dial header mark with a bold blackletter seal and a single wordmark lockup, fixed the InkBlob "frying pan" pointing pose, added subtle zone seams on the landing page, and rebuilt the What-if chart. Committed on branch `fix/landing-logo-chart-polish` for PR.

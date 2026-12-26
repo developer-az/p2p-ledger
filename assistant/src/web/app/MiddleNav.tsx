@@ -323,6 +323,11 @@ function Ring({ items, current, hrefFor, onNavigate, tier }: MiddleNavProps & { 
     e.stopPropagation();
   };
 
+  const step = (delta: number) => {
+    const from = activeIndex >= 0 ? activeIndex : selectedRef.current;
+    activate(wrapIndex(from + delta, count));
+  };
+
   const style = { '--mn-w': `${w}px`, '--mn-h': `${h}px` } as CSSProperties;
 
   return (
@@ -331,6 +336,7 @@ function Ring({ items, current, hrefFor, onNavigate, tier }: MiddleNavProps & { 
         <div
           ref={stageRef}
           className="mid-nav-stage"
+          title={flat ? undefined : 'Drag, scroll sideways or use the arrow keys to browse sections'}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
@@ -387,6 +393,28 @@ function Ring({ items, current, hrefFor, onNavigate, tier }: MiddleNavProps & { 
             })}
           </ul>
         </div>
+        {!flat ? (
+          <>
+            <button
+              type="button"
+              className="mid-nav-step mid-nav-step-prev"
+              aria-label="Previous section"
+              title="Previous section"
+              onClick={() => step(-1)}
+            >
+              <Icon name="chevron" size={14} />
+            </button>
+            <button
+              type="button"
+              className="mid-nav-step mid-nav-step-next"
+              aria-label="Next section"
+              title="Next section"
+              onClick={() => step(1)}
+            >
+              <Icon name="chevron" size={14} />
+            </button>
+          </>
+        ) : null}
       </nav>
       <span className="mid-nav-floor" aria-hidden="true" />
     </div>

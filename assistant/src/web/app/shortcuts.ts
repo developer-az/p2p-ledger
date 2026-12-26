@@ -44,11 +44,11 @@ export interface Shortcut {
 
 /** The cheat sheet, in display order. */
 export const SHORTCUTS: readonly Shortcut[] = [
-  { id: 'palette', keys: 'Mod+K', label: 'Open command palette', group: 'General' },
+  { id: 'palette', keys: 'Mod+K', label: 'Search or jump to a page', group: 'General' },
   { id: 'help', keys: '?', label: 'Show keyboard shortcuts', group: 'General' },
   { id: 'new', keys: 'N', label: 'New transaction', group: 'General' },
   { id: 'sidebar', keys: '[', label: 'Toggle navigation drawer', group: 'General' },
-  { id: 'search', keys: '/', label: 'Search transactions', group: 'General' },
+  { id: 'search', keys: '/', label: 'Search transactions or jump to a page', group: 'General' },
   { id: 'escape', keys: 'Escape', label: 'Close dialog', group: 'General' },
   { id: 'go-overview', keys: 'G O', label: 'Go to Overview', group: 'Navigation' },
   { id: 'go-transactions', keys: 'G T', label: 'Go to Transactions', group: 'Navigation' },

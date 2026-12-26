@@ -39,6 +39,7 @@ export function PipelineStory({ forecast }: { forecast: CashForecast | null }) {
   } : null, purchase);
   const N = stages.length;
   const stage = stages[active] ?? stages[0]!;
+  const resolving = stage.id === 'resolve';
 
   // The demo steps itself while `running`; every step re-arms one timer.
   useEffect(() => {
@@ -115,8 +116,30 @@ export function PipelineStory({ forecast }: { forecast: CashForecast | null }) {
       </div>
 
       <div className="pipe-rail">
-        <div className="pipe-rider" style={{ ['--stage' as string]: active }} aria-hidden="true">
-          <span className="pipe-rider-blob"><InkBlob size={54} mood={running ? STAGE_MOOD[active] : 'idle'} className="ink-blob--flat" /></span>
+        <div
+          className={`pipe-rider${resolving ? ' is-resolve' : ''}`}
+          style={{ ['--stage' as string]: active }}
+          aria-hidden="true"
+        >
+          <span className="pipe-rider-spin" key={stage.id}>
+            <span className="pipe-rider-blob">
+              <InkBlob size={54} mood={running || resolving ? STAGE_MOOD[active] : 'idle'} className="ink-blob--flat" />
+            </span>
+          </span>
+          {resolving ? (
+            <span className="pipe-rider-fx">
+              <i className="pipe-ring" />
+              <svg className="pipe-spark pipe-spark-a" viewBox="0 0 24 24" focusable="false">
+                <path d="M12 0C13.2 7.2 16.8 10.8 24 12C16.8 13.2 13.2 16.8 12 24C10.8 16.8 7.2 13.2 0 12C7.2 10.8 10.8 7.2 12 0Z" />
+              </svg>
+              <svg className="pipe-spark pipe-spark-b" viewBox="0 0 24 24" focusable="false">
+                <path d="M12 0C13.2 7.2 16.8 10.8 24 12C16.8 13.2 13.2 16.8 12 24C10.8 16.8 7.2 13.2 0 12C7.2 10.8 10.8 7.2 12 0Z" />
+              </svg>
+              <svg className="pipe-spark pipe-spark-c" viewBox="0 0 24 24" focusable="false">
+                <path d="M12 0C13.2 7.2 16.8 10.8 24 12C16.8 13.2 13.2 16.8 12 24C10.8 16.8 7.2 13.2 0 12C7.2 10.8 10.8 7.2 12 0Z" />
+              </svg>
+            </span>
+          ) : null}
         </div>
         <div className="pipe-tabs" role="tablist" aria-label="Five stages" onKeyDown={onKey}>
           {stages.map((s, i) => (

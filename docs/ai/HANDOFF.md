@@ -1,5 +1,84 @@
 # Engineering Handoff (latest)
 
+## Session: Mascot emblem across the product (2026-12-26, same branch / PR #88)
+
+Replaced the blackletter-L coin with the InkBlob mascot as the one emblem everywhere, made it lighter/cleaner, and updated every icon, social card and loader surface. Landing page markup and styles were left untouched; only the shared emblem it renders changed.
+
+### Shipped
+- **BrandMark (`BrandMark.tsx`):** now draws the InkBlob mascot (rounded ink blob, two ivory eyes, side nubs, gloss) on a warm pearl-champagne coin with a soft metal rim, inner hairline and small glint. Uses `useId` for unique gradient ids; fixed warm colours read on the dark bar and on bone/light surfaces. `BrandWordmark` unchanged. Every inline usage (landing header, HeroPass, app bar/drawer, sign-in, auth headers, footer) picks it up automatically.
+- **App icons / social:** new `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` (mascot on a rounded pearl tile) and `og-image.png` (light warm social card with the coin mascot, no old Settle copy). Generated from SVG/HTML at exact sizes; `site.webmanifest` paths unchanged.
+- **Old dial removed:** deleted `BrandDial.tsx`, `brand-dial.ts`, `test/brand-dial.test.ts`; Preloader shows the mascot alone with rings/orbit (`.loader-dial` CSS removed); static boot veil in `index.html` no longer draws the guilloché dial (mascot + name already there).
+- **Docs / tests:** `docs/DESIGN.md` Brand mark section rewritten for the mascot coin; new `test/brand-mark.test.ts` (3 tests: mascot coin SSR, wordmark lockup, mascot icon/social asset guard).
+
+### Gates (from `assistant/`)
+- `tsc --noEmit`: exit 0.
+- Targeted: `brand-mark` + landing/signin tests — 4 files, 48 passed.
+- Full Vitest (`NODE_ENV=test`): 131 passed | 1 skipped files; 1372 passed | 14 skipped.
+- `npm run build`: exit 0. `npm run check:bundle`: PASS, largest 219.7 kB / 300 kB, total 920.1 kB / 980 kB.
+
+### Browser evidence (own Vite :5310, stopped at close; 0 console errors)
+- New coin emblem in landing header, app top bar, sign-in top, mobile header and drawer; new icons at 32/192/512 and apple-touch; new 1200×630 og-image; static boot veil (JS disabled) shows mascot only; React preloader delay shows mascot + rings/orbit only.
+- Screenshots: temp opencode folder `r42-emblem.png` (prototype), `r43-icon.png`, `r44` assets are the committed PNGs, `r45-*` (in-context brand), `r46-preloader.png`, `r47-veil.png`.
+
+### Leftovers
+- `overview.css` keeps the faint concentric guilloché rings as card texture (not an emblem/wording mark).
+- `site.webmanifest` background/theme colour still `#f2efe7` (matches the bone paper; icon tile itself is the new pearl palette).
+- Landing homepage layout/CSS untouched; its header/pass marks changed only because they share `BrandMark`.
+
+## Session: Demo realism + clearer navigation (2026-12-25, continued on `fix/landing-logo-chart-polish` / PR #88)
+
+Made the sample household realistic (no all-red demo charts), fixed report colors, and made navigation/commands discoverable without reading instructions. Follows the landing/logo/chart commits on the same branch.
+
+### Shipped
+- **Demo history (`demo-habits.ts`):** Anthony now has 3 monthly paydays (`incomeDaysAgo: [17, 47, 77]`, all note `Salary`) and a filled prior 30 days plus older history (rent on day 20 + 50 only, groceries, dining, fun, shopping, transport, health). The previous 30-day spend is $2,316.92 vs $2,374.51 now; category movers are 3 up (Shopping +44%, Dining +22%, Fun +11%) and 3 down (Transport −62%, Groceries −6%, Health −8%); month over month is Income 0%, Spend −1%, Net +1%; forecast finds recurring income $4,200/mo and rent $1,450/mo, projects $5,127 → $3,407 low → $11,247 at day 90. Subscriptions stays the 5 real services (Equinox Gym, Netflix, Adobe Creative Cloud, Spotify, iCloud+); prior rent/groceries notes were varied so they don't become fake subscriptions or recurring streams. Hulu trial moved to day 44 (23-day gap) so forecast no longer treats the $1 trial + $17.99 charge as a $9.50/month recurring bill. `demo-seed-income.test.ts` now expects 3 paydays and no duplicates; new regression test in `demo-sample-household.test.ts` guards mixed movers, recurring income, positive low, 5 real streams and sane report deltas.
+- **Reports bars (`ReportsView.tsx`):** spend bars now use each category's token colour (`categoryMeta(row.key).color`) instead of every row being `--cat-dining` rust; income stays green. `.report-bar-out` fallback is `--cat-other`.
+- **Command launcher visibility:** top-bar search pill label is `Search or jump to…` with a bright chrome `⌘K` keycap (dark ink, metallic gradient, shadow); keycap remains visible at 768–1279 where the label drops; under 768 the bar keeps the search icon and the mobile drawer gets a full-width `Search or jump to…` row with its own keycap that closes the drawer and opens the palette. Palette placeholder is `Search transactions or jump to a page…`, group label `Pages & actions`; shortcut-sheet labels updated to match (`Search or jump to a page`).
+- **Intuitive navigation:** top bar gets a visible `?` shortcut button at ≥1100 (also in the mobile drawer footer); account menu gains `Keyboard shortcuts ?`. The rotating wheel gets plain `‹` / `›` previous/next buttons that navigate directly (hidden under reduced motion) and a hover title explaining drag/scroll/arrows. Mobile panel/drawer search entry stays available.
+- **Tests:** new `demo-sample-household` regression; `demo-seed-income` update. Existing shortcut/palette/middle-nav tests pass.
+
+### Gates (from `assistant/`)
+- `tsc --noEmit`: exit 0.
+- Full Vitest (`NODE_ENV=test NODE_OPTIONS=--max-old-space-size=8192 npx vitest run --maxWorkers=2`): 131 passed | 1 skipped files; 1373 passed | 14 skipped.
+- `npm run build`: exit 0. `npm run check:bundle`: PASS, largest 219.7 kB / 300 kB, total 920.1 kB / 980 kB.
+
+### Browser evidence (own Vite :5310, stopped at close; 0 console errors)
+- 1440×900: top bar shows `Search or jump to…` + chrome `⌘K`, `?` help, wheel `‹ ›`; chevron navigates Overview → Transactions; palette opens with `Pages & actions`; account menu Keyboard shortcuts opens the sheet; Reports bars use 8 distinct category colours; Insights movers 3 red / 3 green; Forecast grows with planned income; Reports month-over-month 0% / −1% / +1%.
+- 1280/1024/768: no horizontal overflow; search shows icon + `⌘K` at 1024/768; help button hidden below 1100 (account menu item remains). 390×844 touch: drawer shows `Search or jump to… ⌘K`, tapping it closes the drawer and opens the palette; overflow 0.
+- Screenshots: temp opencode folder `r38-*`, `r39-*`, `r40-*` (top bars, palette, help, menu, reports light/dark key attempt, insights, forecast, mobile drawer/palette). `assistant/.env.local` removed again; no scratch files in repo.
+
+### Leftovers
+- App icons/boot-veil dial still use the old guilloché mark.
+- The 3D wheel remains the primary desktop nav, now backed by chevrons, the `Search or jump to…` palette launcher and the account-menu shortcut sheet.
+- The dark-theme Reports screenshot in `r40` was taken after setting the wrong localStorage key, so it still shows light; category bar colours are token-driven and covered by resolved CSS checks.
+
+## Session: Landing polish — logo, pipeline rider, zone seams, lab chart (2026-12-25)
+
+Replaced the muddy watch-dial header mark with a bold blackletter seal and a single wordmark lockup, fixed the InkBlob "frying pan" pointing pose, added subtle zone seams on the landing page, and rebuilt the What-if chart. Committed on branch `fix/landing-logo-chart-polish` for PR.
+
+### Shipped
+- **Logo:** `BrandMark.tsx` is now a coin rim around a blackletter "L" (Pirata One glyph outline baked to a path), drawn in `currentColor`. Added `BrandWordmark` ("P2P" Archivo Black + "Ledger" Pirata One) and used it on the landing header, app bar, mobile app header, sign-in, auth headers (`GoogleSignIn`, `ResetPassword`) and footer. Shell top bar uses `--bar-ink` / `--bar-gold`; light chrome contexts (auth, drawer, footer) use ink for the mark. The old guilloché dial moved to `BrandDial.tsx` and is now only the rotating preloader plate (`Preloader.tsx`); `brand-dial.ts` and its tests are unchanged.
+- **Pipeline rider / hero blob:** `POSES.pointing` has no protruding arm/tendril now: it is a leaning, focused squint with the two small idle nubs (used on "Sign in" hover and the Resolve stage). On Resolve the rider does its own beat instead: the blob rolls 360° into place (`pipe-resolve-roll`), an expanding ink ring flashes once, and three 4-point stars (ink + teal) twinkle around it while Resolve is active. It holds the squint pose while Resolve is selected. Under reduced motion the static pose and stars remain, with no roll, ring or twinkle.
+- **Section transitions:** `.lp-zone::before` paints a 2px metal hairline plus a wash of the previous zone (ink wash on paper/chrome, bone wash on ink zones, `clamp(64px, 10vw, 96px)`); `.lp-closer::before` got the same bone wash and metal hairline. Subtle, visible at 1440px; content remains untinted above.
+- **What-if chart:** rebuilt in `Lab.tsx` with measured width (`ResizeObserver`, 11px labels at every size), `niceAxis` rounded y ticks, smooth curves, gradient area fill, grid, zero line when in range, baseline vs what-if legend, low-point ring, end dot, x date ticks, and a hover/touch crosshair tooltip (date/day, What-if, Baseline, Difference). On narrow screens tooltip pins left; touch keeps it until pointer cancel/next tap. Chart line draws once on mount; all motion off under reduced motion. New pure helpers in `story-data.ts`: `smoothLinePath`, `scaleSeries`, `niceAxis`; two tests added in `landing-story.test.ts`.
+- **Docs:** `docs/DESIGN.md` Brand mark section rewritten with `BrandWordmark` / `BrandMark` / `BrandDial`.
+
+### Gates (from `assistant/`)
+- `./node_modules/.bin/tsc --noEmit`: exit 0.
+- Targeted: `test/landing-page.test.ts test/landing-story.test.ts test/brand-dial.test.ts test/ink-blob.test.ts test/signin-availability.test.ts` — 5 files, 65 passed.
+- Full suite: `NODE_ENV=test NODE_OPTIONS=--max-old-space-size=8192 ./node_modules/.bin/vitest run --maxWorkers=2` — 131 passed | 1 skipped files; 1372 passed | 14 skipped. (Shell here had `NODE_ENV=production`; without overriding it to `test`, envelope-backed tests 500 as previously expected in production mode.)
+- `npm run build`: exit 0. `npm run check:bundle`: PASS, largest 218.2 kB / 300 kB, total 917.6 kB / 980 kB.
+
+### Browser evidence (own Vite :5310, stopped at close; 0 console/page errors)
+- 1440x900: landing hero + new brand lockup, pointing blob on Sign in hover, pipeline Resolve (360° roll, ring flash, three stars, squint pose; auto-run and clicked), What-if chart at 90d and 30d, chart hover tooltip (`FEB 11 · DAY 47` / What-if / Baseline / Difference), slider change updates Low point, zone seams, footer, sign-in top lockup, app header logo.
+- 390x844 touch: landing header, pipeline Resolve stars fitted inside the rail, What-if chart (responsive axes, 3 x ticks), chart tap tooltip inside the card, app header with new logo; horizontal overflow 0 on landing, figures and app.
+- Reduced motion (1280x800): chart line animation `none`, dash `none`; Resolve roll/ring/twinkle off.
+- Screenshots: temp opencode folder `r27-*`, `r28-*`, `r29-*` (seams), `r30-*`, `r31-m-tap.png`, `r33-*` (Resolve roll/settled/auto/mobile). Note: `assistant/.env.local` was used only to start the dev server (removed before tests); delete temp screenshot scripts if desired.
+
+### Leftovers
+- App icons (`favicon.svg`, PNG icons) and the static boot veil in `index.html` still use the old champagne guilloché dial; only the in-app logo/wordmark changed.
+- The chart line updates live while dragging sliders (no value tween); hover tooltip and mount draw are animated.
+- Vite dev server on :5310 was killed; user's :5173 untouched. No scratch files in repo.
+
 ## Session: README + attribution cleanup (2026-12-15)
 
 Rewrote `README.md` to the publish-ready template and removed the remaining agent trailer from `main` history.

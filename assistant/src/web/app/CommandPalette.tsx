@@ -189,8 +189,8 @@ export function CommandPalette({ open, onClose, commands, transactions }: Comman
           aria-controls={listboxId}
           aria-activedescendant={active >= 0 ? optionId(active) : undefined}
           aria-autocomplete="list"
-          aria-label="Search commands and transactions"
-          placeholder="Search commands and transactions"
+          aria-label="Search transactions, jump to a page, or run a command"
+          placeholder="Search transactions or jump to a page…"
           autoComplete="off"
           spellCheck={false}
           value={query}
@@ -205,7 +205,7 @@ export function CommandPalette({ open, onClose, commands, transactions }: Comman
             <p className="palette-empty">No matches</p>
           ) : (
             <>
-              {group('Commands', commandRows, 0)}
+              {group('Pages & actions', commandRows, 0)}
               {group('Transactions', transactionRows, commandRows.length)}
             </>
           )}

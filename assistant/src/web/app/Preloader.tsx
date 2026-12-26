@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { m, useReducedMotion } from 'motion/react';
-import { BrandMark } from './BrandMark.js';
 import { bootMood } from './boot-mood.js';
 import { useBootProgress } from './boot-progress.js';
 import { InkBlob } from './InkBlob.js';
@@ -52,7 +51,6 @@ export function AppPreloader({ visible }: { visible: boolean }) {
             <i />
             <i />
           </span>
-          <BrandMark size={150} className="loader-dial" />
           <svg className="loader-orbit" viewBox="0 0 100 100">
             <circle cx="50" cy="50" r="47" className="loader-orbit-trail" />
             <circle cx="50" cy="50" r="47" className="loader-orbit-arc" pathLength="100" />

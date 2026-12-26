@@ -40,6 +40,41 @@ describe('sample household (consumer preview)', () => {
     expect(view.status).toBe(200);
   });
 
+  it('ships a realistic previous period: mixed movers, recurring income and a sane month over month report', async () => {
+    const practice = new PracticeLedger();
+    const api = createApp({
+      ledger: new CompositeLedger(practice as never, practice, async () => false),
+      practice,
+      spendLogs: new InMemorySpendLogStore(),
+      auth: new InMemoryAuthStore(),
+      now: () => new Date('2026-12-26T12:00:00Z'),
+    });
+    const view = await (await api.request(`/api/accounts?id=${PRACTICE_ANTHONY}`)).json() as {
+      patterns: { categories: { changePct: number | null }[]; totals: { spendPrev30dMinor: number } };
+      subscriptions: { streams: { merchant: string }[] };
+    };
+    const pcts = view.patterns.categories
+      .map((row) => row.changePct)
+      .filter((value): value is number => value !== null);
+    expect(pcts.some((value) => value > 0)).toBe(true);
+    expect(pcts.some((value) => value < 0)).toBe(true);
+    expect(view.patterns.totals.spendPrev30dMinor).toBeGreaterThan(0);
+    expect(view.subscriptions.streams.map((stream) => stream.merchant)).not.toContain('Rent share');
+
+    const forecast = await (await api.request(`/api/accounts/${PRACTICE_ANTHONY}/forecast`)).json() as {
+      monthlyIncomeMinor: number;
+      lowestBalanceMinor: number;
+    };
+    expect(forecast.monthlyIncomeMinor).toBeGreaterThan(0);
+    expect(forecast.lowestBalanceMinor).toBeGreaterThan(0);
+
+    const report = await (await api.request(`/api/accounts/${PRACTICE_ANTHONY}/reports/monthly?month=2026-12`)).json() as {
+      change: { incomePct: number | null; spendPct: number | null };
+    };
+    expect(Math.abs(report.change.incomePct ?? 0)).toBeLessThan(50);
+    expect(Math.abs(report.change.spendPct ?? 0)).toBeLessThan(50);
+  });
+
   it('drops a stale live-seeded demo session, keeps a practice demo and a signed-in session', () => {
     (globalThis as { localStorage?: unknown }).localStorage = memoryStorage();
 

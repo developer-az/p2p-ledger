@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { m, useReducedMotion } from 'motion/react';
 import { api, isApiError, isMfaChallenge, type BootstrapResponse } from '../api.js';
-import { BrandMark } from './BrandMark.js';
+import { BrandMark, BrandWordmark } from './BrandMark.js';
 import { GoogleButton } from './GoogleButton.js';
 import { HeroBackdrop } from './HeroBackdrop.js';
 import { InkBlob, type InkMood } from './InkBlob.js';
@@ -221,11 +221,8 @@ export function SignIn({
     <div className="signin">
       <div className="signin-top">
         <a className="signin-home" href="/" aria-label="P2P Ledger home">
-          <BrandMark size={24} />
-          <span className="brand-lockup" aria-hidden="true">
-            <span className="brand-lockup-kicker">P2P</span>
-            <span className="brand-lockup-name">Ledger</span>
-          </span>
+          <BrandMark size={26} />
+          <BrandWordmark className="brand-lockup" />
         </a>
       </div>
 

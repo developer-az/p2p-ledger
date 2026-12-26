@@ -126,20 +126,14 @@
   text-decoration: none;
 }
 .app .lp-brand .brand-mark { color: var(--gold-hi); }
-.app .lp-wordmark { display: inline-flex; align-items: baseline; gap: 0.3em; white-space: nowrap; }
-.app .lp-wordmark-a {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-}
+.app .lp-wordmark { font-size: 1.15rem; }
+.app .lp-wordmark .brand-wordmark-ledger { color: var(--gold-hi); }
 .app .lp .lp-goth {
   font-family: var(--font-goth);
   font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
 }
-.app .lp-wordmark .lp-goth { font-size: 1.7rem; line-height: 1; color: var(--gold-hi); }
 .app .lp-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); }
 .app .lp-nav a:not(.lp-btn) {
   position: relative;
@@ -390,6 +384,7 @@
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
+.app .lp-pass-brand .brand-mark { color: var(--gold-hi); }
 .app .lp-pass-live {
   display: inline-flex;
   align-items: center;
@@ -479,6 +474,31 @@
   color: var(--ink);
 }
 .app .lp .lp-zone > .lp-wrap { position: relative; z-index: 1; }
+
+/* Soft seam where zones meet: a hairline metal edge and a short wash of the zone above. */
+.app .lp .lp-zone::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: clamp(64px, 10vw, 96px);
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 0%, var(--lp-seam-edge, var(--metal-mid)) 14%, var(--metal-hi) 50%, var(--lp-seam-edge, var(--metal-mid)) 86%, transparent 100%) top / 100% 2px no-repeat,
+    linear-gradient(180deg, var(--lp-seam-tint, transparent), transparent 100%);
+}
+.app .lp .lp-paper {
+  --lp-seam-tint: rgb(8 9 11 / 0.30);
+  --lp-seam-edge: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.app .lp .lp-inkzone {
+  --lp-seam-tint: rgb(242 239 231 / 0.22);
+  --lp-seam-edge: color-mix(in srgb, var(--metal-hi) 64%, transparent);
+}
+.app .lp .lp-chrome {
+  --lp-seam-tint: rgb(8 9 11 / 0.26);
+  --lp-seam-edge: color-mix(in srgb, var(--ink) 28%, transparent);
+}
 
 /* Bone paper with a fine grain. */
 .app .lp .lp-paper {
@@ -629,6 +649,8 @@
   inset: 0;
   z-index: -2;
   background:
+    linear-gradient(90deg, transparent 0%, rgb(var(--mid-rgb) / 0.5) 14%, var(--metal-hi) 50%, rgb(var(--mid-rgb) / 0.5) 86%, transparent 100%) top / 100% 2px no-repeat,
+    linear-gradient(180deg, rgb(242 239 231 / 0.22), transparent clamp(64px, 10vw, 96px)),
     radial-gradient(55% 90% at 85% 40%, rgb(var(--mid-rgb) / 0.26), transparent 70%),
     radial-gradient(60% 80% at 8% 110%, rgb(var(--mid-rgb) / 0.14), transparent 70%);
 }

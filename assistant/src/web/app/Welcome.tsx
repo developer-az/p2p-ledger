@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, type AccountRef, type AccountView, type BootstrapResponse, type CashForecast } from '../api.js';
 import { PRACTICE_ANTHONY_ID } from '../practice-fixture.js';
-import { BrandMark } from './BrandMark.js';
+import { BrandMark, BrandWordmark } from './BrandMark.js';
 import { categoryLabel } from './categories.js';
 import { Figure3D } from './Figure3D.js';
 import { HeroBackdrop } from './HeroBackdrop.js';
@@ -209,11 +209,8 @@ export function Welcome({
 
         <header className="lp-header lp-wrap">
           <a className="lp-brand" href="/" aria-label="P2P Ledger home">
-            <BrandMark size={22} />
-            <span className="lp-wordmark" aria-hidden="true">
-              <span className="lp-wordmark-a">P2P</span>
-              <span className="lp-goth">Ledger</span>
-            </span>
+            <BrandMark size={26} />
+            <BrandWordmark className="lp-wordmark" />
           </a>
           <nav className="lp-nav" aria-label="P2P Ledger">
             <a href="#pipeline">Demo</a>

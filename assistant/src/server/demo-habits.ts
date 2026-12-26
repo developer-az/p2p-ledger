@@ -20,6 +20,8 @@ interface DemoProfile {
   weeklyBudgetMinor: number;
   incomeMinor: number;
   incomeSource: 'salary' | 'freelance';
+  /** Paydays before today: the current month plus enough prior months to see a rhythm. */
+  incomeDaysAgo: number[];
   spends: DemoSpend[];
 }
 
@@ -29,6 +31,7 @@ const ANTHONY: DemoProfile = {
   weeklyBudgetMinor: 45_000,
   incomeMinor: 420_000,
   incomeSource: 'salary',
+  incomeDaysAgo: [17, 47, 77],
   spends: [
     { daysAgo: 0, hoursAgo: 2, amountMinor: 450, category: 'dining', note: 'Coffee' },
     { daysAgo: 0, hoursAgo: 5, amountMinor: 1_650, category: 'dining', note: 'Lunch with Sam' },
@@ -45,7 +48,7 @@ const ANTHONY: DemoProfile = {
     { daysAgo: 9, hoursAgo: 4, amountMinor: 5_400, category: 'groceries', note: 'Groceries' },
     { daysAgo: 10, hoursAgo: 8, amountMinor: 2_600, category: 'dining', note: 'Pizza night' },
     { daysAgo: 11, hoursAgo: 3, amountMinor: 450, category: 'dining', note: 'Coffee' },
-    { daysAgo: 14, hoursAgo: 4, amountMinor: 4_300, category: 'groceries', note: 'Groceries' },
+    { daysAgo: 14, hoursAgo: 4, amountMinor: 4_300, category: 'groceries', note: 'Corner store' },
     { daysAgo: 16, hoursAgo: 7, amountMinor: 3_100, category: 'dining', note: 'Dinner' },
     { daysAgo: 18, hoursAgo: 5, amountMinor: 1_200, category: 'transport', note: 'Train' },
     { daysAgo: 20, hoursAgo: 6, amountMinor: 145_000, category: 'housing', note: 'Rent share' },
@@ -57,6 +60,33 @@ const ANTHONY: DemoProfile = {
     { daysAgo: 33, hoursAgo: 4, amountMinor: 900, category: 'transport', note: 'Transit' },
     { daysAgo: 36, hoursAgo: 6, amountMinor: 1_500, category: 'health', note: 'Vitamins' },
     { daysAgo: 40, hoursAgo: 5, amountMinor: 3_500, category: 'shopping', note: 'Home supplies' },
+    // Previous 30 days, so comparison charts and the monthly close have a real baseline.
+    { daysAgo: 31, hoursAgo: 5, amountMinor: 6_820, category: 'groceries', note: 'Whole Foods' },
+    { daysAgo: 34, hoursAgo: 6, amountMinor: 4_200, category: 'dining', note: 'Dinner' },
+    { daysAgo: 35, hoursAgo: 6, amountMinor: 7_240, category: 'groceries', note: 'Greenmarket' },
+    { daysAgo: 38, hoursAgo: 4, amountMinor: 450, category: 'dining', note: 'Coffee' },
+    { daysAgo: 40, hoursAgo: 5, amountMinor: 1_200, category: 'transport', note: 'Train' },
+    { daysAgo: 43, hoursAgo: 4, amountMinor: 6_100, category: 'groceries', note: 'Market run' },
+    { daysAgo: 44, hoursAgo: 5, amountMinor: 4_200, category: 'entertainment', note: 'Movie night' },
+    { daysAgo: 44, hoursAgo: 6, amountMinor: 2_200, category: 'health', note: 'Pharmacy' },
+    { daysAgo: 45, hoursAgo: 5, amountMinor: 8_800, category: 'shopping', note: 'Coat' },
+    { daysAgo: 46, hoursAgo: 5, amountMinor: 2_200, category: 'dining', note: 'Lunch' },
+    { daysAgo: 49, hoursAgo: 4, amountMinor: 5_200, category: 'health', note: 'Dentist' },
+    { daysAgo: 50, hoursAgo: 6, amountMinor: 145_000, category: 'housing', note: 'Rent share' },
+    { daysAgo: 52, hoursAgo: 4, amountMinor: 7_800, category: 'entertainment', note: 'Concert' },
+    { daysAgo: 53, hoursAgo: 7, amountMinor: 525, category: 'dining', note: 'Coffee' },
+    { daysAgo: 54, hoursAgo: 6, amountMinor: 6_200, category: 'entertainment', note: 'Tickets' },
+    { daysAgo: 55, hoursAgo: 5, amountMinor: 7_460, category: 'groceries', note: 'Warehouse run' },
+    { daysAgo: 56, hoursAgo: 7, amountMinor: 1_800, category: 'transport', note: 'Rideshare' },
+    { daysAgo: 57, hoursAgo: 6, amountMinor: 2_800, category: 'dining', note: 'Pizza night' },
+    // Older history gives the 90-day windows and the previous month a normal shape.
+    { daysAgo: 63, hoursAgo: 5, amountMinor: 6_400, category: 'groceries', note: 'Groceries' },
+    { daysAgo: 68, hoursAgo: 6, amountMinor: 3_200, category: 'dining', note: 'Dinner' },
+    { daysAgo: 72, hoursAgo: 5, amountMinor: 1_200, category: 'transport', note: 'Train' },
+    { daysAgo: 76, hoursAgo: 6, amountMinor: 4_500, category: 'shopping', note: 'Kitchen' },
+    { daysAgo: 82, hoursAgo: 5, amountMinor: 7_800, category: 'groceries', note: 'Bulk groceries' },
+    { daysAgo: 86, hoursAgo: 4, amountMinor: 5_400, category: 'entertainment', note: 'Concert' },
+    { daysAgo: 89, hoursAgo: 5, amountMinor: 2_100, category: 'dining', note: 'Lunch' },
     // Recurring streams for PLAN 5. A little history, one price rise, and two
     // candidates (a finished trial and a single charge) so SUBSCRIPTIONS is populated.
     { daysAgo: 6, hoursAgo: 6, amountMinor: 1_799, category: 'entertainment', note: 'Netflix' },
@@ -74,7 +104,7 @@ const ANTHONY: DemoProfile = {
     { daysAgo: 208, hoursAgo: 4, amountMinor: 6_000, category: 'health', note: 'Equinox Gym' },
     { daysAgo: 344, hoursAgo: 3, amountMinor: 15_588, category: 'other', note: 'Adobe Creative Cloud' },
     { daysAgo: 709, hoursAgo: 3, amountMinor: 15_588, category: 'other', note: 'Adobe Creative Cloud' },
-    { daysAgo: 51, hoursAgo: 5, amountMinor: 100, category: 'entertainment', note: 'Hulu' },
+    { daysAgo: 44, hoursAgo: 5, amountMinor: 100, category: 'entertainment', note: 'Hulu' },
     { daysAgo: 21, hoursAgo: 5, amountMinor: 1_799, category: 'entertainment', note: 'Hulu' },
     { daysAgo: 5, hoursAgo: 8, amountMinor: 1_495, category: 'entertainment', note: 'Audible' },
   ],
@@ -86,6 +116,7 @@ const SAM: DemoProfile = {
   weeklyBudgetMinor: 28_000,
   incomeMinor: 320_000,
   incomeSource: 'salary',
+  incomeDaysAgo: [17],
   spends: [
     { daysAgo: 0, hoursAgo: 4, amountMinor: 1_200, category: 'dining', note: 'Team lunch' },
     { daysAgo: 1, hoursAgo: 5, amountMinor: 2_800, category: 'transport', note: 'Rideshare' },
@@ -108,6 +139,7 @@ const JORDAN: DemoProfile = {
   weeklyBudgetMinor: 20_000,
   incomeMinor: 260_000,
   incomeSource: 'freelance',
+  incomeDaysAgo: [17],
   spends: [
     { daysAgo: 0, hoursAgo: 3, amountMinor: 3_400, category: 'groceries', note: 'Groceries' },
     { daysAgo: 2, hoursAgo: 6, amountMinor: 1_100, category: 'transport', note: 'Fuel' },
@@ -149,12 +181,16 @@ export async function seedDemoHabits(
   // Income lives in the shared database while spend logs can be per-instance
   // memory, so check income separately: a cold instance must not add it again.
   const incomeSoFar = await finance.listIncome(accountId, { limit: 1 });
-  if (incomeSoFar.length === 0) await finance.recordIncome(accountId, {
-    amountMinor: profile.incomeMinor,
-    source: profile.incomeSource,
-    note: 'Demo income · this month',
-    occurredAt: at(now, 17, 3),
-  }, now);
+  if (incomeSoFar.length === 0) {
+    for (const daysAgo of profile.incomeDaysAgo) {
+      await finance.recordIncome(accountId, {
+        amountMinor: profile.incomeMinor,
+        source: profile.incomeSource,
+        note: profile.incomeSource === 'salary' ? 'Salary' : 'Demo income',
+        occurredAt: at(now, daysAgo, 3),
+      }, now);
+    }
+  }
   for (const spend of profile.spends) {
     await spendLogs.record(accountId, {
       amountMinor: spend.amountMinor,

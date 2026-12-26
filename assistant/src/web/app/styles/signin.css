@@ -18,35 +18,19 @@
 .signin .signin-home {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   color: var(--ink);
-  font-size: var(--t-md);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 17px;
   text-decoration: none;
 }
 .signin .brand-lockup {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.34em;
-  white-space: nowrap;
+  color: var(--ink);
 }
-.signin .brand-lockup-kicker {
-  font-family: var(--font);
-  font-size: 0.72em;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  color: var(--accent);
-}
-.signin .brand-lockup-name {
-  font-family: var(--font-display);
-  font-size: 1.35em;
-  font-weight: 400;
-  letter-spacing: -0.02em;
+.signin .signin-home .brand-mark {
   color: var(--ink);
 }
 
-.signin .signin-home:hover span {
+.signin .signin-home:hover .brand-wordmark {
   text-decoration: underline;
   text-underline-offset: 3px;
 }

@@ -456,13 +456,19 @@ painted page, so it does not cost a blur per frame.
 
 ## Brand mark
 
-The emblem is an engine-turned (guilloché) watch dial: a bezel, a minute track
-(60 ticks, every fifth longer) and a 30-circle rose-engine rosette around a
-centre boss. `DIAL_SMALL` — 12 ticks, 12 heavier circles, a larger boss — is the
-simplified cut for 24px and below. The geometry lives in `brand-dial.ts` (pure,
-tested) and is rendered by `BrandMark.tsx`. It is drawn in `--brand-gold`
-(`#a8874a` light, `#c8a96a` dark), the only gold in the product. The app icon is
-the champagne dial on `#0f1012`.
+The wordmark is `BrandWordmark` (`BrandMark.tsx`): "P2P" in Archivo Black and
+"Ledger" in Pirata One, used on the landing header, app bar, sign-in, auth pages
+and footer.
+
+The emblem is `BrandMark`: the InkBlob mascot — a rounded ink blob with two
+ivory eyes — set on a warm pearl-champagne coin with a soft metal rim, gloss
+and a small glint. It is a fixed-colour inline SVG so the light coin reads on
+the dark command bar and the dark mascot reads on bone/light surfaces. It stays
+crisp from 16px to 150px. `favicon.svg`, `favicon-32.png`,
+`apple-touch-icon.png`, `icon-192.png`, `icon-512.png` and `og-image.png` carry
+the same mascot (the icons on a rounded pearl tile, the social card on a warm
+paper layout). The preloader and static boot veil show the mascot alone with
+rings; the old guilloché dial emblem was removed.
 
 ## Stylesheets
 

@@ -13,7 +13,7 @@ import {
 import './styles/shell.css';
 import type { AccountRef, AvatarConfig } from '../api.js';
 import { Avatar } from './Avatar.js';
-import { BrandMark } from './BrandMark.js';
+import { BrandMark, BrandWordmark } from './BrandMark.js';
 import { InkCTA } from './InkCTA.js';
 import { displayName } from './format.js';
 import { MiddleNav, type MiddleNavGroup, type MiddleNavItem } from './MiddleNav.js';
@@ -514,6 +514,16 @@ export function AppShell({
       <a href={settingsHref} onClick={goSettingsFromMenu}>
         <Icon name="sliders" size={16} />Settings
       </a>
+      <button
+        type="button"
+        onClick={() => {
+          setMenuOpen(false);
+          if (drawerOpen) closeDrawer('navigate');
+          onOpenHelp();
+        }}
+      >
+        <Icon name="info" size={16} />Keyboard shortcuts<span className="shell-menu-key" aria-hidden="true">?</span>
+      </button>
       {demo && onOpenGuide ? (
         <button
           type="button"
@@ -557,7 +567,7 @@ export function AppShell({
       }}
     >
       <BrandMark size={size} />
-      <span className="shell-brand-word">P2P Ledger</span>
+      <BrandWordmark className="shell-brand-word" />
     </a>
   );
 
@@ -570,6 +580,18 @@ export function AppShell({
       onClick={onToggleTheme}
     >
       <ThemeGlyph pref={themePref} />
+    </button>
+  );
+
+  const helpButton = (top: boolean) => (
+    <button
+      type="button"
+      className={`shell-icon-btn shell-help${top ? ' shell-top-help' : ''}`}
+      aria-label="Show keyboard shortcuts"
+      title="Keyboard shortcuts (?)"
+      onClick={onOpenHelp}
+    >
+      <span className="shell-help-glyph" aria-hidden="true">?</span>
     </button>
   );
 
@@ -616,6 +638,19 @@ export function AppShell({
         >
           <div className="shell-side-head">{brandLink(firstLinkRef as RefObject<HTMLAnchorElement | null>, 24)}</div>
 
+          <button
+            type="button"
+            className="shell-side-search"
+            onClick={() => {
+              closeDrawer('navigate');
+              onOpenPalette();
+            }}
+          >
+            <Icon name="search" size={16} />
+            <span className="shell-side-search-label">Search or jump to…</span>
+            <kbd>{formatKeys('Mod+K', isMac)}</kbd>
+          </button>
+
           <nav className="shell-nav" aria-label="Main">
             {GROUPS.map((group) => (
               <div key={group.title} className="shell-group">
@@ -647,6 +682,7 @@ export function AppShell({
 
           <div className="shell-side-foot" ref={accountWrapRef}>
             {accountButton(false)}
+            {helpButton(false)}
             {themeButton(false)}
             {accountMenu}
           </div>
@@ -703,12 +739,13 @@ export function AppShell({
           <button
             type="button"
             className="shell-search"
-            aria-label="Search transactions"
+            aria-label="Search transactions or jump to a page"
+            title={`Search or jump to… (${formatKeys('Mod+K', isMac)})`}
             data-tour="search"
             onClick={onOpenPalette}
           >
             <Icon name="search" size={16} />
-            <span className="shell-search-label">Search</span>
+            <span className="shell-search-label">Search or jump to…</span>
             <kbd>{formatKeys('Mod+K', isMac)}</kbd>
           </button>
 
@@ -716,6 +753,7 @@ export function AppShell({
 
           {!isMobile ? (
             <div className="shell-bar-end">
+              {helpButton(true)}
               {themeButton(true)}
               <div className="shell-account-wrap" ref={accountWrapRef}>
                 {accountButton(true)}

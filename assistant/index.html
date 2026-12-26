@@ -108,22 +108,6 @@
       #boot-veil .bv-stage > * {
         grid-area: 1 / 1;
       }
-      #boot-veil .bv-dial {
-        width: 128px;
-        height: 128px;
-        opacity: 0.3;
-        animation: bv-dial-in 900ms var(--bv-e) both, bv-turn 64s linear 900ms infinite;
-      }
-      #boot-veil .bv-dial path,
-      #boot-veil .bv-dial circle {
-        fill: none;
-        stroke: currentColor;
-        stroke-linecap: round;
-      }
-      #boot-veil .bv-dial .bv-boss {
-        fill: currentColor;
-        stroke: none;
-      }
       #boot-veil .bv-rings {
         position: relative;
         width: 92px;
@@ -245,13 +229,6 @@
         0%, 100% { opacity: 0.55; transform: scale(0.95); }
         50% { opacity: 1; transform: scale(1.05); }
       }
-      @keyframes bv-dial-in {
-        from { opacity: 0; transform: scale(0.8) rotate(-24deg); }
-        to { opacity: 0.3; transform: scale(1) rotate(0); }
-      }
-      @keyframes bv-turn {
-        to { transform: rotate(360deg); }
-      }
       @keyframes bv-ripple {
         0% { opacity: 0; transform: scale(0.7); }
         14% { opacity: 0.55; }
@@ -298,7 +275,6 @@
       }
       @media (max-width: 420px) {
         #boot-veil .bv-stage { width: 150px; height: 140px; }
-        #boot-veil .bv-dial { width: 112px; height: 112px; }
         #boot-veil .bv-blob { width: 90px; height: 82px; }
       }
       @media (max-height: 400px) {
@@ -339,14 +315,6 @@
       <div class="bv-glow"></div>
       <div class="bv-stage">
         <span class="bv-rings"><i></i><i></i><i></i></span>
-        <svg class="bv-dial" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="32" cy="32" r="29" stroke-width="3.4" />
-          <path stroke-width="2.6" d="M 32.00 10.50 L 32.00 6.50 M 42.75 13.38 L 44.75 9.92 M 50.62 21.25 L 54.08 19.25 M 53.50 32.00 L 57.50 32.00 M 50.62 42.75 L 54.08 44.75 M 42.75 50.62 L 44.75 54.08 M 32.00 53.50 L 32.00 57.50 M 21.25 50.62 L 19.25 54.08 M 13.38 42.75 L 9.92 44.75 M 10.50 32.00 L 6.50 32.00 M 13.38 21.25 L 9.92 19.25 M 21.25 13.38 L 19.25 9.92" />
-          <g stroke-width="1.5">
-            <circle cx="32.00" cy="23.50" r="11" /><circle cx="36.25" cy="24.64" r="11" /><circle cx="39.36" cy="27.75" r="11" /><circle cx="40.50" cy="32.00" r="11" /><circle cx="39.36" cy="36.25" r="11" /><circle cx="36.25" cy="39.36" r="11" /><circle cx="32.00" cy="40.50" r="11" /><circle cx="27.75" cy="39.36" r="11" /><circle cx="24.64" cy="36.25" r="11" /><circle cx="23.50" cy="32.00" r="11" /><circle cx="24.64" cy="27.75" r="11" /><circle cx="27.75" cy="24.64" r="11" />
-          </g>
-          <circle class="bv-boss" cx="32" cy="32" r="3.4" />
-        </svg>
         <div class="bv-creature">
           <div class="bv-blob"><i class="bv-eye l"></i><i class="bv-eye r"></i></div>
           <span class="bv-floor"></span>

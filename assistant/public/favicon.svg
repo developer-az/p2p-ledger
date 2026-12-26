@@ -1,22 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#0f1012"/>
-  <g transform="translate(3 3) scale(0.40625)" fill="none" stroke="#c8a96a">
-    <circle cx="32" cy="32" r="29" stroke-width="3.4"/>
-    <path d="M 32.00 10.50 L 32.00 6.50 M 42.75 13.38 L 44.75 9.92 M 50.62 21.25 L 54.08 19.25 M 53.50 32.00 L 57.50 32.00 M 50.62 42.75 L 54.08 44.75 M 42.75 50.62 L 44.75 54.08 M 32.00 53.50 L 32.00 57.50 M 21.25 50.62 L 19.25 54.08 M 13.38 42.75 L 9.92 44.75 M 10.50 32.00 L 6.50 32.00 M 13.38 21.25 L 9.92 19.25 M 21.25 13.38 L 19.25 9.92" stroke-width="2.6"/>
-    <g stroke-width="1.5">
-      <circle cx="32.00" cy="23.50" r="11"/>
-      <circle cx="36.25" cy="24.64" r="11"/>
-      <circle cx="39.36" cy="27.75" r="11"/>
-      <circle cx="40.50" cy="32.00" r="11"/>
-      <circle cx="39.36" cy="36.25" r="11"/>
-      <circle cx="36.25" cy="39.36" r="11"/>
-      <circle cx="32.00" cy="40.50" r="11"/>
-      <circle cx="27.75" cy="39.36" r="11"/>
-      <circle cx="24.64" cy="36.25" r="11"/>
-      <circle cx="23.50" cy="32.00" r="11"/>
-      <circle cx="24.64" cy="27.75" r="11"/>
-      <circle cx="27.75" cy="24.64" r="11"/>
-    </g>
-    <circle cx="32" cy="32" r="3.4" fill="#c8a96a" stroke="none"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbf3"/><stop offset=".55" stop-color="#f3e9d4"/><stop offset="1" stop-color="#e4d4b5"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8e8"/><stop offset=".4" stop-color="#e6cd98"/><stop offset="1" stop-color="#a48248"/></linearGradient>
+    <radialGradient id="blob" gradientUnits="userSpaceOnUse" cx="25" cy="23" r="40"><stop offset="0" stop-color="#3d404b"/><stop offset=".55" stop-color="#191b21"/><stop offset="1" stop-color="#0b0c10"/></radialGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff5de" stop-opacity=".9"/><stop offset="1" stop-color="#d8be8c" stop-opacity=".35"/></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#tile)" stroke="url(#edge)" stroke-width="2.4"/><rect x="6.5" y="6.5" width="51" height="51" rx="12" fill="none" stroke="#c4ab7c" stroke-opacity=".3" stroke-width=".8"/>
+  <ellipse cx="32" cy="50.4" rx="12" ry="2.1" fill="#7a6238" opacity=".22"/>
+  <circle cx="14.6" cy="32.2" r="3.9" fill="url(#blob)" stroke="url(#gloss)" stroke-width="1.1"/>
+  <circle cx="49.4" cy="32.2" r="3.9" fill="url(#blob)" stroke="url(#gloss)" stroke-width="1.1"/>
+  <ellipse cx="32" cy="33.6" rx="17.8" ry="17" fill="url(#blob)" stroke="url(#gloss)" stroke-width="1.25"/>
+  <ellipse cx="25.9" cy="23.9" rx="8.8" ry="4.2" transform="rotate(-24 25.9 23.9)" fill="#fff" opacity=".17"/>
+  <ellipse cx="25" cy="33.2" rx="5.25" ry="6.45" fill="#fbf8f0"/>
+  <ellipse cx="39" cy="33.2" rx="5.25" ry="6.45" fill="#fbf8f0"/>
+  <circle cx="25.85" cy="33.85" r="2.75" fill="#0b0c10"/>
+  <circle cx="38.15" cy="33.85" r="2.75" fill="#0b0c10"/>
+  <circle cx="24.85" cy="32.65" r=".95" fill="#fff"/>
+  <circle cx="37.15" cy="32.65" r="0.95" fill="#fff"/>
+  <path d="M50.2 11.2l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="#fffaf0" opacity=".88"/>
 </svg>

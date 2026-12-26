@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import './styles/views.css';
 import './styles/risk.css';
 import { api, type MonthlyReport } from '../api.js';
-import { categoryLabel, incomeSourceLabel } from './categories.js';
+import { categoryLabel, categoryMeta, incomeSourceLabel } from './categories.js';
 import { money } from './format.js';
 import { ErrorNotice, Skeleton } from './ui.js';
 
@@ -143,7 +143,10 @@ export function ReportsView({ accountId }: { accountId: string }) {
                     <span className="report-bar-track">
                       <span
                         className={row.kind === 'income' ? 'report-bar-in' : 'report-bar-out'}
-                        style={{ width: `${Math.round((value / barMax) * 100)}%` }}
+                        style={{
+                          width: `${Math.round((value / barMax) * 100)}%`,
+                          background: row.kind === 'income' ? undefined : categoryMeta(row.key).color,
+                        }}
                       />
                     </span>
                   </li>

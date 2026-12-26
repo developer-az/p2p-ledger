@@ -1,7 +1,7 @@
 import './styles/fonts.css';
 import { useEffect, useState } from 'react';
 import { api, isMfaChallenge } from '../api.js';
-import { BrandMark } from './BrandMark.js';
+import { BrandMark, BrandWordmark } from './BrandMark.js';
 import { navigate } from './router.js';
 import './styles/tokens.css';
 import './styles/base.css';
@@ -54,7 +54,7 @@ export function ResetPassword() {
     <div className="app app-ready reset-page">
       <header className="topbar">
         <div className="topbar-inner">
-          <a className="brand" href="/" aria-label="P2P Ledger home"><BrandMark size={22} /><span className="brand-word">P2P Ledger</span></a>
+          <a className="brand" href="/" aria-label="P2P Ledger home"><BrandMark size={24} /><BrandWordmark className="brand-word" /></a>
         </div>
       </header>
       <main id="main" className="main reset-main">

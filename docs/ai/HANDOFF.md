@@ -1,5 +1,33 @@
 # Engineering Handoff (latest)
 
+## Session: Landing polish — logo, pipeline rider, zone seams, lab chart (2026-12-25)
+
+Replaced the muddy watch-dial header mark with a bold blackletter seal and a single wordmark lockup, fixed the InkBlob "frying pan" pointing pose, added subtle zone seams on the landing page, and rebuilt the What-if chart. Committed on branch `fix/landing-logo-chart-polish` for PR.
+
+### Shipped
+- **Logo:** `BrandMark.tsx` is now a coin rim around a blackletter "L" (Pirata One glyph outline baked to a path), drawn in `currentColor`. Added `BrandWordmark` ("P2P" Archivo Black + "Ledger" Pirata One) and used it on the landing header, app bar, mobile app header, sign-in, auth headers (`GoogleSignIn`, `ResetPassword`) and footer. Shell top bar uses `--bar-ink` / `--bar-gold`; light chrome contexts (auth, drawer, footer) use ink for the mark. The old guilloché dial moved to `BrandDial.tsx` and is now only the rotating preloader plate (`Preloader.tsx`); `brand-dial.ts` and its tests are unchanged.
+- **Pipeline rider / hero blob:** `POSES.pointing` no longer uses the long straight 74-unit tendril with a bulb (read as a frying pan in the pipeline Resolve stage and on "Sign in" hover). It is now a shorter (46), thicker, curved arm with a rounded tip. Resolve rider and hero hover verified.
+- **Section transitions:** `.lp-zone::before` paints a 2px metal hairline plus a wash of the previous zone (ink wash on paper/chrome, bone wash on ink zones, `clamp(64px, 10vw, 96px)`); `.lp-closer::before` got the same bone wash and metal hairline. Subtle, visible at 1440px; content remains untinted above.
+- **What-if chart:** rebuilt in `Lab.tsx` with measured width (`ResizeObserver`, 11px labels at every size), `niceAxis` rounded y ticks, smooth curves, gradient area fill, grid, zero line when in range, baseline vs what-if legend, low-point ring, end dot, x date ticks, and a hover/touch crosshair tooltip (date/day, What-if, Baseline, Difference). On narrow screens tooltip pins left; touch keeps it until pointer cancel/next tap. Chart line draws once on mount; all motion off under reduced motion. New pure helpers in `story-data.ts`: `smoothLinePath`, `scaleSeries`, `niceAxis`; two tests added in `landing-story.test.ts`.
+- **Docs:** `docs/DESIGN.md` Brand mark section rewritten with `BrandWordmark` / `BrandMark` / `BrandDial`.
+
+### Gates (from `assistant/`)
+- `./node_modules/.bin/tsc --noEmit`: exit 0.
+- Targeted: `test/landing-page.test.ts test/landing-story.test.ts test/brand-dial.test.ts test/ink-blob.test.ts test/signin-availability.test.ts` — 5 files, 65 passed.
+- Full suite: `NODE_ENV=test NODE_OPTIONS=--max-old-space-size=8192 ./node_modules/.bin/vitest run --maxWorkers=2` — 131 passed | 1 skipped files; 1372 passed | 14 skipped. (Shell here had `NODE_ENV=production`; without overriding it to `test`, envelope-backed tests 500 as previously expected in production mode.)
+- `npm run build`: exit 0. `npm run check:bundle`: PASS, largest 218.2 kB / 300 kB, total 917.6 kB / 980 kB.
+
+### Browser evidence (own Vite :5310, stopped at close; 0 console/page errors)
+- 1440x900: landing hero + new brand lockup, pointing blob on Sign in hover, pipeline auto-run on Resolve with rider, What-if chart at 90d and 30d, chart hover tooltip (`FEB 11 · DAY 47` / What-if / Baseline / Difference), slider change updates Low point, zone seams, footer, sign-in top lockup, app header logo.
+- 390x844 touch: landing header, What-if chart (responsive axes, 3 x ticks), chart tap tooltip inside the card, app header with new logo; horizontal overflow 0 on landing, figures and app.
+- Reduced motion (1280x800): chart line animation `none`, dash `none`.
+- Screenshots: temp opencode folder `r27-*`, `r28-*`, `r29-*` (seams), `r30-*`, `r31-m-tap.png`. Note: `assistant/.env.local` was used only to start the dev server (removed before tests); delete temp screenshot scripts if desired.
+
+### Leftovers
+- App icons (`favicon.svg`, PNG icons) and the static boot veil in `index.html` still use the old champagne guilloché dial; only the in-app logo/wordmark changed.
+- The chart line updates live while dragging sliders (no value tween); hover tooltip and mount draw are animated.
+- Vite dev server on :5310 was killed; user's :5173 untouched. No scratch files in repo.
+
 ## Session: README + attribution cleanup (2026-12-15)
 
 Rewrote `README.md` to the publish-ready template and removed the remaining agent trailer from `main` history.

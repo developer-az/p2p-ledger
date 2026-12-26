@@ -456,13 +456,16 @@ painted page, so it does not cost a blur per frame.
 
 ## Brand mark
 
-The emblem is an engine-turned (guilloché) watch dial: a bezel, a minute track
-(60 ticks, every fifth longer) and a 30-circle rose-engine rosette around a
-centre boss. `DIAL_SMALL` — 12 ticks, 12 heavier circles, a larger boss — is the
-simplified cut for 24px and below. The geometry lives in `brand-dial.ts` (pure,
-tested) and is rendered by `BrandMark.tsx`. It is drawn in `--brand-gold`
-(`#a8874a` light, `#c8a96a` dark), the only gold in the product. The app icon is
-the champagne dial on `#0f1012`.
+The wordmark is `BrandWordmark` (`BrandMark.tsx`): "P2P" in Archivo Black and
+"Ledger" in Pirata One, used on the landing header, app bar, sign-in, auth pages
+and footer. The emblem is `BrandMark`: a 64-unit coin rim around a blackletter
+"L" (the Pirata One glyph baked to a path), drawn in `currentColor` so every
+theme and palette inherits its metal. It stays crisp at 16px and large sizes.
+
+The engine-turned (guilloché) watch dial from `brand-dial.ts` (bezel, 60-tick
+minute track, 30-circle rosette; `DIAL_SMALL` for 24px and below) now lives in
+`BrandDial.tsx` as the rotating plate behind the preloader mascot, not as the
+header logo. The app icon is the champagne dial on `#0f1012`.
 
 ## Stylesheets
 

@@ -54,7 +54,8 @@
 }
 
 .app .shell-brand-word {
-  white-space: nowrap;
+  color: var(--ink);
+  font-size: 15px;
 }
 
 /* ---------- Buttons (themed, used in the drawer) ---------- */
@@ -513,8 +514,10 @@
 .app .shell-top .shell-brand-word {
   color: var(--bar-ink);
   font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+}
+
+.app .shell-top .shell-brand-word .brand-wordmark-ledger {
+  color: var(--bar-gold);
 }
 
 .app .shell-grow {

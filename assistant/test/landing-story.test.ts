@@ -7,12 +7,15 @@ import {
   forecastBase,
   heroPassData,
   linePath,
+  niceAxis,
   pipelineStages,
   purchaseById,
   runNext,
   runwayText,
   scalePoints,
+  scaleSeries,
   scenarioSummary,
+  smoothLinePath,
 } from '../src/web/app/landing/story-data.js';
 import { money } from '../src/web/app/format.js';
 import type { CashForecast, SpendingPatterns, SubscriptionReport } from '../src/web/api.js';
@@ -238,6 +241,25 @@ describe('chart helpers', () => {
   it('writes a line path and survives an empty series', () => {
     expect(linePath([])).toBe('');
     expect(linePath([{ x: 1.234, y: 5 }, { x: 2, y: 6.789 }])).toBe('M1.2 5.0 L2.0 6.8');
+  });
+
+  it('smooths a series through its points and maps it into a plot box', () => {
+    expect(smoothLinePath([])).toBe('');
+    expect(smoothLinePath([{ x: 0, y: 0 }, { x: 10, y: 10 }])).toBe(linePath([{ x: 0, y: 0 }, { x: 10, y: 10 }]));
+    const pts = scaleSeries([{ day: 0, value: 0 }, { day: 5, value: 80 }, { day: 10, value: 100 }], { x: 20, y: 10, w: 100, h: 50 }, 0, 100, 10);
+    expect(pts[0]).toEqual({ x: 20, y: 60 });
+    expect(pts[2]).toEqual({ x: 120, y: 10 });
+    expect(smoothLinePath(pts)).toMatch(/^M20\.0 60\.0 C.* 120\.0 10\.0$/);
+  });
+
+  it('rounds the y axis to readable ticks and only includes zero when the line is near it', () => {
+    const high = niceAxis([243_582, 320_000]);
+    expect(high.min).toBe(240_000);
+    expect(high.max).toBe(320_000);
+    expect(high.ticks).toEqual([240_000, 260_000, 280_000, 300_000, 320_000]);
+    const nearZero = niceAxis([10_000, 100_000]);
+    expect(nearZero.min).toBe(0);
+    expect(nearZero.ticks).toContain(0);
   });
 });
 

@@ -3,7 +3,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/footer.css';
 import type { BootstrapResponse } from '../api.js';
-import { BrandMark } from './BrandMark.js';
+import { BrandMark, BrandWordmark } from './BrandMark.js';
 import type { Session } from './session.js';
 
 /**
@@ -85,8 +85,8 @@ export function SiteFooter({ boot, session, variant }: {
         <div className="site-footer-row">
           <div className="site-footer-brand">
             <a className="site-footer-logo" href="/" aria-label="P2P Ledger home">
-              <BrandMark size={16} />
-              <span>P2P Ledger</span>
+              <BrandMark size={18} />
+              <BrandWordmark />
             </a>
             <p className="site-footer-pitch">Your private ledger. Nothing hidden.</p>
             {boot ? (

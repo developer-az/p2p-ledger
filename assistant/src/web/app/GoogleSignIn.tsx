@@ -1,6 +1,6 @@
 import './styles/fonts.css';
 import { useState } from 'react';
-import { BrandMark } from './BrandMark.js';
+import { BrandMark, BrandWordmark } from './BrandMark.js';
 import { GoogleButton } from './GoogleButton.js';
 import './styles/tokens.css';
 import './styles/base.css';
@@ -10,7 +10,7 @@ export function GoogleSignIn() {
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   return <div className="app auth-page">
-    <header className="auth-header"><a className="brand" href="/" aria-label="P2P Ledger home"><BrandMark size={22} /><span className="brand-word">P2P Ledger</span></a><a href="/signin">Use email instead</a></header>
+    <header className="auth-header"><a className="brand" href="/" aria-label="P2P Ledger home"><BrandMark size={24} /><BrandWordmark className="brand-word" /></a><a href="/signin">Use email instead</a></header>
     <main className="auth-main" id="main">
       <section className="auth-panel" aria-labelledby="auth-title">
         <span className="auth-eyebrow">Your P2P Ledger account</span>

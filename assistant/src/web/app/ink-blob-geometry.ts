@@ -236,7 +236,7 @@ export const POSES: Record<InkMood, Pose> = {
     sx: 0.98, sy: 1, lift: 0, tilt: 5, amp: 0.04, speed: 0.6, crest: 0, hop: 0, hot: 0,
     ...EYES_OPEN,
     lidTop: 0.05, lookX: 0.9, lookY: 0.1,
-    tendrils: [T(-8, 74, 7, -0.12, 0.12, 0.75), T(205, 12, 4.5, -0.2, 0.2), NONE(-100), NONE(-60)],
+    tendrils: [T(-12, 46, 9, -0.55, 0.22, 0.9), T(200, 14, 5, -0.2, 0.2), NONE(-100), NONE(-60)],
   },
   happy: {
     sx: 1.07, sy: 0.94, lift: 0, tilt: 0, amp: 0.065, speed: 0.9, crest: 0, hop: 5, hot: 0,

@@ -13,7 +13,7 @@ import {
 import './styles/shell.css';
 import type { AccountRef, AvatarConfig } from '../api.js';
 import { Avatar } from './Avatar.js';
-import { BrandMark } from './BrandMark.js';
+import { BrandMark, BrandWordmark } from './BrandMark.js';
 import { InkCTA } from './InkCTA.js';
 import { displayName } from './format.js';
 import { MiddleNav, type MiddleNavGroup, type MiddleNavItem } from './MiddleNav.js';
@@ -557,7 +557,7 @@ export function AppShell({
       }}
     >
       <BrandMark size={size} />
-      <span className="shell-brand-word">P2P Ledger</span>
+      <BrandWordmark className="shell-brand-word" />
     </a>
   );
 

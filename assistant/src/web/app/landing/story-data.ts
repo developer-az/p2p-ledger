@@ -298,6 +298,79 @@ export function linePath(points: ChartPoint[]): string {
   return points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
 }
 
+/** Same series as a soft curve through every point (Catmull-Rom as cubic Béziers). */
+export function smoothLinePath(points: ChartPoint[]): string {
+  if (points.length === 0) return '';
+  if (points.length < 3) return linePath(points);
+  const pt = (i: number) => points[Math.max(0, Math.min(points.length - 1, i))]!;
+  let d = `M${pt(0).x.toFixed(1)} ${pt(0).y.toFixed(1)}`;
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const p0 = pt(i - 1);
+    const p1 = pt(i);
+    const p2 = pt(i + 1);
+    const p3 = pt(i + 2);
+    const c1x = p1.x + (p2.x - p0.x) / 6;
+    const c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6;
+    const c2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+export interface ChartBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Map daily series values into an explicit plot box with y growing downward. */
+export function scaleSeries(
+  values: Array<{ day: number; value: number }>,
+  box: ChartBox,
+  min: number,
+  max: number,
+  horizon: number,
+): ChartPoint[] {
+  const span = Math.max(1, horizon);
+  const range = max > min ? max - min : 1;
+  return values.map((p) => ({
+    x: box.x + (p.day / span) * box.w,
+    y: box.y + (1 - (p.value - min) / range) * box.h,
+  }));
+}
+
+export interface AxisScale {
+  min: number;
+  max: number;
+  ticks: number[];
+}
+
+/** Round chart bounds to readable steps; zero is only pulled in when the line comes near it. */
+export function niceAxis(values: number[], target = 4): AxisScale {
+  const finite = values.filter((v) => Number.isFinite(v));
+  if (finite.length === 0) return { min: 0, max: 1, ticks: [0, 1] };
+  let lo = Math.min(...finite);
+  let hi = Math.max(...finite);
+  if (lo === hi) {
+    const pad = Math.max(1, Math.abs(lo) * 0.1);
+    lo -= pad;
+    hi += pad;
+  }
+  if (lo > 0 && lo < hi * 0.12) lo = 0;
+  if (hi < 0 && hi > lo * 0.12) hi = 0;
+  const raw = (hi - lo) / Math.max(1, target);
+  const mag = 10 ** Math.floor(Math.log10(Math.max(1, raw)));
+  const norm = raw / mag;
+  const step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10) * mag;
+  const min = Math.floor(lo / step) * step;
+  const max = Math.ceil(hi / step) * step;
+  const ticks: number[] = [];
+  for (let v = min; v <= max + step * 1e-6; v += step) ticks.push(Math.round(v));
+  return { min, max, ticks };
+}
+
 /* ---------- Ask the ledger ---------- */
 
 export const ASK_QUESTIONS = [

@@ -38,11 +38,12 @@
 .app .site-footer-logo {
   display: inline-flex;
   align-items: center;
-  gap: var(--s2);
+  gap: 9px;
   color: var(--ink);
-  font-weight: 600;
+  font-size: 15px;
   text-decoration: none;
 }
+.app .site-footer-logo .brand-mark { color: var(--brand-gold); }
 .app .site-footer-logo:hover { text-decoration: underline; text-underline-offset: 4px; }
 .app .site-footer-pitch { margin: 0; color: var(--muted); line-height: 1.5; }
 .app .site-footer-status { display: inline-flex; align-items: center; gap: var(--s2); margin: 0; color: var(--muted); }

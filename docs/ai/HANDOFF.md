@@ -1,5 +1,16 @@
 # Engineering Handoff (latest)
 
+## Session: Dependabot follow-ups — Hono 5 fix + contracts split (2026-12-27, merged on GitHub)
+
+Cleared the two remaining failing Dependabot PRs.
+
+### Shipped
+- **#84 (merged):** Dependabot had rebased to `hono` 5.0.5. Typed the Google disconnect body in `assistant/src/server/app.ts` (`c.req.json<{ password?: unknown }>()`), pushed the fix to the Dependabot branch. Local `npm ci`, `npm run typecheck`, `npm run build`, and full Vitest (1372 passed / 14 skipped) passed; all PR checks green.
+- **#89 (merged, replaces #85):** took `ethers` 6.18.0 and `hardhat` 3.25.0, kept `solc` at 0.8.39 (0.9.0 cannot compile `pragma solidity 0.8.39`), and added a `/contracts` Dependabot ignore for `solc` semver-minor updates in `.github/dependabot.yml`. Local `npm ci --ignore-scripts`, build (Solidity 0.8.39), and 12/12 contract tests passed; CI verify green. Closed #85 with a pointer to #89.
+
+### Leftovers
+- `solc` 0.9 migration is deferred; remove the Dependabot ignore when the contract pragma is updated.
+
 ## Session: Dependabot PR triage (2026-12-27, merged on GitHub)
 
 Reviewed all five open Dependabot PRs and merged the three green ones; left the two failing ones open.

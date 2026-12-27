@@ -18,6 +18,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: solc
+        update-types:
+          - "version-update:semver-minor"
     groups:
       contracts-minor-patch:
         patterns:

@@ -1,5 +1,22 @@
 # Engineering Handoff (latest)
 
+## Session: Dependabot PR triage (2026-12-27, merged on GitHub)
+
+Reviewed all five open Dependabot PRs and merged the three green ones; left the two failing ones open.
+
+### Merged
+- **#87** assistant minor/patch group: `@anthropic-ai/sdk` 1.21.0→1.23.0, `@google/genai` 3.9.0→3.12.0, `tsx` 4.23.15→4.23.16, `typescript` 7.0.2→7.1.2.
+- **#86** Maven minor/patch group: Spring Boot 4.2.0→4.2.1, AWS SDK BOM 2.59.7→2.61.4, Maven wrapper 3.10.2→3.10.3.
+- **#83** `motion` 14.14.0→15.0.2 (major; changelog lists no breaking API changes, all checks green).
+
+### Left open
+- **#84** `hono` 4.13.27→5.0.2: build typecheck fails at `assistant/src/server/app.ts:1410` (`Property 'password' does not exist on type '{}'` from `c.req.json()`), and Vercel fails.
+- **#85** contracts minor/patch group: `solc` 0.8.39→0.9.0 breaks the contracts build (`LedgerAttestation.sol` pragma `0.8.39` vs compiler `0.9.0`); `ethers` 6.17.0→6.18.0 and `hardhat` 3.23.0→3.25.0 pass.
+
+### Notes
+- `main` has no branch protection; merged with merge commits to match repo history.
+- To unblock: type the Hono JSON body for #84; split out or ignore `solc` 0.9 for #85 (or update contract pragmas).
+
 ## Session: README refresh with current screenshots (2026-12-27, committed on `main`, not pushed)
 
 Rewrote the root README for the current P2P Ledger brand and product (Ink & Chrome, mascot emblem, realistic demo household) and replaced the stale pre-redesign gallery plus every capture TODO with 16 fresh screenshots.

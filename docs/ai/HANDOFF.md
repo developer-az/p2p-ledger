@@ -1,5 +1,23 @@
 # Engineering Handoff (latest)
 
+## Session: README refresh with current screenshots (2026-12-27, committed on `main`, not pushed)
+
+Rewrote the root README for the current P2P Ledger brand and product (Ink & Chrome, mascot emblem, realistic demo household) and replaced the stale pre-redesign gallery plus every capture TODO with 16 fresh screenshots.
+
+### Shipped
+- **README.md:** new structure: badges row (assistant CI, ledger-service CI, contracts CI, security, stars, license) → value statement and hero landing shot → **What it is** stack table → **Product tour** (Landing, Overview, Transactions and quick add, Insights, Subscriptions, Forecast, Alerts, Ask, Imports, Rules, Reports, Settings and appearance) with a screenshot in every section → **How it works** (mermaid architecture diagram, ledger guarantees) → **Quick start** (hosted, local practice, full stack, prerequisites) → **API** (security notes, route-area table, full endpoint reference inside `<details>`) → **Security and privacy** → **Design and accessibility** → **Development** (build/test commands, CI workflows) → **Repository layout** → **Documentation** → **License**. Removed "Settle" naming, TODO comments and placeholders; fixed stale counts/claims (e.g. catalog 60 places verified, forecast is one scenario, TOTP/passkeys/export/delete verified in code).
+- **Screenshots (`docs/images/`):** new `landing.png`, `landing-pipeline.png` (Netflix at Resolve), `landing-lab.png`, `overview.png`, `transactions.png`, `add-spend.png` ($17.99 + Apple, unsaved), `insights.png`, `insights-phone.png` (390×844 @2x), `subscriptions.png`, `forecast.png`, `alerts.png`, `ask.png` (grounded "Can I afford a $60 night out this week?" reply), `imports.png` (CSV mapped, full page 1440×1454), `rules.png` (COFFEE → Dining rule saved and applied, toast cleared), `reports.png` (full page 1440×1303), `settings.png` (Appearance full panel). Captured from a fresh practice-mode Vite on `127.0.0.1:5399` (dead `LEDGER_URL`, LLM keys unset) with bundled Playwright Chromium; 0 console/page errors; server stopped and `.verify` untouched.
+- **Docs:** deleted the five stale `settle-*.png` screenshots; rewrote `docs/images/README.md` (inventory, per-image capture states, refresh steps) and updated the "Capturing README screenshots" section of `docs/DEVELOPMENT.md` to the new sizes and procedure. Kept the four `assistant-*.png` archive images.
+
+### Verification
+- Script check: 16 local image paths exist; no `TODO`/placeholders; all in-page anchors resolve; 0 "Settle" mentions in README.
+- Feature claims cross-checked against current code: merchant catalog 44 brands + 16 kinds = 60; rate limits (20/40/3/12/5 per minute) in `app.ts`; `__Host-settle_session` httpOnly SameSite=Lax; Java owns transfers/requests/spends/CSV import/chain receipts while forecast/alerts/reports/rules/subscriptions are assistant projections; CI secrets/vars and workflow triggers in `.github/workflows/`; `docs/JAVA-WORKFLOWS.md` ownership.
+
+### Leftovers
+- No animated demo GIF was produced (Playwright's bundled ffmpeg has no GIF encoder); the README opens with the landing screenshot instead.
+- Committed locally on `main` as one docs commit (`README.md`, `docs/images/*`, `docs/DEVELOPMENT.md`, `docs/ai/HANDOFF.md`); not pushed to origin.
+- App code and tests were not modified.
+
 ## Session: Mascot emblem across the product (2026-12-26, same branch / PR #88)
 
 Replaced the blackletter-L coin with the InkBlob mascot as the one emblem everywhere, made it lighter/cleaner, and updated every icon, social card and loader surface. Landing page markup and styles were left untouched; only the shared emblem it renders changed.

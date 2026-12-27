@@ -138,16 +138,16 @@ cd assistant && ALLOW_LIVE_LLM_EVAL=1 npm run eval
 
 ## Capturing README screenshots
 
-The gallery in the root README comes from the deployed sample household, signed
-out. To refresh it:
+The gallery in the root README comes from the app in practice mode: the landing
+page signed out, then the sample household with the guided tour closed. Desktop
+captures are 1440×900 at device scale factor 1, phone is 390×844 at 2×, and the
+long **Imports** and **Reports** pages are full-page captures. Run an isolated
+server on a free port (`cd assistant && npm run dev -- --port 5399` with
+`LEDGER_URL` on a dead port and LLM keys unset) so practice data resets on
+restart and Ask uses its deterministic ledger fallback.
 
-1. Open [ledger.anthony-zhou.com](https://ledger.anthony-zhou.com) and choose
-   **Explore the sample household**.
-2. Close the **Guided tour** rail so it does not cover the figures.
-3. Capture **Overview**, **Insights**, **Subscriptions** and the landing page at
-   1440×1100 (device scale factor 2), plus Insights at 390×844.
-4. Downscale by half, save under `docs/images/`, and follow the table in
-   [`docs/images/README.md`](images/README.md).
+Per-image capture steps, the file inventory and the refresh checklist live in
+[`docs/images/README.md`](images/README.md).
 
 `/ops` is signed in against a live wallet; with `npm run dev:stack`, use
 **F2 ONBOARD** and capture SNAPSHOT / ACTIVITY when a terminal figure is needed.

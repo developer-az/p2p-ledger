@@ -15,7 +15,7 @@ Rewrote the root README for the current P2P Ledger brand and product (Ink & Chro
 
 ### Leftovers
 - No animated demo GIF was produced (Playwright's bundled ffmpeg has no GIF encoder); the README opens with the landing screenshot instead.
-- Committed locally on `main` as one docs commit (`README.md`, `docs/images/*`, `docs/DEVELOPMENT.md`, `docs/ai/HANDOFF.md`); not pushed to origin.
+- Committed on `main` as `96fed37` (`docs: refresh README with current screenshots`) and pushed to origin.
 - App code and tests were not modified.
 
 ## Session: Mascot emblem across the product (2026-12-26, same branch / PR #88)

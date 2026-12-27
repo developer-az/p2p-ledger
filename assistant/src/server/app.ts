@@ -1406,7 +1406,7 @@ export function createApp(deps: {
     const user = await sessionUser(c);
     if (!user) return c.json({ error: 'Sign in first.' }, 401);
     if (!await auth.allowAuthAttempt('disconnect:' + user.id, now(), 5)) return c.json({ error: 'Try again later.' }, 429);
-    const body = await c.req.json().catch(() => null);
+    const body = await c.req.json<{ password?: unknown }>().catch(() => null);
     if (typeof body?.password !== 'string' || body.password.length > 72 || !await verifyPassword(body.password, user.passwordHash))
       return c.json({ error: 'Enter your password. If you joined with Google, use Forgot password to set one first.' }, 400);
     await auth.unlinkGoogle(user.id);
